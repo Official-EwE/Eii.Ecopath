@@ -261,7 +261,10 @@ const
 var
     DiagnosticsPage: TWizardPage;
     DiagnosticsCheckBox: TNewCheckBox;
+    MetricsCheckBox: TNewCheckBox;
     InstallationId: string;
+    SendAnonymousDiagnostics: Boolean;
+    SendAnonymousMetrics: Boolean;
     InstallationIdEdit: TNewEdit;
 
 function CoCreateGuid(var Guid: TInstallationGuid): Integer;
@@ -278,12 +281,53 @@ begin
         Guid.Data4[2], Guid.Data4[3], Guid.Data4[4], Guid.Data4[5], Guid.Data4[6], Guid.Data4[7]]));
 end;
 
-function GetInstallationId: string;
+function ReadSetting(SettingsRoot: Variant;
+    Name, DefaultValue: string): string;
+var
+    SettingNode: Variant;
+begin
+    Result := DefaultValue;
+
+    if SettingsRoot.selectNodes(Name).length > 0 then
+    begin
+        SettingNode := SettingsRoot.selectSingleNode(Name);
+        Result := string(SettingNode.text);
+    end;
+end;
+
+procedure WriteSetting(XmlDoc, SettingsRoot: Variant;
+    Name, Value: string);
+var
+    SettingNode: Variant;
+begin
+    if SettingsRoot.selectNodes(Name).length = 0 then
+    begin
+        SettingNode := XmlDoc.createElement(Name);
+        SettingNode := SettingsRoot.appendChild(SettingNode);
+    end
+    else
+        SettingNode := SettingsRoot.selectSingleNode(Name);
+
+    SettingNode.text := Value;
+end;
+
+function BoolToSetting(Value: Boolean): string;
+begin
+    if Value then
+        Result := 'True'
+    else
+        Result := 'False';
+end;
+
+procedure LoadDiagnosticsSettings();
 var
     SettingsFile: string;
-    XmlDoc, SettingNode: Variant;
+    XmlDoc, SettingsRoot: Variant;
 begin
-    Result := '';
+    // Default values for new installations
+    InstallationId := '';
+    SendAnonymousDiagnostics := False;
+    SendAnonymousMetrics := False;
 
     SettingsFile := ExpandConstant(
         '{userappdata}\Ecopath with Ecosim\ScientificInterface.settings');
@@ -300,15 +344,93 @@ begin
         if XmlDoc.selectNodes('/Settings').length <> 1 then
             RaiseException('The EwE settings file has an invalid format.');
 
-        if XmlDoc.selectNodes('/Settings/InstallationId').length > 0 then
-        begin
-            SettingNode := XmlDoc.selectSingleNode('/Settings/InstallationId');
-            Result := Trim(string(SettingNode.text));
-        end;
+        SettingsRoot := XmlDoc.documentElement;
+
+        InstallationId := Trim(
+            ReadSetting(SettingsRoot, 'InstallationId', ''));
+
+        SendAnonymousDiagnostics := Lowercase(Trim(
+            ReadSetting(SettingsRoot, 'SendAnonymousDiagnostics', 'False'))) = 'true';
+
+        SendAnonymousMetrics := Lowercase(Trim(
+            ReadSetting(SettingsRoot, 'SendAnonymousMetrics', 'False'))) = 'true';
     end;
 
-    if Result = '' then
-        Result := NewInstallationId();
+    if InstallationId = '' then
+        InstallationId := NewInstallationId();
+end;
+
+procedure SaveDiagnosticsSetting;
+var
+    SettingsPath, SettingsFile: string;
+    XmlDoc, SettingsRoot: Variant;
+#ifdef GrafanaTokenFile
+    TokenContents: AnsiString;
+    TokenValue: string;
+#endif
+begin
+    SettingsPath := ExpandConstant('{userappdata}\Ecopath with Ecosim');
+    SettingsFile := SettingsPath + '\ScientificInterface.settings';
+
+    if not ForceDirectories(SettingsPath) then
+        RaiseException('Could not create the EwE settings directory.');
+
+    XmlDoc := CreateOleObject('Msxml2.DOMDocument.6.0');
+    XmlDoc.async := False;
+    XmlDoc.preserveWhiteSpace := True;
+
+    if FileExists(SettingsFile) then
+    begin
+        if not XmlDoc.load(SettingsFile) then
+            RaiseException('Could not read the EwE settings file: ' +
+                XmlDoc.parseError.reason);
+
+        if XmlDoc.selectNodes('/Settings').length <> 1 then
+            RaiseException('The EwE settings file has an invalid format.');
+
+        SettingsRoot := XmlDoc.documentElement;
+    end
+    else
+    begin
+        XmlDoc.appendChild(XmlDoc.createProcessingInstruction(
+            'xml', 'version="1.0" encoding="utf-8"'));
+
+        SettingsRoot := XmlDoc.createElement('Settings');
+        SettingsRoot := XmlDoc.appendChild(SettingsRoot);
+    end;
+
+    WriteSetting(XmlDoc, SettingsRoot,
+        'InstallationId', InstallationId);
+
+#ifdef GrafanaTokenFile
+    ExtractTemporaryFile('grafana-loki.token');
+
+    if not LoadStringFromFile(
+        ExpandConstant('{tmp}\grafana-loki.token'), TokenContents) then
+        RaiseException('Could not read the bundled Grafana token.');
+
+    TokenValue := TokenContents;
+    TokenValue := Trim(TokenValue);
+
+    if TokenValue = '' then
+        RaiseException('The bundled Grafana token is blank.');
+
+    WriteSetting(XmlDoc, SettingsRoot,
+        'GrafanaLokiToken', TokenValue);
+#endif
+
+    if not WizardSilent then
+    begin
+        WriteSetting(XmlDoc, SettingsRoot,
+            'SendAnonymousDiagnostics',
+            BoolToSetting(DiagnosticsCheckBox.Checked));
+
+        WriteSetting(XmlDoc, SettingsRoot,
+            'SendAnonymousMetrics',
+            BoolToSetting(MetricsCheckBox.Checked));
+    end;
+
+    XmlDoc.save(SettingsFile);
 end;
 
 function IsDotNetDetected(version: string; service: cardinal): boolean;
@@ -393,50 +515,59 @@ begin
     SendMessage(InstallationIdEdit.Handle, WM_COPY, 0, 0);
 end;
 
+
 procedure InitializeWizard();
 var
     InfoLabel, PrivacyLabel, InstallationIdLabel: TNewStaticText;
     CopyButton: TNewButton;
 begin
-    InstallationId := GetInstallationId();
+    // Load settings
+    LoadDiagnosticsSettings();
+
     DiagnosticsPage := CreateCustomPage(wpSelectTasks,
         'Help improve Ecopath with Ecosim',
-        'Help us improve the software by automatically sending anonymous diagnostic information when errors occur. This data helps us identify bugs, improve stability, and prioritize fixes.');
+        'Help us identify bugs, improve stability and prioritize development.');
 
     InfoLabel := TNewStaticText.Create(DiagnosticsPage);
     InfoLabel.Parent := DiagnosticsPage.Surface;
-    InfoLabel.SetBounds(0, 0, DiagnosticsPage.SurfaceWidth, ScaleY(118));
+    InfoLabel.SetBounds(0, 0, DiagnosticsPage.SurfaceWidth, ScaleY(142));
     InfoLabel.WordWrap := True;
-    InfoLabel.Caption := 'Diagnostic information may include:' + #13#10 +
+    InfoLabel.Caption := 'Depending on your choices below, EwE may send:' + #13#10 +
         '- Error messages and stack traces' + #13#10 +
-        '- Application version information' + #13#10 +
-        '- Operating system details' + #13#10 +
+        '- Software and operating system details' + #13#10 +
+        '- Usage of software features' + #13#10 +
         '- A randomly generated installation ID' + #13#10#13#10 +
-        'No model data, personal files, or sensitive information are transmitted.';
+        'No model data, personal files or sensitive information are collected. Data is deleted after two weeks and never shared with third parties.';
 
     DiagnosticsCheckBox := TNewCheckBox.Create(DiagnosticsPage);
     DiagnosticsCheckBox.Parent := DiagnosticsPage.Surface;
-    DiagnosticsCheckBox.SetBounds(0, ScaleY(132), DiagnosticsPage.SurfaceWidth, ScaleY(24));
-    DiagnosticsCheckBox.Caption := 'Send anonymous diagnostic information to the EwE development team';
-    DiagnosticsCheckBox.Checked := False;
+    DiagnosticsCheckBox.SetBounds(0, ScaleY(150), DiagnosticsPage.SurfaceWidth, ScaleY(24));
+    DiagnosticsCheckBox.Caption := 'Send anonymous diagnostic information';
+    DiagnosticsCheckBox.Checked := SendAnonymousDiagnostics;
+
+    MetricsCheckBox := TNewCheckBox.Create(DiagnosticsPage);
+    MetricsCheckBox.Parent := DiagnosticsPage.Surface;
+    MetricsCheckBox.SetBounds(0, ScaleY(174), DiagnosticsPage.SurfaceWidth, ScaleY(24));
+    MetricsCheckBox.Caption := 'Send anonymous usage information';
+    MetricsCheckBox.Checked := SendAnonymousMetrics;
 
     PrivacyLabel := TNewStaticText.Create(DiagnosticsPage);
     PrivacyLabel.Parent := DiagnosticsPage.Surface;
-    PrivacyLabel.SetBounds(0, ScaleY(166), DiagnosticsPage.SurfaceWidth, ScaleY(24));
-    PrivacyLabel.Caption := 'You can change this setting later in Options → Privacy.';
+    PrivacyLabel.SetBounds(0, ScaleY(208), DiagnosticsPage.SurfaceWidth, ScaleY(24));
+    PrivacyLabel.Caption := 'You can change these settings later in Options → Privacy.';
 
         // Installation ID label
     InstallationIdLabel := TNewStaticText.Create(DiagnosticsPage);
     InstallationIdLabel.Parent := DiagnosticsPage.Surface;
     InstallationIdLabel.SetBounds(
-        0, ScaleY(204), DiagnosticsPage.SurfaceWidth, ScaleY(20));
+        0, ScaleY(242), DiagnosticsPage.SurfaceWidth, ScaleY(20));
     InstallationIdLabel.Caption := 'Installation ID:';
 
     // Installation ID field
     InstallationIdEdit := TNewEdit.Create(DiagnosticsPage);
     InstallationIdEdit.Parent := DiagnosticsPage.Surface;
     InstallationIdEdit.SetBounds(
-        0, ScaleY(228),
+        0, ScaleY(266),
         DiagnosticsPage.SurfaceWidth - ScaleX(88), ScaleY(23));
     InstallationIdEdit.Text := InstallationId;
     InstallationIdEdit.ReadOnly := True;
@@ -447,7 +578,7 @@ begin
     CopyButton.Parent := DiagnosticsPage.Surface;
     CopyButton.SetBounds(
         DiagnosticsPage.SurfaceWidth - ScaleX(80),
-        ScaleY(227), ScaleX(80), ScaleY(25));
+        ScaleY(265), ScaleX(80), ScaleY(25));
     CopyButton.Caption := 'Copy';
     CopyButton.OnClick := @CopyInstallationIdClick;
     CopyButton.Anchors := [akTop, akRight];
@@ -459,82 +590,6 @@ begin
         // idpAddFile('http://go.microsoft.com/fwlink/?LinkId=863262', ExpandConstant('{tmp}\NetFrameworkInstaller.exe'));
         // idpDownloadAfter(wpReady);
      end
-end;
-
-procedure SaveDiagnosticsSetting;
-var
-    SettingsPath, SettingsFile: string;
-    XmlDoc, SettingsRoot, SettingNode: Variant;
-#ifdef GrafanaTokenFile
-    TokenContents: AnsiString;
-    TokenValue: string;
-#endif
-begin
-    SettingsPath := ExpandConstant('{userappdata}\Ecopath with Ecosim');
-    SettingsFile := SettingsPath + '\ScientificInterface.settings';
-    if not ForceDirectories(SettingsPath) then
-        RaiseException('Could not create the EwE settings directory.');
-
-    XmlDoc := CreateOleObject('Msxml2.DOMDocument.6.0');
-    XmlDoc.async := False;
-    XmlDoc.preserveWhiteSpace := True;
-    if FileExists(SettingsFile) then
-    begin
-        if not XmlDoc.load(SettingsFile) then
-            RaiseException('Could not read the EwE settings file: ' + XmlDoc.parseError.reason);
-        if XmlDoc.selectNodes('/Settings').length <> 1 then
-            RaiseException('The EwE settings file has an invalid format.');
-        SettingsRoot := XmlDoc.documentElement;
-    end
-    else
-    begin
-        XmlDoc.appendChild(XmlDoc.createProcessingInstruction('xml', 'version="1.0" encoding="utf-8"'));
-        SettingsRoot := XmlDoc.createElement('Settings');
-        SettingsRoot := XmlDoc.appendChild(SettingsRoot);
-    end;
-
-    if SettingsRoot.selectNodes('InstallationId').length = 0 then
-    begin
-        SettingNode := XmlDoc.createElement('InstallationId');
-        SettingNode := SettingsRoot.appendChild(SettingNode);
-    end
-    else
-        SettingNode := SettingsRoot.selectSingleNode('InstallationId');
-    SettingNode.text := InstallationId;
-
-#ifdef GrafanaTokenFile
-    ExtractTemporaryFile('grafana-loki.token');
-    if not LoadStringFromFile(ExpandConstant('{tmp}\grafana-loki.token'), TokenContents) then
-        RaiseException('Could not read the bundled Grafana token.');
-    TokenValue := TokenContents;
-    TokenValue := Trim(TokenValue);
-    if TokenValue = '' then
-        RaiseException('The bundled Grafana token is blank.');
-    if SettingsRoot.selectNodes('GrafanaLokiToken').length = 0 then
-    begin
-        SettingNode := XmlDoc.createElement('GrafanaLokiToken');
-        SettingNode := SettingsRoot.appendChild(SettingNode);
-    end
-    else
-        SettingNode := SettingsRoot.selectSingleNode('GrafanaLokiToken');
-    SettingNode.text := TokenValue;
-#endif
-
-    if not WizardSilent then
-    begin
-        if SettingsRoot.selectNodes('SendAnonymousDiagnostics').length = 0 then
-        begin
-            SettingNode := XmlDoc.createElement('SendAnonymousDiagnostics');
-            SettingNode := SettingsRoot.appendChild(SettingNode);
-        end
-        else
-            SettingNode := SettingsRoot.selectSingleNode('SendAnonymousDiagnostics');
-        if DiagnosticsCheckBox.Checked then
-            SettingNode.text := 'True'
-        else
-            SettingNode.text := 'False';
-    end;
-    XmlDoc.save(SettingsFile);
 end;
 
 procedure InstallFramework;
