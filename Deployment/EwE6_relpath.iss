@@ -5,7 +5,7 @@
 ; New in EwE 6.7: there will be no distinction between the regular and pro installer
 ; Adjust #defines in this section to select which components to include in an installer
 #ifndef Compile64Bit
-  #define Compile64Bit "0"                    ; set to 0 to compile 32 bit
+  #define Compile64Bit "1"                    ; set to 0 to compile 32 bit
 #endif
 
 #define CodeSigning 0                      ; set to 0 to disable code signing
@@ -233,11 +233,10 @@ Name: "associatefiles"; Description: "Open EwE models and web links in this vers
 Name: "{userdesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: quicklaunchicon
 Name: "{group}\{#MyAppName} {#MyAppVersion}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename:  "{app}\{#MyAppExeName}"; 
-Name: "{group}\User guide"; Filename: "{app}\UserGuide\EwE6_userguide.chm"; WorkingDir: "{app}\UserGuide"; IconFilename: "{app}\UserGuide\EwE6_userguide.chm"; 
-Name: "{group}\User guide"; Filename: "{app}\UserGuide\EwEMultiSimPlugin.pdf"; WorkingDir: "{app}\UserGuide"; IconFilename: "{#DefRoot}{#DefSrc}\UserGuide\EwEMultiSimPlugin.pdf"; 
-Name: "{group}\Links\Ecopath website"; Filename: "http://www.ecopath.org"
-Name: "{group}\Links\Ecopath on Facebook"; Filename: "http://www.facebook.com/eweconsortium"
-Name: "{group}\Links\User support"; Filename: "http://www.ecopath.org/support"
+Name: "{group}\EwE user guide"; Filename: "https://pressbooks.bccampus.ca/eweguide/"; 
+Name: "{group}\EwE text book"; Filename: "https://pressbooks.bccampus.ca/ewemodel/"; 
+Name: "{group}\Website"; Filename: "https://www.ecopath.org"
+Name: "{group}\YouTube channel"; Filename: "https://www.youtube.com/@EcoPathwithEcosim"
 
 [ThirdParty]
 UseRelativePaths=True
@@ -256,9 +255,14 @@ type
         Data4: array[0..7] of Byte;
     end;
 
+const
+    WM_COPY = $0301;
+
 var
     DiagnosticsPage: TWizardPage;
     DiagnosticsCheckBox: TNewCheckBox;
+    InstallationId: string;
+    InstallationIdEdit: TNewEdit;
 
 function CoCreateGuid(var Guid: TInstallationGuid): Integer;
     external 'CoCreateGuid@ole32.dll stdcall';
@@ -272,6 +276,39 @@ begin
     Result := Lowercase(Format('%.8x-%.4x-%.4x-%.2x%.2x-%.2x%.2x%.2x%.2x%.2x%.2x', [
         Guid.Data1, Guid.Data2, Guid.Data3, Guid.Data4[0], Guid.Data4[1],
         Guid.Data4[2], Guid.Data4[3], Guid.Data4[4], Guid.Data4[5], Guid.Data4[6], Guid.Data4[7]]));
+end;
+
+function GetInstallationId: string;
+var
+    SettingsFile: string;
+    XmlDoc, SettingNode: Variant;
+begin
+    Result := '';
+
+    SettingsFile := ExpandConstant(
+        '{userappdata}\Ecopath with Ecosim\ScientificInterface.settings');
+
+    if FileExists(SettingsFile) then
+    begin
+        XmlDoc := CreateOleObject('Msxml2.DOMDocument.6.0');
+        XmlDoc.async := False;
+
+        if not XmlDoc.load(SettingsFile) then
+            RaiseException('Could not read the EwE settings file: ' +
+                XmlDoc.parseError.reason);
+
+        if XmlDoc.selectNodes('/Settings').length <> 1 then
+            RaiseException('The EwE settings file has an invalid format.');
+
+        if XmlDoc.selectNodes('/Settings/InstallationId').length > 0 then
+        begin
+            SettingNode := XmlDoc.selectSingleNode('/Settings/InstallationId');
+            Result := Trim(string(SettingNode.text));
+        end;
+    end;
+
+    if Result = '' then
+        Result := NewInstallationId();
 end;
 
 function IsDotNetDetected(version: string; service: cardinal): boolean;
@@ -350,10 +387,18 @@ begin
     result := success and (install = 1) and (serviceCount >= service);
 end;
 
+procedure CopyInstallationIdClick(Sender: TObject);
+begin
+    InstallationIdEdit.SelectAll;
+    SendMessage(InstallationIdEdit.Handle, WM_COPY, 0, 0);
+end;
+
 procedure InitializeWizard();
 var
-    InfoLabel, PrivacyLabel: TNewStaticText;
+    InfoLabel, PrivacyLabel, InstallationIdLabel: TNewStaticText;
+    CopyButton: TNewButton;
 begin
+    InstallationId := GetInstallationId();
     DiagnosticsPage := CreateCustomPage(wpSelectTasks,
         'Help improve Ecopath with Ecosim',
         'Help us improve the software by automatically sending anonymous diagnostic information when errors occur. This data helps us identify bugs, improve stability, and prioritize fixes.');
@@ -380,6 +425,33 @@ begin
     PrivacyLabel.SetBounds(0, ScaleY(166), DiagnosticsPage.SurfaceWidth, ScaleY(24));
     PrivacyLabel.Caption := 'You can change this setting later in Options → Privacy.';
 
+        // Installation ID label
+    InstallationIdLabel := TNewStaticText.Create(DiagnosticsPage);
+    InstallationIdLabel.Parent := DiagnosticsPage.Surface;
+    InstallationIdLabel.SetBounds(
+        0, ScaleY(204), DiagnosticsPage.SurfaceWidth, ScaleY(20));
+    InstallationIdLabel.Caption := 'Installation ID:';
+
+    // Installation ID field
+    InstallationIdEdit := TNewEdit.Create(DiagnosticsPage);
+    InstallationIdEdit.Parent := DiagnosticsPage.Surface;
+    InstallationIdEdit.SetBounds(
+        0, ScaleY(228),
+        DiagnosticsPage.SurfaceWidth - ScaleX(88), ScaleY(23));
+    InstallationIdEdit.Text := InstallationId;
+    InstallationIdEdit.ReadOnly := True;
+    InstallationIdEdit.Anchors := [akLeft, akTop, akRight];
+
+    // Copy to clipboard button
+    CopyButton := TNewButton.Create(DiagnosticsPage);
+    CopyButton.Parent := DiagnosticsPage.Surface;
+    CopyButton.SetBounds(
+        DiagnosticsPage.SurfaceWidth - ScaleX(80),
+        ScaleY(227), ScaleX(80), ScaleY(25));
+    CopyButton.Caption := 'Copy';
+    CopyButton.OnClick := @CopyInstallationIdClick;
+    CopyButton.Anchors := [akTop, akRight];
+
     if not IsDotNetDetected('v4.7', 0) then 
     begin
         // 4.0 full: https://go.microsoft.com/fwlink/?LinkId=181013
@@ -391,7 +463,7 @@ end;
 
 procedure SaveDiagnosticsSetting;
 var
-    SettingsPath, SettingsFile, InstallationIdValue: string;
+    SettingsPath, SettingsFile: string;
     XmlDoc, SettingsRoot, SettingNode: Variant;
 #ifdef GrafanaTokenFile
     TokenContents: AnsiString;
@@ -428,9 +500,7 @@ begin
     end
     else
         SettingNode := SettingsRoot.selectSingleNode('InstallationId');
-    InstallationIdValue := SettingNode.text;
-    if Trim(InstallationIdValue) = '' then
-        SettingNode.text := NewInstallationId();
+    SettingNode.text := InstallationId;
 
 #ifdef GrafanaTokenFile
     ExtractTemporaryFile('grafana-loki.token');
