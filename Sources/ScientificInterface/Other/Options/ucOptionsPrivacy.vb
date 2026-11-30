@@ -2,7 +2,7 @@
 ' This file is part of Ecopath with Ecosim (EwE).
 ' Copyright © 1991 Ecopath International Initiative (EII)
 
-Imports System.Drawing
+Imports SharedResources = ScientificInterfaceShared.My.Resources
 
 Namespace Other
 
@@ -10,68 +10,21 @@ Namespace Other
         Inherits UserControl
         Implements IOptionsPage
 
-        Private ReadOnly m_cbSendDiagnostics As New CheckBox()
-        Private ReadOnly m_description As New Label()
+        Private m_hdrName As cEwEHeaderLabel
+        Private m_tlpPrivacy As TableLayoutPanel
+        Private m_lblInfo As Label
+        Private m_lblInstalllationID As Label
+        Private m_tlpID As TableLayoutPanel
+        Private WithEvents m_btnCopy As Button
+        Private WithEvents m_cbSendDiagnostics As CheckBox
+        Private WithEvents m_cbSendMetrics As CheckBox
+        Private m_tbxInstallationID As TextBox
 
         Public Property UIContext As cUIContext Implements IUIElement.UIContext
 
         Public Sub New(uic As cUIContext)
             Me.UIContext = uic
-            Me.AutoScaleMode = AutoScaleMode.Dpi
-            Me.Padding = New Padding(16)
-
-            Dim title As New Label With {
-                .AutoSize = True,
-                .Dock = DockStyle.Top,
-                .Font = New Font(SystemFonts.DefaultFont, FontStyle.Bold),
-                .Text = "Help improve Ecopath with Ecosim"
-            }
-
-            Me.m_description.AutoSize = True
-            Me.m_description.Dock = DockStyle.Fill
-            Me.m_description.Text = "Help us improve the software by automatically sending anonymous diagnostic information when errors occur. This data helps us identify bugs, improve stability, and prioritize fixes." & Environment.NewLine & Environment.NewLine &
-                "Diagnostic information may include:" & Environment.NewLine &
-                "- Error messages and stack traces" & Environment.NewLine &
-                "- Application version information" & Environment.NewLine &
-                "- Operating system details" & Environment.NewLine &
-                "- A randomly generated installation ID" & Environment.NewLine & Environment.NewLine &
-                "No model data, personal files, or sensitive information are transmitted."
-
-            Me.m_cbSendDiagnostics.AutoSize = True
-            Me.m_cbSendDiagnostics.Dock = DockStyle.Top
-            Me.m_cbSendDiagnostics.Text = "Send anonymous diagnostic information to the EwE development team"
-
-            Dim installationIdLabel As New Label With {
-                .AutoSize = True,
-                .Text = "Installation ID:",
-                .Margin = New Padding(3, 16, 3, 3)
-            }
-            Dim id As Guid? = EwE6ApplicationFramework.InstallationId
-            Dim installationId As New TextBox With {
-                .Dock = DockStyle.Top,
-                .ReadOnly = True,
-                .Text = If(id.HasValue, id.GetValueOrDefault().ToString("D"), String.Empty),
-                .AccessibleName = "Installation ID"
-            }
-
-            Dim layout As New TableLayoutPanel With {
-                .AutoScroll = True,
-                .ColumnCount = 1,
-                .Dock = DockStyle.Fill,
-                .RowCount = 5
-            }
-            layout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0!))
-            layout.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            layout.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            layout.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            layout.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            layout.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            layout.Controls.Add(title, 0, 0)
-            layout.Controls.Add(Me.m_description, 0, 1)
-            layout.Controls.Add(Me.m_cbSendDiagnostics, 0, 2)
-            layout.Controls.Add(installationIdLabel, 0, 3)
-            layout.Controls.Add(installationId, 0, 4)
-            Me.Controls.Add(layout)
+            Me.InitializeComponent()
         End Sub
 
         Public Event OnChanged(sender As IOptionsPage, args As EventArgs) Implements IOptionsPage.OnChanged
@@ -82,11 +35,13 @@ Namespace Other
 
         Public Function Apply() As IOptionsPage.eApplyResultType Implements IOptionsPage.Apply
             My.Settings.SendAnonymousDiagnostics = Me.m_cbSendDiagnostics.Checked
+            My.Settings.SendAnonymousMetrics = Me.m_cbSendMetrics.Checked
             Return IOptionsPage.eApplyResultType.Success
         End Function
 
         Public Sub SetDefaults() Implements IOptionsPage.SetDefaults
             Me.m_cbSendDiagnostics.Checked = CBool(My.Settings.GetDefaultValue("SendAnonymousDiagnostics"))
+            Me.m_cbSendMetrics.Checked = CBool(My.Settings.GetDefaultValue("SendAnonymousMetrics"))
         End Sub
 
         Public Function CanSetDefaults() As Boolean Implements IOptionsPage.CanSetDefaults
@@ -95,8 +50,107 @@ Namespace Other
 
         Protected Overrides Sub OnLoad(e As EventArgs)
             MyBase.OnLoad(e)
+
+            Dim id As Guid? = EwE6ApplicationFramework.InstallationId
+            m_tbxInstallationID.Text = If(id.HasValue, id.GetValueOrDefault().ToString("D"), String.Empty)
             Me.m_cbSendDiagnostics.Checked = My.Settings.SendAnonymousDiagnostics
+
+            Me.m_btnCopy.Image = SharedResources.CopyHS
         End Sub
+
+        Private Sub InitializeComponent()
+            Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(ucOptionsPrivacy))
+            Me.m_hdrName = New ScientificInterfaceShared.Controls.cEwEHeaderLabel()
+            Me.m_tlpPrivacy = New System.Windows.Forms.TableLayoutPanel()
+            Me.m_lblInfo = New System.Windows.Forms.Label()
+            Me.m_cbSendDiagnostics = New System.Windows.Forms.CheckBox()
+            Me.m_lblInstalllationID = New System.Windows.Forms.Label()
+            Me.m_tlpID = New System.Windows.Forms.TableLayoutPanel()
+            Me.m_btnCopy = New System.Windows.Forms.Button()
+            Me.m_tbxInstallationID = New System.Windows.Forms.TextBox()
+            Me.m_cbSendMetrics = New System.Windows.Forms.CheckBox()
+            Me.m_tlpPrivacy.SuspendLayout()
+            Me.m_tlpID.SuspendLayout()
+            Me.SuspendLayout()
+            '
+            'm_hdrName
+            '
+            Me.m_hdrName.CanCollapseParent = False
+            Me.m_hdrName.CollapsedParentHeight = 0
+            resources.ApplyResources(Me.m_hdrName, "m_hdrName")
+            Me.m_hdrName.IsCollapsed = False
+            Me.m_hdrName.Name = "m_hdrName"
+            '
+            'm_tlpPrivacy
+            '
+            resources.ApplyResources(Me.m_tlpPrivacy, "m_tlpPrivacy")
+            Me.m_tlpPrivacy.Controls.Add(Me.m_lblInfo, 0, 0)
+            Me.m_tlpPrivacy.Controls.Add(Me.m_cbSendDiagnostics, 0, 1)
+            Me.m_tlpPrivacy.Controls.Add(Me.m_lblInstalllationID, 0, 3)
+            Me.m_tlpPrivacy.Controls.Add(Me.m_tlpID, 0, 4)
+            Me.m_tlpPrivacy.Controls.Add(Me.m_cbSendMetrics, 0, 2)
+            Me.m_tlpPrivacy.Name = "m_tlpPrivacy"
+            '
+            'm_lblInfo
+            '
+            resources.ApplyResources(Me.m_lblInfo, "m_lblInfo")
+            Me.m_lblInfo.Name = "m_lblInfo"
+            '
+            'm_cbSendDiagnostics
+            '
+            resources.ApplyResources(Me.m_cbSendDiagnostics, "m_cbSendDiagnostics")
+            Me.m_cbSendDiagnostics.Name = "m_cbSendDiagnostics"
+            Me.m_cbSendDiagnostics.UseVisualStyleBackColor = True
+            '
+            'm_lblInstalllationID
+            '
+            resources.ApplyResources(Me.m_lblInstalllationID, "m_lblInstalllationID")
+            Me.m_lblInstalllationID.Name = "m_lblInstalllationID"
+            '
+            'm_tlpID
+            '
+            resources.ApplyResources(Me.m_tlpID, "m_tlpID")
+            Me.m_tlpID.Controls.Add(Me.m_btnCopy, 1, 0)
+            Me.m_tlpID.Controls.Add(Me.m_tbxInstallationID, 0, 0)
+            Me.m_tlpID.Name = "m_tlpID"
+            '
+            'm_btnCopy
+            '
+            resources.ApplyResources(Me.m_btnCopy, "m_btnCopy")
+            Me.m_btnCopy.Name = "m_btnCopy"
+            Me.m_btnCopy.UseVisualStyleBackColor = True
+            '
+            'm_tbxInstallationID
+            '
+            resources.ApplyResources(Me.m_tbxInstallationID, "m_tbxInstallationID")
+            Me.m_tbxInstallationID.Name = "m_tbxInstallationID"
+            Me.m_tbxInstallationID.ReadOnly = True
+            '
+            'm_cbSendMetrics
+            '
+            resources.ApplyResources(Me.m_cbSendMetrics, "m_cbSendMetrics")
+            Me.m_cbSendMetrics.Name = "m_cbSendMetrics"
+            Me.m_cbSendMetrics.UseVisualStyleBackColor = True
+            '
+            'ucOptionsPrivacy
+            '
+            Me.BackColor = System.Drawing.SystemColors.Window
+            Me.Controls.Add(Me.m_tlpPrivacy)
+            Me.Controls.Add(Me.m_hdrName)
+            Me.Name = "ucOptionsPrivacy"
+            resources.ApplyResources(Me, "$this")
+            Me.m_tlpPrivacy.ResumeLayout(False)
+            Me.m_tlpPrivacy.PerformLayout()
+            Me.m_tlpID.ResumeLayout(False)
+            Me.m_tlpID.PerformLayout()
+            Me.ResumeLayout(False)
+
+        End Sub
+
+        Private Sub OnCopyInstallationID(sender As Object, e As EventArgs) Handles m_btnCopy.Click
+            Clipboard.SetText(Me.m_tbxInstallationID.Text)
+        End Sub
+
     End Class
 
 End Namespace
