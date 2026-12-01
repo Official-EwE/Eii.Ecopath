@@ -98,7 +98,7 @@ Public Class cCoreStateMonitor
 
     ''' -----------------------------------------------------------------------
     ''' <summary>Delegate, invoked to broadcast a core execution state change event.</summary>
-    ''' <param name="statemonitor">A reference to the EwE <see cref="cCore">Core</see> which
+    ''' <param name="statemonitor">A reference to the EwE <see cref="cCore">Core</see> whose
     ''' execution state changed.</param>
     ''' -----------------------------------------------------------------------
     Public Delegate Sub CoreExecutionStateDelegate(statemonitor As cCoreStateMonitor)
