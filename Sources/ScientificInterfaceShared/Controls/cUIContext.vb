@@ -13,36 +13,14 @@ Namespace Controls
     ''' <summary>
     ''' Helper class, provides <see cref="IUIElement">User Interface</see>
     ''' elements with contextual information such as the core instance to
-    ''' use, a style guide reference, and other centrally accessible elements
-    ''' that some day may require multiple instances.
+    ''' use, a style guide reference, and other centrally accessible elements.
     ''' </summary>
     ''' =======================================================================
     Public Class cUIContext
 
-#Region " Privates vars "
-
-        ''' <summary>The core that a UI can interact with.</summary>
-        Private m_core As cCore = Nothing
-        ''' <summary>The style guide that a UI can interact with.</summary>
-        Private m_sg As cStyleGuide = Nothing
-        ''' <summary>The property manager that a UI can interact with.</summary>
-        Private m_propman As cPropertyManager = Nothing
-        ''' <summary>The command handler that a UI can interact with.</summary>
-        Private m_cmdhandler As cCommandHandler = Nothing
-        ''' <summary>The EwE main form.</summary>
-        Private m_frmMain As Form = Nothing
-        ''' <summary>The form positions settings that a UI can interact with.</summary>
-        Private m_formsettings As cFormSettings = Nothing
-        ''' <summary>Application help.</summary>
-        Private m_help As cHelp = Nothing
-        ''' <summary>UI thread sync object.</summary>
-        Private m_syncObj As SynchronizationContext = Nothing
-
-#End Region ' Privates vars
-
         ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Constructor.
+        ''' Constructor, which will also instantiate a unique <see cref="SessionID"/>
         ''' </summary>
         ''' <param name="core">The <see cref="cCore">core</see> that a UI can interact with.</param>
         ''' <param name="sg">The <see cref="cStyleGuide">style guide</see> that a UI can interact with.</param>
@@ -60,20 +38,21 @@ Namespace Controls
                        Optional frmMain As Form = Nothing,
                        Optional formpos As cFormSettings = Nothing,
                        Optional help As cHelp = Nothing,
-                       Optional syncObj As SynchronizationContext = Nothing)
+                       Optional syncObj As SynchronizationContext = Nothing,
+                       Optional metrics As IUsageMetrics = Nothing)
 
             Debug.Assert(core IsNot Nothing)
             Debug.Assert(sg IsNot Nothing)
 
-            Me.m_core = core
-            Me.m_sg = sg
-            Me.m_propman = propman
-            Me.m_cmdhandler = cmdhandler
-            Me.m_frmMain = frmMain
-            Me.m_formsettings = formpos
-            Me.m_help = help
-            Me.m_syncObj = syncObj
-
+            Me.Core = core
+            Me.StyleGuide = sg
+            Me.PropertyManager = propman
+            Me.CommandHandler = cmdhandler
+            Me.FormMain = frmMain
+            Me.FormSettings = formpos
+            Me.Help = help
+            Me.SyncObject = syncObj
+            Me.Metrics = metrics
         End Sub
 
         ''' -------------------------------------------------------------------
@@ -82,10 +61,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property Core() As cCore
-            Get
-                Return Me.m_core
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -94,10 +69,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property StyleGuide() As cStyleGuide
-            Get
-                Return Me.m_sg
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -106,10 +77,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property PropertyManager() As cPropertyManager
-            Get
-                Return Me.m_propman
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -118,10 +85,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property CommandHandler() As cCommandHandler
-            Get
-                Return Me.m_cmdhandler
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -130,10 +93,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property FormMain() As Form
-            Get
-                Return Me.m_frmMain
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -142,10 +101,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property FormSettings() As cFormSettings
-            Get
-                Return Me.m_formsettings
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -154,10 +109,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property Help() As cHelp
-            Get
-                Return Me.m_help
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -166,10 +117,6 @@ Namespace Controls
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public ReadOnly Property SyncObject() As SynchronizationContext
-            Get
-                Return Me.m_syncObj
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -194,6 +141,21 @@ Namespace Controls
                 Return Me.Core.License.Expiry
             End Get
         End Property
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Get the unique ID for this desktop application instance.
+        ''' </summary>
+        ''' -------------------------------------------------------------------
+        Public ReadOnly Property SessionID As String = Guid.NewGuid().ToString("D")
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Get the <see cref="IUsageMetrics">usage metrics</see> that a UI can 
+        ''' interact with.
+        ''' </summary>
+        ''' -------------------------------------------------------------------
+        Public ReadOnly Property Metrics As IUsageMetrics
 
     End Class
 
