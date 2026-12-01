@@ -9,6 +9,7 @@ Imports EwEUtils.Logging
 Imports EwEUtils.SystemUtilities
 Imports EwEUtils.Utilities
 Imports Microsoft.Extensions.Logging
+Imports ScientificInterfaceShared
 Imports Serilog
 Imports Serilog.Sinks.Grafana.Loki
 Imports SharedResources = ScientificInterfaceShared.My.Resources
@@ -27,6 +28,7 @@ Module EwE6ApplicationFramework
 
     Private m_bExpirationChecked As Boolean = False
     Private m_logger As Microsoft.Extensions.Logging.ILogger = Nothing
+    Private m_metrics As IUsageMetrics = Nothing
     Private ReadOnly m_installationId As New Lazy(Of Guid?)(Function() My.Settings.GetInstallationId())
 
 #End Region ' Private vars 
@@ -70,6 +72,8 @@ Module EwE6ApplicationFramework
         End If
         Log.Logger = loggerConfiguration.CreateLogger()
 
+        ' ToDo: configure metrics
+
         AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf OnUnhandledException
         Try
             ' Apply to all UI threads, including the splash screen thread.
@@ -104,6 +108,8 @@ Module EwE6ApplicationFramework
 
         ' Initialize logger after LoggerFactory is created
         m_logger = LoggingContext.LoggerFactory.CreateLogger("EwE6ApplicationFramework")
+
+        m_metrics = New cUsageMetricsStub()
 
         AddHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
 
@@ -378,5 +384,15 @@ Module EwE6ApplicationFramework
     End Function
 
 #End Region ' Version formatting
+
+#Region " Metrics"
+
+    Public ReadOnly Property Metrics As IUsageMetrics
+        Get
+            Return m_metrics
+        End Get
+    End Property
+
+#End Region ' Metrics
 
 End Module

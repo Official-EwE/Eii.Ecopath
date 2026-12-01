@@ -77,6 +77,9 @@
     <None Remove="Other\Update\**" />
   </ItemGroup>
   <ItemGroup>
+    <Content Remove="D:\Scratch\Packages\eii.ecopath.aquamapsenvdataimporterplugin\1.0.2\contentFiles\any\net48\~todo~.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="SourceGrid2">
       <HintPath>..\ScientificInterfaceShared\Includes\SourceGrid2.dll</HintPath>
     </Reference>
