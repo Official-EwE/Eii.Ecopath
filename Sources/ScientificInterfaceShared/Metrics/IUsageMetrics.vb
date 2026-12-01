@@ -4,6 +4,8 @@
 
 Public Interface IUsageMetrics
 
+    Sub Monitor(core As cCore)
+
     Sub ApplicationStart()
     Sub ApplicationEnd()
 

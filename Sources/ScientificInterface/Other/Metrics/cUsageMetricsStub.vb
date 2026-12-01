@@ -17,10 +17,17 @@ Public Class cUsageMetricsStub
     Private Const EVENT_RUN_STARTED As String = "Run started"
     Private Const EVENT_RUN_ENDED As String = "Run ended"
 
+    Private m_monitor As cMetricsCoreRunStateMonitorMonitor
+
     Public Sub New()
         Dim id As Guid? = EwE6ApplicationFramework.InstallationId
         Me.m_id = If(id.HasValue, id.GetValueOrDefault().ToString("D"), String.Empty)
         Me.m_version = EwE6ApplicationFramework.Version(True, True)
+    End Sub
+
+    Public Sub Monitor(core As cCore) Implements IUsageMetrics.Monitor
+        If (Me.m_monitor IsNot Nothing) Then Return
+        Me.m_monitor = New cMetricsCoreRunStateMonitorMonitor(core, Me)
     End Sub
 
     Public Sub ApplicationStart() Implements IUsageMetrics.ApplicationStart
