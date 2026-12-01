@@ -55,11 +55,16 @@ Public Class cUsageMetricsStub
     End Sub
 
     Private Sub SendMetricsEvent(category As String, eventName As String, Optional identifier As String = "")
+
+        If My.Settings.SendAnonymousDiagnostics = False Then Return
+
         Try
+            ' ToDo: send this into the nether and beyond
             Console.WriteLine("Metrics stub: {0}: {1}; {2}; {3}; [{4}]", Me.m_id, Me.m_version, category, eventName, identifier)
         Catch ex As Exception
             ' ToDo: log this exception
         End Try
+
     End Sub
 
 End Class
