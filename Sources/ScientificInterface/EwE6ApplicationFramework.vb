@@ -14,7 +14,7 @@ Imports Serilog
 Imports Serilog.Sinks.Grafana.Loki
 Imports SharedResources = ScientificInterfaceShared.My.Resources
 
-#Const NO_DEBUG_LOGGING = 1
+#Const DEBUG_LOGGING = 1
 
 Module EwE6ApplicationFramework
 
@@ -404,14 +404,14 @@ Module EwE6ApplicationFramework
         ' Do not transmit diagnostics if Grafana is not configured.
         If String.IsNullOrEmpty(My.Settings.GrafanaLokiToken) Then Return
 
-#If NO_DEBUG_LOGGING AndAlso DEBUG Then
+#If DEBUG_LOGGING AndAlso DEBUG Then
         ' Do not transmit diagnostics from debug builds
         Return
 #End If
 
         Dim appVersion As String = Version(False, False)
 
-#If NO_DEBUG_LOGGING Then
+#If DEBUG_LOGGING Then
         ' Do not transmit diagnostics from locally build versions of EwE
         If String.Equals(appVersion, "1.0.0", StringComparison.Ordinal) Then Return
 #End If
