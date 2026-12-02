@@ -432,8 +432,9 @@ Public Class frmEwE6
         Me.m_cmdFileSave = New cFileSaveCommand(cmdh)
 
         ' Create and configure Directory Open command
-        Me.m_cmdDirectoryOpen = New cDirectoryOpenCommand(cmdh)
-        Me.m_cmdDirectoryOpen.Directory = Me.Core.OutputPath
+        Me.m_cmdDirectoryOpen = New cDirectoryOpenCommand(cmdh) With {
+            .Directory = Me.Core.OutputPath
+        }
 
         ' Create and configure Execute command
         Me.m_cmdExecute = New cExecuteCommand(cmdh)
@@ -810,7 +811,8 @@ Public Class frmEwE6
         Dim fps As New cFormSettings()
         Dim help As New cHelp(Me, "UserGuide\EwE6_userguide.chm", "User Interface.htm", "EWE_UsersGuide")
 
-        Me.UIContext = New cUIContext(core, sg, pm, cmdh, Me, fps, help, so)
+        Me.UIContext = New cUIContext(core, sg, pm, cmdh, Me, fps, help, so, EwE6ApplicationFramework.Metrics)
+        Me.UIContext.Metrics.Monitor(core)
 
         ' Configure state monitor
         Me.Core.StateMonitor.SyncObject = Me
@@ -835,16 +837,17 @@ Public Class frmEwE6
         Me.Core.Messages.AddMessageHandler(Me.m_mhTimeseries)
 
         ' Create message history
-        Me.m_messageHistory = New cMessageHistory()
-        Me.m_messageHistory.UIContext = Me.UIContext
+        Me.m_messageHistory = New cMessageHistory With {
+            .UIContext = Me.UIContext
+        }
 
         ' Create plug-in manager for this GUI
-        Me.m_pluginManager = New cPluginManager()
-        Me.m_pluginManager.UIContext = Me.UIContext
-        Me.m_pluginManager.SyncObject = Me.UIContext.SyncObject
-
         ' Configure plug-in manager
-        Me.m_pluginManager.Core = Me.Core
+        Me.m_pluginManager = New cPluginManager With {
+            .UIContext = Me.UIContext,
+            .SyncObject = Me.UIContext.SyncObject,
+            .Core = Me.Core
+        }
         Me.m_pluginManager.UIContext = Me.UIContext
 
         ' Distribute plug-in manager
@@ -995,8 +998,9 @@ Public Class frmEwE6
             Return
         End If
 
-        Dim msg As New cMessage(strMsg, eMessageType.Any, component, importance)
-        msg.Hyperlink = strHyperlink
+        Dim msg As New cMessage(strMsg, eMessageType.Any, component, importance) With {
+            .Hyperlink = strHyperlink
+        }
 
         Me.Core.Messages.SendMessage(msg)
 
@@ -1048,10 +1052,11 @@ Public Class frmEwE6
     Protected Overrides Sub OnLoad(e As System.EventArgs)
 
         ' Add the dock panel 
-        Me.m_DockPanel = New DockPanel()
-        Me.m_DockPanel.Parent = Me
-        Me.m_DockPanel.Dock = DockStyle.Fill
-        Me.m_DockPanel.ShowDocumentIcon = True
+        Me.m_DockPanel = New DockPanel With {
+            .Parent = Me,
+            .Dock = DockStyle.Fill,
+            .ShowDocumentIcon = True
+        }
         Me.m_DockPanel.BringToFront()
 
         My.Settings.Reload()
@@ -1084,6 +1089,8 @@ Public Class frmEwE6
         Me.UpdateRegistrationControls()
 
         Me.m_cmdHelpAbout.AddControl(Me.m_tsbnLicense)
+
+        Me.UIContext.Metrics?.ApplicationStart()
 
         AddHandler Me.Core.StateMonitor.CoreExecutionStateEvent, AddressOf Me.OnCoreExecutionStateChanged
 
@@ -1151,6 +1158,8 @@ Public Class frmEwE6
                 RemoveHandler My.Settings.SettingsLoaded, AddressOf Me.OnSettingsLoaded
                 RemoveHandler My.Settings.SettingsSaving, AddressOf Me.OnSettingsSaving
                 RemoveHandler My.Settings.PropertyChanged, AddressOf Me.OnSettingsChanged
+
+                Me.UIContext.Metrics?.ApplicationEnd()
 
                 Me.m_formstatemanager.Dispose()
                 Me.m_formstatemanager = Nothing
@@ -1573,9 +1582,10 @@ Public Class frmEwE6
 
             ' List available Ecosim scenarios.
             For i As Integer = 1 To Me.Core.nEcosimScenarios
-                tsi = New ToolStripMenuItem()
-                tsi.Tag = Me.Core.EcosimScenarios(i)
-                tsi.Checked = (Me.Core.ActiveEcosimScenarioIndex = i)
+                tsi = New ToolStripMenuItem With {
+                    .Tag = Me.Core.EcosimScenarios(i),
+                    .Checked = (Me.Core.ActiveEcosimScenarioIndex = i)
+                }
                 AddHandler tsi.Click, AddressOf Me.OnLoadEcosimScenarioOrDataset
                 Me.m_tsbEcosim.DropDownItems.Add(tsi)
             Next
@@ -1589,9 +1599,10 @@ Public Class frmEwE6
                     Me.m_tsbEcosim.DropDownItems.Add(New ToolStripSeparator())
                 End If
 
-                tsi = New ToolStripMenuItem()
-                tsi.Tag = Me.Core.TimeSeriesDataset(i)
-                tsi.Checked = (Me.Core.ActiveTimeSeriesDatasetIndex = i)
+                tsi = New ToolStripMenuItem With {
+                    .Tag = Me.Core.TimeSeriesDataset(i),
+                    .Checked = (Me.Core.ActiveTimeSeriesDatasetIndex = i)
+                }
 
                 AddHandler tsi.Click, AddressOf Me.OnLoadEcosimScenarioOrDataset
                 Me.m_tsbEcosim.DropDownItems.Add(tsi)
@@ -1600,9 +1611,10 @@ Public Class frmEwE6
 
             ' List available Ecospace scenarios
             For i As Integer = 1 To Me.Core.nEcospaceScenarios
-                tsi = New ToolStripMenuItem()
-                tsi.Tag = Me.Core.EcospaceScenarios(i)
-                tsi.Checked = (Me.Core.ActiveEcospaceScenarioIndex = i)
+                tsi = New ToolStripMenuItem With {
+                    .Tag = Me.Core.EcospaceScenarios(i),
+                    .Checked = (Me.Core.ActiveEcospaceScenarioIndex = i)
+                }
                 AddHandler tsi.Click, AddressOf Me.OnLoadEcospaceScenario
                 Me.m_tsbEcospace.DropDownItems.Add(tsi)
             Next
@@ -1637,9 +1649,10 @@ Public Class frmEwE6
 
             ' List available Ecotracer scenarios
             For i As Integer = 1 To Me.Core.nEcotracerScenarios
-                tsi = New ToolStripMenuItem()
-                tsi.Tag = Me.Core.EcotracerScenarios(i)
-                tsi.Checked = (Me.Core.ActiveEcotracerScenarioIndex = i)
+                tsi = New ToolStripMenuItem With {
+                    .Tag = Me.Core.EcotracerScenarios(i),
+                    .Checked = (Me.Core.ActiveEcotracerScenarioIndex = i)
+                }
                 AddHandler tsi.Click, AddressOf Me.OnLoadEcotracerScenario
                 Me.m_tsbEcotracer.DropDownItems.Add(tsi)
             Next
@@ -1829,9 +1842,10 @@ Public Class frmEwE6
         ' No recently accessed files yet?
         If (bHasMRU = False) Then
             ' Always have 'None' item
-            item = New ToolStripMenuItem()
-            item.Text = SharedResources.GENERIC_VALUE_NONE
-            item.Enabled = False
+            item = New ToolStripMenuItem With {
+                .Text = SharedResources.GENERIC_VALUE_NONE,
+                .Enabled = False
+            }
             Me.m_tsmiFileRecent.DropDownItems.Add(item)
             Return
         End If
@@ -1840,19 +1854,21 @@ Public Class frmEwE6
 
             Dim str As String() = CStr(alMRU.Item(i)).Split(New Char() {";"c})
 
-            item = New ToolStripMenuItem()
-            item.Text = cStringUtils.Localize(SharedResources.GENERIC_LABEL_INDEXED, i + 1, str(0))
-            item.Tag = str(0)
+            item = New ToolStripMenuItem With {
+                .Text = cStringUtils.Localize(SharedResources.GENERIC_LABEL_INDEXED, i + 1, str(0)),
+                .Tag = str(0)
+            }
 
             'Add event handler to invoke the model
             AddHandler item.Click, AddressOf Me.OnModelMRUItemClicked
 
             Me.m_tsmiFileRecent.DropDownItems.Add(item)
 
-            item = New ToolStripMenuItem()
-            item.Text = str(0)
-            item.Tag = str(0)
-            item.Checked = (String.Compare(str(0), Me.SelectedFileName, True) = 0)
+            item = New ToolStripMenuItem With {
+                .Text = str(0),
+                .Tag = str(0),
+                .Checked = (String.Compare(str(0), Me.SelectedFileName, True) = 0)
+            }
 
             'Add event handler to invoke the model
             AddHandler item.Click, AddressOf Me.OnModelMRUItemClicked
@@ -1928,9 +1944,10 @@ Public Class frmEwE6
                 Dim grid As cEwEGrid = DirectCast(classObject, cEwEGrid)
                 ' Fill the form with griddibits
                 grid.Dock = DockStyle.Fill
-                frmNew = New frmEwEGrid(grid)
                 ' Use grid text as form caption
-                frmNew.Text = grid.Text
+                frmNew = New frmEwEGrid(grid) With {
+                    .Text = grid.Text
+                }
             ElseIf TypeOf classObject Is Form Then
                 ' Is a generic form
                 frmNew = DirectCast(classObject, Form)
@@ -2221,8 +2238,9 @@ Public Class frmEwE6
                 If File.Exists(strFileName) Then
                     Dim fmsg As New cFeedbackMessage(cStringUtils.Localize(My.Resources.GENERIC_PROMPT_OVERWRITEFILE, strFileName),
                                                      eCoreComponentType.DataSource, eMessageType.DataValidation,
-                                                     eMessageImportance.Question, eMessageReplyStyle.YES_NO)
-                    fmsg.Reply = eMessageReply.NO
+                                                     eMessageImportance.Question, eMessageReplyStyle.YES_NO) With {
+                        .Reply = eMessageReply.NO
+                                                     }
                     Me.Core.Messages.SendMessage(fmsg)
                     If fmsg.Reply = eMessageReply.NO Then Return Nothing
                 End If
@@ -2461,11 +2479,11 @@ Public Class frmEwE6
     ''' -----------------------------------------------------------------------
     Private Sub ManageTimeSeries(mode As dlgManageTimeSeries.eModeType)
 
-        Dim dlg As New dlgManageTimeSeries(Me.UIContext, mode)
-
         ' Hmm
-        dlg.StartPosition = FormStartPosition.CenterParent
-        dlg.ShowInTaskbar = False
+        Dim dlg As New dlgManageTimeSeries(Me.UIContext, mode) With {
+            .StartPosition = FormStartPosition.CenterParent,
+            .ShowInTaskbar = False
+        }
         dlg.ShowDialog()
 
     End Sub
@@ -2743,10 +2761,11 @@ Public Class frmEwE6
     Private Sub OnPickColor(cmd As cCommand) Handles m_cmdPickColor.OnInvoke
 
         Try
-            Dim dlg As New ColorDialog()
-            dlg.Color = Me.m_cmdPickColor.Color
-            dlg.AllowFullOpen = True
-            dlg.AnyColor = True
+            Dim dlg As New ColorDialog With {
+                .Color = Me.m_cmdPickColor.Color,
+                .AllowFullOpen = True,
+                .AnyColor = True
+            }
 
             If (My.Settings.ColorCustom IsNot Nothing) Then
                 dlg.CustomColors = CType(My.Settings.ColorCustom.ToArray(GetType(Integer)), Integer())
@@ -3281,8 +3300,9 @@ Public Class frmEwE6
             If (File.Exists(strFileName)) Then
                 Dim fmsg As New cFeedbackMessage(cStringUtils.Localize(My.Resources.GENERIC_PROMPT_OVERWRITEFILE, strFileName),
                                                  eCoreComponentType.DataSource, eMessageType.DataValidation,
-                                                 eMessageImportance.Question, eMessageReplyStyle.YES_NO)
-                fmsg.Reply = eMessageReply.NO
+                                                 eMessageImportance.Question, eMessageReplyStyle.YES_NO) With {
+                    .Reply = eMessageReply.NO
+                                                 }
                 Me.Core.Messages.SendMessage(fmsg)
                 If fmsg.Reply = eMessageReply.NO Then Return
             End If
@@ -3290,8 +3310,9 @@ Public Class frmEwE6
             ds = cDataSourceFactory.Create(eDataSourceTypes.EIIXML)
             If DirectCast(ds, cEIIXMLDataSource).SaveFromDB(db, strFileName) Then
                 msg = New cMessage(cStringUtils.Localize(My.Resources.STATUS_EXPORT_SUCCESS, strFileName),
-                                   eMessageType.DataExport, eCoreComponentType.External, eMessageImportance.Information)
-                msg.Hyperlink = Path.GetDirectoryName(strFileName)
+                                   eMessageType.DataExport, eCoreComponentType.External, eMessageImportance.Information) With {
+                    .Hyperlink = Path.GetDirectoryName(strFileName)
+                                   }
             Else
                 msg = New cMessage(cStringUtils.Localize(My.Resources.STATUS_EXPORT_FAILURE, strFileName),
                    eMessageType.DataExport, eCoreComponentType.External, eMessageImportance.Information)
@@ -4398,8 +4419,9 @@ Public Class frmEwE6
     ''' </summary>
     Private Sub OnDefineEcospaceDatasets(cmd As cCommand) Handles m_cmdDefineSpatialDatasets.OnInvoke
         Try
-            Dim dlg As New Ecospace.Controls.dlgDefineExternalSpatialData()
-            dlg.UIContext = Me.UIContext
+            Dim dlg As New Ecospace.Controls.dlgDefineExternalSpatialData With {
+                .UIContext = Me.UIContext
+            }
             dlg.ShowDialog(Me)
         Catch ex As Exception
             m_logger.LogError(ex, "frmEwE6:OnDefineEcospaceDatasets")
@@ -4506,9 +4528,10 @@ Public Class frmEwE6
             Select Case Me.m_cmdImportLayerData.Format
                 Case eNativeLayerFileFormatTypes.Default,
                      eNativeLayerFileFormatTypes.XYZ
-                    Dim dlg As New dlgImportLayerDataXYZ(Me.UIContext)
-                    dlg.Layers = Me.m_cmdImportLayerData.Layers
-                    dlg.File = Me.m_cmdImportLayerData.File
+                    Dim dlg As New dlgImportLayerDataXYZ(Me.UIContext) With {
+                        .Layers = Me.m_cmdImportLayerData.Layers,
+                        .File = Me.m_cmdImportLayerData.File
+                    }
                     dlg.ShowDialog(Me)
 
                 Case eNativeLayerFileFormatTypes.ASCII,
@@ -4523,10 +4546,11 @@ Public Class frmEwE6
                     End If
 
                     If (String.IsNullOrWhiteSpace(file)) Then
-                        Dim ofd As New OpenFileDialog()
                         ' ToDo: localize this
-                        ofd.Title = "Select data for layer " & l.Name
-                        ofd.Filter = SharedResources.FILEFILTER_ASC
+                        Dim ofd As New OpenFileDialog With {
+                            .Title = "Select data for layer " & l.Name,
+                            .Filter = SharedResources.FILEFILTER_ASC
+                        }
                         If (ofd.ShowDialog() = System.Windows.Forms.DialogResult.OK) Then
                             file = ofd.FileName
                         End If
@@ -4581,8 +4605,9 @@ Public Class frmEwE6
             Select Case Me.m_cmdExportLayerData.Format
                 Case eNativeLayerFileFormatTypes.Default,
                      eNativeLayerFileFormatTypes.XYZ
-                    Dim dlg As New dlgExportLayerDataXYZ(Me.UIContext)
-                    dlg.Layers = Me.m_cmdExportLayerData.Layers
+                    Dim dlg As New dlgExportLayerDataXYZ(Me.UIContext) With {
+                        .Layers = Me.m_cmdExportLayerData.Layers
+                    }
                     dlg.ShowDialog(Me)
                 Case eNativeLayerFileFormatTypes.ASCII
                     Dim sfd As SaveFileDialog = cEwEFileDialogHelper.SaveFileDialog(SharedResources.CAPTION_SELECT_FILE, "", SharedResources.FILEFILTER_ASC)
@@ -4593,8 +4618,9 @@ Public Class frmEwE6
                             Dim msg As cMessage = Nothing
                             If (bSuccess) Then
                                 msg = New cMessage(cStringUtils.Localize(My.Resources.STATUS_DATA_SAVING_SUCCESS, sfd.FileName),
-                                                   eMessageType.DataExport, eCoreComponentType.Ecospace, eMessageImportance.Information)
-                                msg.Hyperlink = Path.GetDirectoryName(sfd.FileName)
+                                                   eMessageType.DataExport, eCoreComponentType.Ecospace, eMessageImportance.Information) With {
+                                    .Hyperlink = Path.GetDirectoryName(sfd.FileName)
+                                                   }
                             Else
                                 msg = New cMessage(cStringUtils.Localize(My.Resources.STATUS_DATA_SAVING_FAILURE, sfd.FileName),
                                                    eMessageType.DataExport, eCoreComponentType.Ecospace, eMessageImportance.Critical)
