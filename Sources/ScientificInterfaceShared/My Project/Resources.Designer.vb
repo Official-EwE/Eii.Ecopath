@@ -2360,6 +2360,20 @@ Namespace My.Resources
             End Get
         End Property
 
+        '''<summary>Looks up the CSV column-count failure description.</summary>
+        Public ReadOnly Property GRID_CSV_COLUMN_COUNT_FAILURE() As String
+            Get
+                Return ResourceManager.GetString("GRID_CSV_COLUMN_COUNT_FAILURE", resourceCulture)
+            End Get
+        End Property
+
+        '''<summary>Looks up the malformed CSV description.</summary>
+        Public ReadOnly Property GRID_CSV_BAD_DATA() As String
+            Get
+                Return ResourceManager.GetString("GRID_CSV_BAD_DATA", resourceCulture)
+            End Get
+        End Property
+
         '''<summary>Looks up the CSV value rejection description.</summary>
         Public ReadOnly Property GRID_CSV_VALUE_REJECTED() As String
             Get

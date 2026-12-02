@@ -1223,6 +1223,30 @@ Partial Friend NotInheritable Class Settings
         End Set
     End Property
 
+    <Global.System.Configuration.UserScopedSettingAttribute(),
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
+    Public Property CsvDelimiter() As String
+        Get
+            Return CType(Me("CsvDelimiter"), String)
+        End Get
+        Set
+            Me("CsvDelimiter") = Value
+        End Set
+    End Property
+
+    <Global.System.Configuration.UserScopedSettingAttribute(),
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
+    Public Property CsvDecimalPoint() As String
+        Get
+            Return CType(Me("CsvDecimalPoint"), String)
+        End Get
+        Set
+            Me("CsvDecimalPoint") = Value
+        End Set
+    End Property
+
 End Class
 
 

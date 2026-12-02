@@ -612,10 +612,10 @@ Namespace Controls.EwEGrid
             If (cmdOF.Result <> System.Windows.Forms.DialogResult.OK) Then Return True
 
             Try
+                Dim csv As New cEwEGridCsv(Me.m_grid, Me.m_uic.CsvFormatProvider.Invoke())
                 Using fs As New FileStream(cmdOF.FileName, FileMode.Open, FileAccess.Read,
                                            FileShare.ReadWrite Or FileShare.Delete Or FileShare.Inheritable),
                       sr As New StreamReader(fs)
-                    Dim csv As New cEwEGridCsv(Me.m_grid)
                     If Me.m_uic.Core.SetBatchLock(cCore.eBatchLockType.Update) Then
                         Try
                             Me.m_grid.BeginBatchEdit()
@@ -668,9 +668,9 @@ Namespace Controls.EwEGrid
             If (cmdSF.Result <> System.Windows.Forms.DialogResult.OK) Then Return
 
             Try
-                Using fs As New FileStream(cmdSF.FileName, FileMode.Create, FileAccess.Write, FileShare.None),
-                      sw As New StreamWriter(fs)
-                    success = New cEwEGridCsv(Me.m_grid).Write(sw, errorMessage)
+                Dim csv As New cEwEGridCsv(Me.m_grid, Me.m_uic.CsvFormatProvider.Invoke())
+                Using fs As New FileStream(cmdSF.FileName, FileMode.Create, FileAccess.Write, FileShare.None)
+                    success = csv.WriteUtf8(fs, errorMessage)
                 End Using
             Catch ex As Exception
                 success = False

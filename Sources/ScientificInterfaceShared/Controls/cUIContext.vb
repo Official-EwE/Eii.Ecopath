@@ -18,6 +18,9 @@ Namespace Controls
     ''' =======================================================================
     Public Class cUIContext
 
+        ''' <summary>Provides the current grid CSV format; defaults to the user's regional settings.</summary>
+        Public Property CsvFormatProvider As Func(Of EwEGrid.cCsvFormat) = AddressOf EwEGrid.cCsvFormat.FromCurrentCulture
+
         ''' -------------------------------------------------------------------
         ''' <summary>
         ''' Constructor.

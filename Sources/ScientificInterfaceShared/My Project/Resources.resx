@@ -2391,6 +2391,14 @@
   <data name="GRID_CSV_LAYOUT_FAILURE" xml:space="preserve">
     <value>The CSV layout does not match the visible grid</value>
   </data>
+  <data name="GRID_CSV_COLUMN_COUNT_FAILURE" xml:space="preserve">
+    <value>CSV row {0} has {1} columns; the visible grid has {2}. The configured delimiter is '{3}'. Check the file's delimiter and change it under Tools &gt; Options &gt; CSV Files if needed, or check the grid layout</value>
+    <comment>{0}: one-based row. {1}: actual columns. {2}: expected columns. {3}: configured delimiter (tab shown as \t).</comment>
+  </data>
+  <data name="GRID_CSV_BAD_DATA" xml:space="preserve">
+    <value>The CSV could not be parsed. The configured delimiter is '{0}'. Check the file's delimiter and change it under Tools &gt; Options &gt; CSV Files if needed. Also check that quoted fields are correctly formatted</value>
+    <comment>{0}: configured delimiter (tab shown as \t).</comment>
+  </data>
   <data name="GRID_CSV_VALUE_REJECTED" xml:space="preserve">
     <value>The model rejected this value</value>
   </data>

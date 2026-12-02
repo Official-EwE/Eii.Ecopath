@@ -4,6 +4,7 @@
 
 Imports System.Globalization
 Imports System.IO
+Imports System.Text
 Imports CsvHelper
 Imports CsvHelper.Configuration
 Imports EwEUtils.Logging
@@ -22,6 +23,7 @@ Namespace Controls.EwEGrid
     Public Class cEwEGridCsv
 
         Private ReadOnly m_grid As cEwEGrid
+        Private ReadOnly m_format As cCsvFormat
         Private ReadOnly m_logger As ILogger = LoggingContext.CreateLogger(Of cEwEGridCsv)()
 
         ''' <summary>Creates a CSV adapter for a grid.</summary>
@@ -30,6 +32,19 @@ Namespace Controls.EwEGrid
             If grid Is Nothing Then Throw New ArgumentNullException(NameOf(grid))
             m_grid = grid
         End Sub
+
+        ''' <summary>Creates a CSV adapter with an explicit format.</summary>
+        Public Sub New(grid As cEwEGrid, format As cCsvFormat)
+            Me.New(grid)
+            If format Is Nothing Then Throw New ArgumentNullException(NameOf(format))
+            m_format = format
+        End Sub
+
+        Private Function GetFormat() As cCsvFormat
+            If m_format IsNot Nothing Then Return m_format
+            If m_grid.UIContext IsNot Nothing Then Return m_grid.UIContext.CsvFormatProvider.Invoke()
+            Return cCsvFormat.FromCurrentCulture()
+        End Function
 
         Private Class PendingCell
             Public Property Cell As ICell
@@ -45,7 +60,7 @@ Namespace Controls.EwEGrid
         ''' <param name="changesStarted">True once the application phase begins; a failed import may then have changed cells.</param>
         ''' <returns>True when the entire import succeeds; otherwise, false.</returns>
         ''' <remarks>
-        ''' Comma, semicolon and tab delimiters are detected. Numbers use invariant formatting, with a decimal point and no grouping.
+        ''' The configured delimiter and decimal point are used; numbers do not allow grouping separators.
         ''' Visible dimensions and fixed headers must match. Read-only cells are not changed.
         ''' All editable values are parsed before application, but errors while applying them are not rolled back.
         ''' </remarks>
@@ -55,6 +70,7 @@ Namespace Controls.EwEGrid
             Dim row As Integer = 0
             Dim column As Integer = 0
             Dim failure As Exception = Nothing
+            Dim format As cCsvFormat = Nothing
             Dim pending As New List(Of PendingCell)()
             Dim visibleRows As New List(Of Integer)()
             Dim visibleColumns As New List(Of Integer)()
@@ -66,19 +82,26 @@ Namespace Controls.EwEGrid
                 If m_grid.Columns(i).Visible Then visibleColumns.Add(i)
             Next
 
-            ' Blank records count toward the visible layout; the parser leaves the caller's reader open.
-            Dim config As New CsvConfiguration(CultureInfo.InvariantCulture) With {
-                .DetectDelimiter = True,
-                .DetectDelimiterValues = New String() {",", ";", vbTab},
-                .IgnoreBlankLines = False
-            }
             Try
+                format = GetFormat()
+                Dim numberFormat As NumberFormatInfo = format.CreateNumberFormat()
+                ' Blank records count toward the visible layout; the parser leaves the caller's reader open.
+                Dim config As New CsvConfiguration(CultureInfo.InvariantCulture) With {
+                    .Delimiter = format.Delimiter,
+                    .IgnoreBlankLines = False
+                }
                 Using parser As New CsvParser(reader, config, True)
                     While parser.Read()
                         Dim fields As String() = parser.Record
                         row += 1
-                        If row > visibleRows.Count OrElse fields.Length <> visibleColumns.Count Then
+                        column = 0
+                        If row > visibleRows.Count Then
                             Throw New FormatException(My.Resources.GRID_CSV_LAYOUT_FAILURE)
+                        End If
+                        If fields.Length <> visibleColumns.Count Then
+                            Dim delimiter As String = format.Delimiter.Replace(vbTab, "\t")
+                            Throw New FormatException(String.Format(My.Resources.GRID_CSV_COLUMN_COUNT_FAILURE,
+                                                                    row, fields.Length, visibleColumns.Count, delimiter))
                         End If
                         Dim gridRow As Integer = visibleRows(row - 1)
                         For index As Integer = 0 To fields.Length - 1
@@ -101,14 +124,14 @@ Namespace Controls.EwEGrid
                                 If valueType IsNot GetType(String) Then
                                     text = text.Trim()
                                     ' Empty non-string fields use the model's null sentinel; floating-point parsing excludes grouping separators.
-                                    If text.Length = 0 Then text = cCore.NULL_VALUE.ToString(CultureInfo.InvariantCulture)
+                                    If text.Length = 0 Then text = cCore.NULL_VALUE.ToString(numberFormat)
                                     Dim style As NumberStyles = NumberStyles.Float
                                     If valueType Is GetType(Single) Then
-                                        value = Single.Parse(text, style, CultureInfo.InvariantCulture)
+                                        value = Single.Parse(text, style, numberFormat)
                                     ElseIf valueType Is GetType(Double) Then
-                                        value = Double.Parse(text, style, CultureInfo.InvariantCulture)
+                                        value = Double.Parse(text, style, numberFormat)
                                     ElseIf valueType Is GetType(Decimal) Then
-                                        value = Decimal.Parse(text, style, CultureInfo.InvariantCulture)
+                                        value = Decimal.Parse(text, style, numberFormat)
                                     ElseIf valueType Is GetType(Integer) Then
                                         value = Integer.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture)
                                     ElseIf valueType Is GetType(Long) Then
@@ -151,6 +174,10 @@ Namespace Controls.EwEGrid
                 failure = ex
             Catch ex As OverflowException When Not changesStarted
                 failure = ex
+            Catch ex As BadDataException When Not changesStarted
+                Dim delimiter As String = format.Delimiter.Replace(vbTab, "\t")
+                errorMessage = String.Format(My.Resources.GRID_CSV_BAD_DATA, delimiter)
+                Return False
             Catch ex As CsvHelperException When Not changesStarted
                 failure = ex
             Catch ex As Exception
@@ -162,18 +189,38 @@ Namespace Controls.EwEGrid
             Return False
         End Function
 
-        ''' <summary>Writes visible grid cells as comma-separated CSV using invariant numeric formatting.</summary>
+        ''' <summary>Writes CSV to a stream using UTF-8 with a byte order mark.</summary>
+        ''' <param name="stream">CSV output; remains open after this method returns.</param>
+        ''' <param name="errorMessage">Receives the reason if writing fails.</param>
+        ''' <returns>True when writing succeeds; otherwise, false.</returns>
+        Public Function WriteUtf8(stream As Stream, ByRef errorMessage As String) As Boolean
+            errorMessage = Nothing
+            Try
+                Using writer As New StreamWriter(stream, New UTF8Encoding(True), 1024, True)
+                    Return Write(writer, errorMessage)
+                End Using
+            Catch ex As Exception
+                m_logger.LogError(ex, "EwEGrid CSV export failed")
+                errorMessage = ex.Message
+                Return False
+            End Try
+        End Function
+
+        ''' <summary>Writes visible grid cells using the configured CSV format.</summary>
         ''' <param name="writer">CSV output; remains open after this method returns.</param>
         ''' <param name="errorMessage">Receives the reason if writing fails.</param>
         ''' <returns>True when writing succeeds; otherwise, false.</returns>
         ''' <remarks>
-        ''' Floating-point values use round-trip formatting; decimal and integer values also use invariant formatting.
+        ''' Floating-point values use round-trip formatting and the configured decimal point.
         ''' Null-styled cells are empty, and remaining cells use their display text. A failure can leave partial output.
         ''' </remarks>
         Public Function Write(writer As TextWriter, ByRef errorMessage As String) As Boolean
             errorMessage = Nothing
             Try
-                Using csv As New CsvWriter(writer, CultureInfo.InvariantCulture, True)
+                Dim format As cCsvFormat = GetFormat()
+                Dim numberFormat As NumberFormatInfo = format.CreateNumberFormat()
+                Dim config As New CsvConfiguration(CultureInfo.InvariantCulture) With {.Delimiter = format.Delimiter}
+                Using csv As New CsvWriter(writer, config, True)
                     For row As Integer = 0 To m_grid.RowsCount - 1
                         If Not m_grid.Rows(row).Visible Then Continue For
                         For column As Integer = 0 To m_grid.ColumnsCount - 1
@@ -187,11 +234,11 @@ Namespace Controls.EwEGrid
                                 If eweCell IsNot Nothing AndAlso (eweCell.Style And cStyleGuide.eStyleFlags.Null) <> 0 Then
                                     text = ""
                                 ElseIf TypeOf value Is Single Then
-                                    text = DirectCast(value, Single).ToString("R", CultureInfo.InvariantCulture)
+                                    text = DirectCast(value, Single).ToString("R", numberFormat)
                                 ElseIf TypeOf value Is Double Then
-                                    text = DirectCast(value, Double).ToString("R", CultureInfo.InvariantCulture)
+                                    text = DirectCast(value, Double).ToString("R", numberFormat)
                                 ElseIf TypeOf value Is Decimal OrElse TypeOf value Is Integer OrElse TypeOf value Is Long Then
-                                    text = Convert.ToString(value, CultureInfo.InvariantCulture)
+                                    text = Convert.ToString(value, numberFormat)
                                 Else
                                     text = cell.DisplayText
                                 End If

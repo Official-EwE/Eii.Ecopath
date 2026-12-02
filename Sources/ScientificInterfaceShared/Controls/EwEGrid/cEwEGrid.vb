@@ -1552,7 +1552,7 @@ Namespace Controls.EwEGrid
         End Function
 
         ''' -------------------------------------------------------------------
-        ''' <summary>Write the visible grid content as comma-separated CSV with invariant numeric formatting.</summary>
+        ''' <summary>Write the visible grid content using the configured CSV format.</summary>
         ''' <param name="sw">The stream writer for grid values; remains open after the call.</param>
         ''' <returns>True if successful; a failure may leave partial output.</returns>
         ''' <remarks>See <see cref="cEwEGridCsv.Write"/> for export formatting.</remarks>
