@@ -52,8 +52,7 @@ Module EwE6ApplicationFramework
             .WriteTo.File($"{logPath}\log-.txt", outputTemplate:="[{Timestamp:HH:mm:ss} {Level:u3} Tid:{ThreadId}]({ThreadName}) {Message:lj}{NewLine}{Exception}", rollingInterval:=RollingInterval.Day)
 
         If Not String.IsNullOrWhiteSpace(My.Settings.GrafanaLokiToken) Then
-            loggerConfiguration.WriteTo.Conditional(Function(logEvent) My.Settings.SendAnonymousDiagnostics,
-                Sub(sink) sink.GrafanaLoki(
+            Dim lokiLogger = New LoggerConfiguration().MinimumLevel.Debug().WriteTo.GrafanaLoki(
                 "https://logs-prod-012.grafana.net",
                 credentials:=New LokiCredentials With {
                     .Login = "1852914",
@@ -66,7 +65,10 @@ Module EwE6ApplicationFramework
                     New LokiLabel With {.Key = "bit", .Value = If(cSystemUtils.Is64BitProcess, SharedResources.BITNESS_64, SharedResources.BITNESS_32)},
                     New LokiLabel With {.Key = "InstallationId", .Value = If(EwE6ApplicationFramework.InstallationId.HasValue, EwE6ApplicationFramework.InstallationId.Value.ToString("D"), "")}
                 },
-                restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
+                restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error).CreateLogger()
+            loggerConfiguration.WriteTo.Conditional(Function(logEvent) My.Settings.SendAnonymousDiagnostics,
+                Sub(sink) sink.Sink(New LokiUserSanatizingSink(lokiLogger, Environment.UserName),
+                                    restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
         End If
         Log.Logger = loggerConfiguration.CreateLogger()
 
