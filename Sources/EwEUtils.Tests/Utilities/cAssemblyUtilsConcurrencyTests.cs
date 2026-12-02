@@ -4,13 +4,11 @@
 
 using System.Collections.Concurrent;
 using System.Reflection;
-using EwECore.Tests.Core;
 using EwEUtils.Utilities;
 using FluentAssertions;
 
-namespace EwECore.Tests.Utilities;
+namespace EwEUtils.Tests.Utilities;
 
-[Collection(ColdStartStateCollection.Name)]
 public sealed class cAssemblyUtilsConcurrencyTests
 {
     private const int ThreadCount = 8;
@@ -25,11 +23,10 @@ public sealed class cAssemblyUtilsConcurrencyTests
         var versions = new ConcurrentDictionary<string, Version?>();
 
         // Act
-        ColdStartRace.Run(ThreadCount, t =>
+        RunConcurrent(ThreadCount, t =>
         {
             for (int n = 0; n < NamesPerThread; n++)
             {
-                // Every thread looks up every name, so first lookups overlap while the cache grows
                 string name = $"{prefix}.{n}";
                 var an = new AssemblyName($"{name}, Version=1.{n}.0.0");
                 versions[name + "#" + t] = cAssemblyUtils.GetVersion(an);
@@ -40,5 +37,31 @@ public sealed class cAssemblyUtilsConcurrencyTests
         failures.Should().BeEmpty("the assembly state cache must tolerate concurrent first lookups");
         versions.Should().HaveCount(ThreadCount * NamesPerThread);
         versions.Should().OnlyContain(kv => kv.Value != null);
+    }
+
+    private static void RunConcurrent(int threadCount, Action<int> body, ConcurrentBag<string> failures, string label)
+    {
+        using var barrier = new Barrier(threadCount);
+        Thread[] threads = Enumerable.Range(0, threadCount).Select(i => new Thread(() =>
+        {
+            try
+            {
+                barrier.SignalAndWait();
+                body(i);
+            }
+            catch (Exception ex)
+            {
+                failures.Add($"{label}: {ex.GetType().Name}: {ex.Message}");
+            }
+        })
+        { IsBackground = true }).ToArray();
+
+        foreach (Thread thread in threads)
+            thread.Start();
+        foreach (Thread thread in threads)
+        {
+            if (!thread.Join(TimeSpan.FromSeconds(30)))
+                failures.Add($"{label}: thread did not complete within 30s");
+        }
     }
 }
