@@ -54,31 +54,52 @@ Namespace Logging
 
             If String.IsNullOrEmpty(value) Then Return value
 
-            For Each item In Me.m_replacements
-                value = ReplaceOrdinalIgnoreCase(value, item.Key, item.Value)
-            Next
-
-            Return value
-
-        End Function
-
-        Private Shared Function ReplaceOrdinalIgnoreCase(value As String, search As String, replacement As String) As String
-
-            Dim index As Integer = value.IndexOf(search, StringComparison.OrdinalIgnoreCase)
-
-            ' No match: return the original string without allocating.
-            If index < 0 Then Return value
-
-            Dim result As New StringBuilder(value.Length)
+            Dim result As StringBuilder = Nothing
             Dim offset As Integer = 0
 
-            While index >= 0
-                result.Append(value, offset, index - offset)
+            While offset < value.Length
+
+                Dim matchIndex As Integer = -1
+                Dim matchLength As Integer = 0
+                Dim replacement As String = Nothing
+
+                ' Find the next occurrence of any sensitive value.
+                For Each item As KeyValuePair(Of String, String) In Me.m_replacements
+
+                    Dim index As Integer = value.IndexOf(
+                item.Key, offset, StringComparison.OrdinalIgnoreCase)
+
+                    If index < 0 Then Continue For
+
+                    ' Prefer the earliest match, or the longest match
+                    ' when multiple matches start at the same position.
+                    If matchIndex < 0 OrElse
+                index < matchIndex OrElse
+                (index = matchIndex AndAlso item.Key.Length > matchLength) Then
+
+                        matchIndex = index
+                        matchLength = item.Key.Length
+                        replacement = item.Value
+
+                    End If
+
+                Next
+
+                ' No more matches.
+                If matchIndex < 0 Then Exit While
+
+                ' Allocate only when a replacement is necessary.
+                If result Is Nothing Then result = New StringBuilder(value.Length)
+
+                result.Append(value, offset, matchIndex - offset)
                 result.Append(replacement)
 
-                offset = index + search.Length
-                index = value.IndexOf(search, offset, StringComparison.OrdinalIgnoreCase)
+                offset = matchIndex + matchLength
+
             End While
+
+            ' Return the original string if nothing was replaced.
+            If result Is Nothing Then Return value
 
             result.Append(value, offset, value.Length - offset)
 
