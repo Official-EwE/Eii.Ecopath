@@ -268,7 +268,7 @@ Namespace Forms
                     Me.Icon = My.Resources.Ecopath0
             End Select
 
-            Me.UIContext.Metrics?.FormActivated(Me.Text)
+            Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
 
         End Sub
 
@@ -293,7 +293,7 @@ Namespace Forms
 
             Me.CoreComponents = Nothing
 
-            Me.UIContext.Metrics?.FormDeactivated(Me.Text)
+            Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
 
             MyBase.OnFormClosed(e)
 

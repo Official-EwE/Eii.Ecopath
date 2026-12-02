@@ -109,7 +109,7 @@ Module EwE6ApplicationFramework
         ' Initialize logger after LoggerFactory is created
         m_logger = LoggingContext.LoggerFactory.CreateLogger("EwE6ApplicationFramework")
 
-        m_metrics = New cUsageMetricsStub()
+        m_metrics = New cUsageMetrics()
 
         AddHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
 
