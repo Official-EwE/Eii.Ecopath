@@ -20,7 +20,7 @@ Namespace Controls
 
         ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Constructor, which will also instantiate a unique <see cref="SessionID"/>
+        ''' Constructor.
         ''' </summary>
         ''' <param name="core">The <see cref="cCore">core</see> that a UI can interact with.</param>
         ''' <param name="sg">The <see cref="cStyleGuide">style guide</see> that a UI can interact with.</param>
@@ -141,13 +141,6 @@ Namespace Controls
                 Return Me.Core.License.Expiry
             End Get
         End Property
-
-        ''' -------------------------------------------------------------------
-        ''' <summary>
-        ''' Get the unique ID for this desktop application instance.
-        ''' </summary>
-        ''' -------------------------------------------------------------------
-        Public ReadOnly Property SessionID As String = Guid.NewGuid().ToString("D")
 
         ''' -------------------------------------------------------------------
         ''' <summary>
