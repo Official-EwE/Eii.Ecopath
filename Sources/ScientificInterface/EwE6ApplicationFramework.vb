@@ -9,6 +9,7 @@ Imports EwEUtils.Logging
 Imports EwEUtils.SystemUtilities
 Imports EwEUtils.Utilities
 Imports Microsoft.Extensions.Logging
+Imports ScientificInterfaceShared
 Imports Serilog
 Imports Serilog.Sinks.Grafana.Loki
 Imports SharedResources = ScientificInterfaceShared.My.Resources
@@ -27,13 +28,22 @@ Module EwE6ApplicationFramework
 
     Private m_bExpirationChecked As Boolean = False
     Private m_logger As Microsoft.Extensions.Logging.ILogger = Nothing
+    Private m_metrics As IUsageMetrics = Nothing
+
     Private ReadOnly m_installationId As New Lazy(Of Guid?)(Function() My.Settings.GetInstallationId())
+    Private ReadOnly m_sessionID As Guid = Guid.NewGuid()
 
 #End Region ' Private vars 
 
     Public ReadOnly Property InstallationId As Guid?
         Get
             Return m_installationId.Value
+        End Get
+    End Property
+
+    Public ReadOnly Property SessionId As Guid
+        Get
+            Return m_sessionID
         End Get
     End Property
 
@@ -52,8 +62,7 @@ Module EwE6ApplicationFramework
             .WriteTo.File($"{logPath}\log-.txt", outputTemplate:="[{Timestamp:HH:mm:ss} {Level:u3} Tid:{ThreadId}]({ThreadName}) {Message:lj}{NewLine}{Exception}", rollingInterval:=RollingInterval.Day)
 
         If Not String.IsNullOrWhiteSpace(My.Settings.GrafanaLokiToken) Then
-            loggerConfiguration.WriteTo.Conditional(Function(logEvent) My.Settings.SendAnonymousDiagnostics,
-                Sub(sink) sink.GrafanaLoki(
+            Dim lokiLogger = New LoggerConfiguration().MinimumLevel.Debug().WriteTo.GrafanaLoki(
                 "https://logs-prod-012.grafana.net",
                 credentials:=New LokiCredentials With {
                     .Login = "1852914",
@@ -66,9 +75,34 @@ Module EwE6ApplicationFramework
                     New LokiLabel With {.Key = "bit", .Value = If(cSystemUtils.Is64BitProcess, SharedResources.BITNESS_64, SharedResources.BITNESS_32)},
                     New LokiLabel With {.Key = "InstallationId", .Value = If(EwE6ApplicationFramework.InstallationId.HasValue, EwE6ApplicationFramework.InstallationId.Value.ToString("D"), "")}
                 },
-                restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
+                restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Information).CreateLogger()
+            loggerConfiguration.WriteTo.Conditional(
+                Function(logEvent)
+                    If Not My.Settings.SendAnonymousDiagnostics Then Return False
+
+                    If logEvent.Level >= Serilog.Events.LogEventLevel.Error Then
+                        Return True
+                    End If
+
+                    If logEvent.Level <> Serilog.Events.LogEventLevel.Information Then
+                        Return False
+                    End If
+
+                    Dim value As Serilog.Events.LogEventPropertyValue = Nothing
+                    If Not logEvent.Properties.TryGetValue("UsageEvent", value) Then
+                        Return False
+                    End If
+
+                    Dim scalar = TryCast(value, Serilog.Events.ScalarValue)
+                    Return scalar IsNot Nothing AndAlso Object.Equals(scalar.Value, True)
+                End Function,
+                Sub(sink) sink.Sink(
+                    New LokiUserSanatizingSink(lokiLogger, Environment.UserName),
+                    restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Information))
         End If
         Log.Logger = loggerConfiguration.CreateLogger()
+
+        ' ToDo: configure metrics
 
         AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf OnUnhandledException
         Try
@@ -104,6 +138,9 @@ Module EwE6ApplicationFramework
 
         ' Initialize logger after LoggerFactory is created
         m_logger = LoggingContext.LoggerFactory.CreateLogger("EwE6ApplicationFramework")
+
+        ' Initaize usage metrics logging
+        m_metrics = New cUsageMetrics(m_logger)
 
         AddHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
 
@@ -378,5 +415,15 @@ Module EwE6ApplicationFramework
     End Function
 
 #End Region ' Version formatting
+
+#Region " Metrics"
+
+    Public ReadOnly Property Metrics As IUsageMetrics
+        Get
+            Return m_metrics
+        End Get
+    End Property
+
+#End Region ' Metrics
 
 End Module
