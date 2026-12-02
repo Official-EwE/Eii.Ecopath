@@ -65,10 +65,30 @@ Module EwE6ApplicationFramework
                     New LokiLabel With {.Key = "bit", .Value = If(cSystemUtils.Is64BitProcess, SharedResources.BITNESS_64, SharedResources.BITNESS_32)},
                     New LokiLabel With {.Key = "InstallationId", .Value = If(EwE6ApplicationFramework.InstallationId.HasValue, EwE6ApplicationFramework.InstallationId.Value.ToString("D"), "")}
                 },
-                restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error).CreateLogger()
-            loggerConfiguration.WriteTo.Conditional(Function(logEvent) My.Settings.SendAnonymousDiagnostics,
-                Sub(sink) sink.Sink(New LokiUserSanatizingSink(lokiLogger, Environment.UserName),
-                                    restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
+                restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Information).CreateLogger()
+            loggerConfiguration.WriteTo.Conditional(
+                Function(logEvent)
+                    If Not My.Settings.SendAnonymousDiagnostics Then Return False
+
+                    If logEvent.Level >= Serilog.Events.LogEventLevel.Error Then
+                        Return True
+                    End If
+
+                    If logEvent.Level <> Serilog.Events.LogEventLevel.Information Then
+                        Return False
+                    End If
+
+                    Dim value As Serilog.Events.LogEventPropertyValue = Nothing
+                    If Not logEvent.Properties.TryGetValue("UsageEvent", value) Then
+                        Return False
+                    End If
+
+                    Dim scalar = TryCast(value, Serilog.Events.ScalarValue)
+                    Return scalar IsNot Nothing AndAlso Object.Equals(scalar.Value, True)
+                End Function,
+                Sub(sink) sink.Sink(
+                    New LokiUserSanatizingSink(lokiLogger, Environment.UserName),
+                    restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Information))
         End If
         Log.Logger = loggerConfiguration.CreateLogger()
 
@@ -129,6 +149,8 @@ Module EwE6ApplicationFramework
 
         AddHandler m_main.OnLoadCompleted, AddressOf OnLoadCompleted
         m_logger.LogInformation($"EwE6ApplicationFramework.Main() - Starting application version {Version(True, True)}")
+        '' Example of logging usage events. These events are sent to Grafana Loki if the user has opted in.
+        m_logger.LogInformation("{Category} {Event} (UsageEvent={UsageEvent})", "Application", "Start", True)
         Application.Run(m_main)
         RemoveHandler m_main.OnLoadCompleted, AddressOf OnLoadCompleted
         RemoveHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
