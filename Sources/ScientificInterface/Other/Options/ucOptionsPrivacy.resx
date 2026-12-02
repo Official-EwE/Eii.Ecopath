@@ -126,7 +126,7 @@
     <value>0, 0</value>
   </data>
   <data name="m_hdrName.Size" type="System.Drawing.Size, System.Drawing">
-    <value>510, 18</value>
+    <value>637, 14</value>
   </data>
   <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
   <data name="m_hdrName.TabIndex" type="System.Int32, mscorlib">
@@ -160,28 +160,26 @@
     <value>Fill</value>
   </data>
   <data name="m_lblInfo.Location" type="System.Drawing.Point, System.Drawing">
-    <value>3, 0</value>
+    <value>6, 3</value>
   </data>
   <data name="m_lblInfo.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 6, 0, 6</value>
   </data>
   <data name="m_lblInfo.Size" type="System.Drawing.Size, System.Drawing">
-    <value>504, 155</value>
+    <value>625, 116</value>
   </data>
   <data name="m_lblInfo.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
   </data>
   <data name="m_lblInfo.Text" xml:space="preserve">
-    <value>Help us identify bugs, improve stability and prioritize development.
+    <value>Help us identify bugs, improve stability and prioritize development. EwE may send:
 
-Depending on your choices below, EwE may send:
-
-• Error messages and stack traces
-• Software and operating system details
-• Usage of software features
+• Error messages,
+• Operating system and EwE details,
+• Usage of EwE features,
 • A randomly generated installation ID
 
-No model data, personal files or sensitive information are collected. Data is deleted after two weeks and never shared with third parties.</value>
+No model data, personal files or sensitive information are collected. Data will never be shared with third parties.</value>
   </data>
   <data name="&gt;&gt;m_lblInfo.Name" xml:space="preserve">
     <value>m_lblInfo</value>
@@ -199,7 +197,7 @@ No model data, personal files or sensitive information are collected. Data is de
     <value>True</value>
   </data>
   <data name="m_cbSendDiagnostics.Location" type="System.Drawing.Point, System.Drawing">
-    <value>3, 158</value>
+    <value>6, 122</value>
   </data>
   <data name="m_cbSendDiagnostics.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 16, 0, 0</value>
@@ -232,13 +230,13 @@ No model data, personal files or sensitive information are collected. Data is de
     <value>Fill</value>
   </data>
   <data name="m_lblInstalllationID.Location" type="System.Drawing.Point, System.Drawing">
-    <value>3, 217</value>
+    <value>6, 158</value>
   </data>
   <data name="m_lblInstalllationID.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 16, 0, 0</value>
   </data>
   <data name="m_lblInstalllationID.Size" type="System.Drawing.Size, System.Drawing">
-    <value>504, 29</value>
+    <value>625, 29</value>
   </data>
   <data name="m_lblInstalllationID.TabIndex" type="System.Int32, mscorlib">
     <value>3</value>
@@ -261,131 +259,17 @@ No model data, personal files or sensitive information are collected. Data is de
   <data name="m_tlpID.ColumnCount" type="System.Int32, mscorlib">
     <value>2</value>
   </data>
-  <data name="&gt;&gt;m_btnCopy.Name" xml:space="preserve">
-    <value>m_btnCopy</value>
-  </data>
-  <data name="&gt;&gt;m_btnCopy.Type" xml:space="preserve">
-    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;m_btnCopy.Parent" xml:space="preserve">
-    <value>m_tlpID</value>
-  </data>
-  <data name="&gt;&gt;m_btnCopy.ZOrder" xml:space="preserve">
-    <value>0</value>
-  </data>
-  <data name="&gt;&gt;m_tbxInstallationID.Name" xml:space="preserve">
-    <value>m_tbxInstallationID</value>
-  </data>
-  <data name="&gt;&gt;m_tbxInstallationID.Type" xml:space="preserve">
-    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;m_tbxInstallationID.Parent" xml:space="preserve">
-    <value>m_tlpID</value>
-  </data>
-  <data name="&gt;&gt;m_tbxInstallationID.ZOrder" xml:space="preserve">
-    <value>1</value>
-  </data>
-  <data name="m_tlpID.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
-    <value>Fill</value>
-  </data>
-  <data name="m_tlpID.Location" type="System.Drawing.Point, System.Drawing">
-    <value>0, 246</value>
-  </data>
-  <data name="m_tlpID.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
-    <value>0, 0, 0, 0</value>
-  </data>
-  <data name="m_tlpID.RowCount" type="System.Int32, mscorlib">
-    <value>1</value>
-  </data>
-  <data name="m_tlpID.Size" type="System.Drawing.Size, System.Drawing">
-    <value>510, 23</value>
-  </data>
-  <data name="m_tlpID.TabIndex" type="System.Int32, mscorlib">
-    <value>4</value>
-  </data>
-  <data name="&gt;&gt;m_tlpID.Name" xml:space="preserve">
-    <value>m_tlpID</value>
-  </data>
-  <data name="&gt;&gt;m_tlpID.Type" xml:space="preserve">
-    <value>System.Windows.Forms.TableLayoutPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;m_tlpID.Parent" xml:space="preserve">
-    <value>m_tlpPrivacy</value>
-  </data>
-  <data name="&gt;&gt;m_tlpID.ZOrder" xml:space="preserve">
-    <value>3</value>
-  </data>
-  <data name="m_tlpID.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
-    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="m_btnCopy" Row="0" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="m_tbxInstallationID" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,100,AutoSize,0" /&gt;&lt;Rows Styles="Percent,100" /&gt;&lt;/TableLayoutSettings&gt;</value>
-  </data>
-  <data name="m_cbSendMetrics.AutoSize" type="System.Boolean, mscorlib">
-    <value>True</value>
-  </data>
-  <data name="m_cbSendMetrics.Location" type="System.Drawing.Point, System.Drawing">
-    <value>3, 197</value>
-  </data>
-  <data name="m_cbSendMetrics.Size" type="System.Drawing.Size, System.Drawing">
-    <value>164, 17</value>
-  </data>
-  <data name="m_cbSendMetrics.TabIndex" type="System.Int32, mscorlib">
-    <value>2</value>
-  </data>
-  <data name="m_cbSendMetrics.Text" xml:space="preserve">
-    <value>Send anonymous &amp;usage data</value>
-  </data>
-  <data name="&gt;&gt;m_cbSendMetrics.Name" xml:space="preserve">
-    <value>m_cbSendMetrics</value>
-  </data>
-  <data name="&gt;&gt;m_cbSendMetrics.Type" xml:space="preserve">
-    <value>System.Windows.Forms.CheckBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;m_cbSendMetrics.Parent" xml:space="preserve">
-    <value>m_tlpPrivacy</value>
-  </data>
-  <data name="&gt;&gt;m_cbSendMetrics.ZOrder" xml:space="preserve">
-    <value>4</value>
-  </data>
-  <data name="m_tlpPrivacy.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
-    <value>Fill</value>
-  </data>
-  <data name="m_tlpPrivacy.Location" type="System.Drawing.Point, System.Drawing">
-    <value>0, 18</value>
-  </data>
-  <data name="m_tlpPrivacy.RowCount" type="System.Int32, mscorlib">
-    <value>6</value>
-  </data>
-  <data name="m_tlpPrivacy.Size" type="System.Drawing.Size, System.Drawing">
-    <value>510, 315</value>
-  </data>
-  <data name="m_tlpPrivacy.TabIndex" type="System.Int32, mscorlib">
-    <value>1</value>
-  </data>
-  <data name="&gt;&gt;m_tlpPrivacy.Name" xml:space="preserve">
-    <value>m_tlpPrivacy</value>
-  </data>
-  <data name="&gt;&gt;m_tlpPrivacy.Type" xml:space="preserve">
-    <value>System.Windows.Forms.TableLayoutPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="&gt;&gt;m_tlpPrivacy.Parent" xml:space="preserve">
-    <value>$this</value>
-  </data>
-  <data name="&gt;&gt;m_tlpPrivacy.ZOrder" xml:space="preserve">
-    <value>0</value>
-  </data>
-  <data name="m_tlpPrivacy.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
-    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="m_lblInfo" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="m_cbSendDiagnostics" Row="1" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="m_lblInstalllationID" Row="3" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="m_tlpID" Row="4" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="m_cbSendMetrics" Row="2" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,100" /&gt;&lt;Rows Styles="AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0,Percent,100" /&gt;&lt;/TableLayoutSettings&gt;</value>
-  </data>
   <data name="m_btnCopy.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
     <value>Fill</value>
   </data>
   <data name="m_btnCopy.Location" type="System.Drawing.Point, System.Drawing">
-    <value>487, 0</value>
+    <value>608, 0</value>
   </data>
   <data name="m_btnCopy.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
     <value>0, 0, 0, 0</value>
   </data>
   <data name="m_btnCopy.Size" type="System.Drawing.Size, System.Drawing">
-    <value>23, 23</value>
+    <value>23, 18</value>
   </data>
   <data name="m_btnCopy.TabIndex" type="System.Int32, mscorlib">
     <value>1</value>
@@ -411,8 +295,11 @@ No model data, personal files or sensitive information are collected. Data is de
   <data name="m_tbxInstallationID.Location" type="System.Drawing.Point, System.Drawing">
     <value>3, 3</value>
   </data>
+  <data name="m_tbxInstallationID.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 12, 3</value>
+  </data>
   <data name="m_tbxInstallationID.Size" type="System.Drawing.Size, System.Drawing">
-    <value>481, 20</value>
+    <value>593, 20</value>
   </data>
   <data name="m_tbxInstallationID.TabIndex" type="System.Int32, mscorlib">
     <value>0</value>
@@ -429,11 +316,77 @@ No model data, personal files or sensitive information are collected. Data is de
   <data name="&gt;&gt;m_tbxInstallationID.ZOrder" xml:space="preserve">
     <value>1</value>
   </data>
+  <data name="m_tlpID.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="m_tlpID.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 187</value>
+  </data>
+  <data name="m_tlpID.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>0, 0, 0, 0</value>
+  </data>
+  <data name="m_tlpID.RowCount" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="m_tlpID.Size" type="System.Drawing.Size, System.Drawing">
+    <value>631, 18</value>
+  </data>
+  <data name="m_tlpID.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;m_tlpID.Name" xml:space="preserve">
+    <value>m_tlpID</value>
+  </data>
+  <data name="&gt;&gt;m_tlpID.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TableLayoutPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;m_tlpID.Parent" xml:space="preserve">
+    <value>m_tlpPrivacy</value>
+  </data>
+  <data name="&gt;&gt;m_tlpID.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="m_tlpID.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
+    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="m_btnCopy" Row="0" RowSpan="1" Column="1" ColumnSpan="1" /&gt;&lt;Control Name="m_tbxInstallationID" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,100,AutoSize,0" /&gt;&lt;Rows Styles="Percent,100" /&gt;&lt;/TableLayoutSettings&gt;</value>
+  </data>
+  <data name="m_tlpPrivacy.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="m_tlpPrivacy.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 14</value>
+  </data>
+  <data name="m_tlpPrivacy.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="m_tlpPrivacy.RowCount" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="m_tlpPrivacy.Size" type="System.Drawing.Size, System.Drawing">
+    <value>637, 402</value>
+  </data>
+  <data name="m_tlpPrivacy.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;m_tlpPrivacy.Name" xml:space="preserve">
+    <value>m_tlpPrivacy</value>
+  </data>
+  <data name="&gt;&gt;m_tlpPrivacy.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TableLayoutPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;m_tlpPrivacy.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;m_tlpPrivacy.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="m_tlpPrivacy.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
+    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="m_lblInfo" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="m_cbSendDiagnostics" Row="1" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="m_lblInstalllationID" Row="2" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="m_tlpID" Row="3" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,100" /&gt;&lt;Rows Styles="AutoSize,0,AutoSize,0,AutoSize,0,AutoSize,0,Percent,100,Absolute,20" /&gt;&lt;/TableLayoutSettings&gt;</value>
+  </data>
   <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
   <data name="$this.Size" type="System.Drawing.Size, System.Drawing">
-    <value>510, 333</value>
+    <value>637, 416</value>
   </data>
   <data name="&gt;&gt;$this.Name" xml:space="preserve">
     <value>ucOptionsPrivacy</value>

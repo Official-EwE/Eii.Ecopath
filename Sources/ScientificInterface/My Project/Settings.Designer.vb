@@ -37,7 +37,7 @@ Partial Friend NotInheritable Class Settings
 #End Region
 
     Public Shared ReadOnly Property [Default]() As Settings
-            Get
+        Get
 
 #If _MyType = "WindowsForms" Then
                If Not addedHandler Then
@@ -49,1121 +49,1121 @@ Partial Friend NotInheritable Class Settings
                     End SyncLock
                 End If
 #End If
-                Return defaultInstance
-            End Get
-        End Property
+            Return defaultInstance
+        End Get
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("My.Computer.FileSystem.SpecialDirectories.MyDocuments"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property LastSelectedDirectory() As String
-            Get
-                Return CType(Me("LastSelectedDirectory"), String)
-            End Get
-            Set
-                Me("LastSelectedDirectory") = Value
-            End Set
-        End Property
+    Public Property LastSelectedDirectory() As String
+        Get
+            Return CType(Me("LastSelectedDirectory"), String)
+        End Get
+        Set
+            Me("LastSelectedDirectory") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property SettingLoaded() As Boolean
-            Get
-                Return CType(Me("SettingLoaded"), Boolean)
-            End Get
-            Set
-                Me("SettingLoaded") = Value
-            End Set
-        End Property
+    Public Property SettingLoaded() As Boolean
+        Get
+            Return CType(Me("SettingLoaded"), Boolean)
+        End Get
+        Set
+            Me("SettingLoaded") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("0, 0, 244"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorComputedValuesText() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorComputedValuesText"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorComputedValuesText") = Value
-            End Set
-        End Property
+    Public Property ColorComputedValuesText() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorComputedValuesText"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorComputedValuesText") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("OrangeRed"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorErrorBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorErrorBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorErrorBackground") = Value
-            End Set
-        End Property
+    Public Property ColorErrorBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorErrorBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorErrorBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("DarkGoldenrod"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorFailedValidationText() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorFailedValidationText"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorFailedValidationText") = Value
-            End Set
-        End Property
+    Public Property ColorFailedValidationText() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorFailedValidationText"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorFailedValidationText") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("Red"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorFailedResultText() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorFailedResultText"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorFailedResultText") = Value
-            End Set
-        End Property
+    Public Property ColorFailedResultText() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorFailedResultText"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorFailedResultText") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("Black"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorDefaultText() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorDefaultText"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorDefaultText") = Value
-            End Set
-        End Property
+    Public Property ColorDefaultText() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorDefaultText"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorDefaultText") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("Black"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorNameText() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorNameText"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorNameText") = Value
-            End Set
-        End Property
+    Public Property ColorNameText() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorNameText"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorNameText") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("White"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorRemarksBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorRemarksBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorRemarksBackground") = Value
-            End Set
-        End Property
+    Public Property ColorRemarksBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorRemarksBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorRemarksBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("255, 254, 225"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorSumBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorSumBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorSumBackground") = Value
-            End Set
-        End Property
+    Public Property ColorSumBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorSumBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorSumBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("231, 235, 250"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorReadOnlyBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorReadOnlyBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorReadOnlyBackground") = Value
-            End Set
-        End Property
+    Public Property ColorReadOnlyBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorReadOnlyBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorReadOnlyBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("176, 233, 173"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorCheckedBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorCheckedBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorCheckedBackground") = Value
-            End Set
-        End Property
+    Public Property ColorCheckedBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorCheckedBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorCheckedBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("MediumPurple"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorMissingParamBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorMissingParamBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorMissingParamBackground") = Value
-            End Set
-        End Property
+    Public Property ColorMissingParamBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorMissingParamBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorMissingParamBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("White"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorImageBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorImageBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorImageBackground") = Value
-            End Set
-        End Property
+    Public Property ColorImageBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorImageBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorImageBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("White"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorPlotsBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorPlotsBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorPlotsBackground") = Value
-            End Set
-        End Property
+    Public Property ColorPlotsBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorPlotsBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorPlotsBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("ControlDark"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorMapBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorMapBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorMapBackground") = Value
-            End Set
-        End Property
+    Public Property ColorMapBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorMapBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorMapBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("White"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorDefaultBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorDefaultBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorDefaultBackground") = Value
-            End Set
-        End Property
+    Public Property ColorDefaultBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorDefaultBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorDefaultBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("232, 232, 232"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property ColorNameBackground() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorNameBackground"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorNameBackground") = Value
-            End Set
-        End Property
+    Public Property ColorNameBackground() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorNameBackground"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorNameBackground") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property DisabledPlugins() As Global.System.Collections.ArrayList
-            Get
-                Return CType(Me("DisabledPlugins"), Global.System.Collections.ArrayList)
-            End Get
-            Set
-                Me("DisabledPlugins") = Value
-            End Set
-        End Property
+    Public Property DisabledPlugins() As Global.System.Collections.ArrayList
+        Get
+            Return CType(Me("DisabledPlugins"), Global.System.Collections.ArrayList)
+        End Get
+        Set
+            Me("DisabledPlugins") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
-        Public Property FormSettings() As Global.System.Xml.XmlDocument
-            Get
-                Return CType(Me("FormSettings"), Global.System.Xml.XmlDocument)
-            End Get
-            Set
-                Me("FormSettings") = Value
-            End Set
-        End Property
+    Public Property FormSettings() As Global.System.Xml.XmlDocument
+        Get
+            Return CType(Me("FormSettings"), Global.System.Xml.XmlDocument)
+        End Get
+        Set
+            Me("FormSettings") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("50")>
-        Public Property StatusMaxMessages() As Integer
-            Get
-                Return CType(Me("StatusMaxMessages"), Integer)
-            End Get
-            Set
-                Me("StatusMaxMessages") = Value
-            End Set
-        End Property
+    Public Property StatusMaxMessages() As Integer
+        Get
+            Return CType(Me("StatusMaxMessages"), Integer)
+        End Get
+        Set
+            Me("StatusMaxMessages") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property FontTitle() As String
-            Get
-                Return CType(Me("FontTitle"), String)
-            End Get
-            Set
-                Me("FontTitle") = Value
-            End Set
-        End Property
+    Public Property FontTitle() As String
+        Get
+            Return CType(Me("FontTitle"), String)
+        End Get
+        Set
+            Me("FontTitle") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property FontLegend() As String
-            Get
-                Return CType(Me("FontLegend"), String)
-            End Get
-            Set
-                Me("FontLegend") = Value
-            End Set
-        End Property
+    Public Property FontLegend() As String
+        Get
+            Return CType(Me("FontLegend"), String)
+        End Get
+        Set
+            Me("FontLegend") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property FontSubtitle() As String
-            Get
-                Return CType(Me("FontSubtitle"), String)
-            End Get
-            Set
-                Me("FontSubtitle") = Value
-            End Set
-        End Property
+    Public Property FontSubtitle() As String
+        Get
+            Return CType(Me("FontSubtitle"), String)
+        End Get
+        Set
+            Me("FontSubtitle") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property FontScale() As String
-            Get
-                Return CType(Me("FontScale"), String)
-            End Get
-            Set
-                Me("FontScale") = Value
-            End Set
-        End Property
+    Public Property FontScale() As String
+        Get
+            Return CType(Me("FontScale"), String)
+        End Get
+        Set
+            Me("FontScale") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property FontValue() As String
-            Get
-                Return CType(Me("FontValue"), String)
-            End Get
-            Set
-                Me("FontValue") = Value
-            End Set
-        End Property
+    Public Property FontValue() As String
+        Get
+            Return CType(Me("FontValue"), String)
+        End Get
+        Set
+            Me("FontValue") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("48")>
-        Public Property ThumbnailSize() As Integer
-            Get
-                Return CType(Me("ThumbnailSize"), Integer)
-            End Get
-            Set
-                Me("ThumbnailSize") = Value
-            End Set
-        End Property
+    Public Property ThumbnailSize() As Integer
+        Get
+            Return CType(Me("ThumbnailSize"), Integer)
+        End Get
+        Set
+            Me("ThumbnailSize") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("-2")>
-        Public Property ShowLegends() As Integer
-            Get
-                Return CType(Me("ShowLegends"), Integer)
-            End Get
-            Set
-                Me("ShowLegends") = Value
-            End Set
-        End Property
+    Public Property ShowLegends() As Integer
+        Get
+            Return CType(Me("ShowLegends"), Integer)
+        End Get
+        Set
+            Me("ShowLegends") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property UseTransparentBackgrounds() As Boolean
-            Get
-                Return CType(Me("UseTransparentBackgrounds"), Boolean)
-            End Get
-            Set
-                Me("UseTransparentBackgrounds") = Value
-            End Set
-        End Property
+    Public Property UseTransparentBackgrounds() As Boolean
+        Get
+            Return CType(Me("UseTransparentBackgrounds"), Boolean)
+        End Get
+        Set
+            Me("UseTransparentBackgrounds") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("16"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property MdbRecentlyUsedCount() As Integer
-            Get
-                Return CType(Me("MdbRecentlyUsedCount"), Integer)
-            End Get
-            Set
-                Me("MdbRecentlyUsedCount") = Value
-            End Set
-        End Property
+    Public Property MdbRecentlyUsedCount() As Integer
+        Get
+            Return CType(Me("MdbRecentlyUsedCount"), Integer)
+        End Get
+        Set
+            Me("MdbRecentlyUsedCount") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property SuppressedOverwritePrompts() As String
-            Get
-                Return CType(Me("SuppressedOverwritePrompts"), String)
-            End Get
-            Set
-                Me("SuppressedOverwritePrompts") = Value
-            End Set
-        End Property
+    Public Property SuppressedOverwritePrompts() As String
+        Get
+            Return CType(Me("SuppressedOverwritePrompts"), String)
+        End Get
+        Set
+            Me("SuppressedOverwritePrompts") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property PresentationModeHideModelBar() As Boolean
-            Get
-                Return CType(Me("PresentationModeHideModelBar"), Boolean)
-            End Get
-            Set
-                Me("PresentationModeHideModelBar") = Value
-            End Set
-        End Property
+    Public Property PresentationModeHideModelBar() As Boolean
+        Get
+            Return CType(Me("PresentationModeHideModelBar"), Boolean)
+        End Get
+        Set
+            Me("PresentationModeHideModelBar") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property PresentationModeHideMainMenu() As Boolean
-            Get
-                Return CType(Me("PresentationModeHideMainMenu"), Boolean)
-            End Get
-            Set
-                Me("PresentationModeHideMainMenu") = Value
-            End Set
-        End Property
+    Public Property PresentationModeHideMainMenu() As Boolean
+        Get
+            Return CType(Me("PresentationModeHideMainMenu"), Boolean)
+        End Get
+        Set
+            Me("PresentationModeHideMainMenu") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property PresentationModeHideStatusBar() As Boolean
-            Get
-                Return CType(Me("PresentationModeHideStatusBar"), Boolean)
-            End Get
-            Set
-                Me("PresentationModeHideStatusBar") = Value
-            End Set
-        End Property
+    Public Property PresentationModeHideStatusBar() As Boolean
+        Get
+            Return CType(Me("PresentationModeHideStatusBar"), Boolean)
+        End Get
+        Set
+            Me("PresentationModeHideStatusBar") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property PresentationModeCollapseNavPanel() As Boolean
-            Get
-                Return CType(Me("PresentationModeCollapseNavPanel"), Boolean)
-            End Get
-            Set
-                Me("PresentationModeCollapseNavPanel") = Value
-            End Set
-        End Property
+    Public Property PresentationModeCollapseNavPanel() As Boolean
+        Get
+            Return CType(Me("PresentationModeCollapseNavPanel"), Boolean)
+        End Get
+        Set
+            Me("PresentationModeCollapseNavPanel") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property StatusShowTime() As Boolean
-            Get
-                Return CType(Me("StatusShowTime"), Boolean)
-            End Get
-            Set
-                Me("StatusShowTime") = Value
-            End Set
-        End Property
+    Public Property StatusShowTime() As Boolean
+        Get
+            Return CType(Me("StatusShowTime"), Boolean)
+        End Get
+        Set
+            Me("StatusShowTime") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("{MyDocuments}\EwE backup\{ModelFile}_{Date}-{Time}.{ModelExt}")>
-        Public Property BackupFileMask() As String
-            Get
-                Return CType(Me("BackupFileMask"), String)
-            End Get
-            Set
-                Me("BackupFileMask") = Value
-            End Set
-        End Property
+    Public Property BackupFileMask() As String
+        Get
+            Return CType(Me("BackupFileMask"), String)
+        End Get
+        Set
+            Me("BackupFileMask") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("{MyDocuments}\EwE output\{ModelFile}")>
-        Public Property OutputPathMask() As String
-            Get
-                Return CType(Me("OutputPathMask"), String)
-            End Get
-            Set
-                Me("OutputPathMask") = Value
-            End Set
-        End Property
+    Public Property OutputPathMask() As String
+        Get
+            Return CType(Me("OutputPathMask"), String)
+        End Get
+        Set
+            Me("OutputPathMask") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property ShowHostInfo() As Boolean
-            Get
-                Return CType(Me("ShowHostInfo"), Boolean)
-            End Get
-            Set
-                Me("ShowHostInfo") = Value
-            End Set
-        End Property
+    Public Property ShowHostInfo() As Boolean
+        Get
+            Return CType(Me("ShowHostInfo"), Boolean)
+        End Get
+        Set
+            Me("ShowHostInfo") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property MapLayerRefFile() As String
-            Get
-                Return CType(Me("MapLayerRefFile"), String)
-            End Get
-            Set
-                Me("MapLayerRefFile") = Value
-            End Set
-        End Property
+    Public Property MapLayerRefFile() As String
+        Get
+            Return CType(Me("MapLayerRefFile"), String)
+        End Get
+        Set
+            Me("MapLayerRefFile") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("-180")>
-        Public Property MapLayerRefLonMin() As Single
-            Get
-                Return CType(Me("MapLayerRefLonMin"), Single)
-            End Get
-            Set
-                Me("MapLayerRefLonMin") = Value
-            End Set
-        End Property
+    Public Property MapLayerRefLonMin() As Single
+        Get
+            Return CType(Me("MapLayerRefLonMin"), Single)
+        End Get
+        Set
+            Me("MapLayerRefLonMin") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("180")>
-        Public Property MapLayerRefLonMax() As Single
-            Get
-                Return CType(Me("MapLayerRefLonMax"), Single)
-            End Get
-            Set
-                Me("MapLayerRefLonMax") = Value
-            End Set
-        End Property
+    Public Property MapLayerRefLonMax() As Single
+        Get
+            Return CType(Me("MapLayerRefLonMax"), Single)
+        End Get
+        Set
+            Me("MapLayerRefLonMax") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("-90")>
-        Public Property MapLayerRefLatMin() As Single
-            Get
-                Return CType(Me("MapLayerRefLatMin"), Single)
-            End Get
-            Set
-                Me("MapLayerRefLatMin") = Value
-            End Set
-        End Property
+    Public Property MapLayerRefLatMin() As Single
+        Get
+            Return CType(Me("MapLayerRefLatMin"), Single)
+        End Get
+        Set
+            Me("MapLayerRefLatMin") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("90")>
-        Public Property MapLayerRefLatMax() As Single
-            Get
-                Return CType(Me("MapLayerRefLatMax"), Single)
-            End Get
-            Set
-                Me("MapLayerRefLatMax") = Value
-            End Set
-        End Property
+    Public Property MapLayerRefLatMax() As Single
+        Get
+            Return CType(Me("MapLayerRefLatMax"), Single)
+        End Get
+        Set
+            Me("MapLayerRefLatMax") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("0")>
-        Public Property LogVerboseLevel() As Integer
-            Get
-                Return CType(Me("LogVerboseLevel"), Integer)
-            End Get
-            Set
-                Me("LogVerboseLevel") = Value
-            End Set
-        End Property
+    Public Property LogVerboseLevel() As Integer
+        Get
+            Return CType(Me("LogVerboseLevel"), Integer)
+        End Get
+        Set
+            Me("LogVerboseLevel") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property Author() As String
-            Get
-                Return CType(Me("Author"), String)
-            End Get
-            Set
-                Me("Author") = Value
-            End Set
-        End Property
+    Public Property Author() As String
+        Get
+            Return CType(Me("Author"), String)
+        End Get
+        Set
+            Me("Author") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property Contact() As String
-            Get
-                Return CType(Me("Contact"), String)
-            End Get
-            Set
-                Me("Contact") = Value
-            End Set
-        End Property
+    Public Property Contact() As String
+        Get
+            Return CType(Me("Contact"), String)
+        End Get
+        Set
+            Me("Contact") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("LimeGreen")>
-        Public Property ColorPrey() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorPrey"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorPrey") = Value
-            End Set
-        End Property
+    Public Property ColorPrey() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorPrey"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorPrey") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("IndianRed")>
-        Public Property ColorPredator() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorPredator"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorPredator") = Value
-            End Set
-        End Property
+    Public Property ColorPredator() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorPredator"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorPredator") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("Orange")>
-        Public Property ColorPedigree() As Global.System.Drawing.Color
-            Get
-                Return CType(Me("ColorPedigree"), Global.System.Drawing.Color)
-            End Get
-            Set
-                Me("ColorPedigree") = Value
-            End Set
-        End Property
+    Public Property ColorPedigree() As Global.System.Drawing.Color
+        Get
+            Return CType(Me("ColorPedigree"), Global.System.Drawing.Color)
+        End Get
+        Set
+            Me("ColorPedigree") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SelectionLinkFishing() As Boolean
-            Get
-                Return CType(Me("SelectionLinkFishing"), Boolean)
-            End Get
-            Set
-                Me("SelectionLinkFishing") = Value
-            End Set
-        End Property
+    Public Property SelectionLinkFishing() As Boolean
+        Get
+            Return CType(Me("SelectionLinkFishing"), Boolean)
+        End Get
+        Set
+            Me("SelectionLinkFishing") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property AutosaveHeaders() As Boolean
-            Get
-                Return CType(Me("AutosaveHeaders"), Boolean)
-            End Get
-            Set
-                Me("AutosaveHeaders") = Value
-            End Set
-        End Property
+    Public Property AutosaveHeaders() As Boolean
+        Get
+            Return CType(Me("AutosaveHeaders"), Boolean)
+        End Get
+        Set
+            Me("AutosaveHeaders") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
-        Public Property AutosaveResults() As Global.System.Xml.XmlDocument
-            Get
-                Return CType(Me("AutosaveResults"), Global.System.Xml.XmlDocument)
-            End Get
-            Set
-                Me("AutosaveResults") = Value
-            End Set
-        End Property
+    Public Property AutosaveResults() As Global.System.Xml.XmlDocument
+        Get
+            Return CType(Me("AutosaveResults"), Global.System.Xml.XmlDocument)
+        End Get
+        Set
+            Me("AutosaveResults") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("220")>
-        Public Property OutputDPI() As Integer
-            Get
-                Return CType(Me("OutputDPI"), Integer)
-            End Get
-            Set
-                Me("OutputDPI") = Value
-            End Set
-        End Property
+    Public Property OutputDPI() As Integer
+        Get
+            Return CType(Me("OutputDPI"), Integer)
+        End Get
+        Set
+            Me("OutputDPI") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property ShowPedigree() As Boolean
-            Get
-                Return CType(Me("ShowPedigree"), Boolean)
-            End Get
-            Set
-                Me("ShowPedigree") = Value
-            End Set
-        End Property
+    Public Property ShowPedigree() As Boolean
+        Get
+            Return CType(Me("ShowPedigree"), Boolean)
+        End Get
+        Set
+            Me("ShowPedigree") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property SpatialTemporalConfigFile() As String
-            Get
-                Return CType(Me("SpatialTemporalConfigFile"), String)
-            End Get
-            Set
-                Me("SpatialTemporalConfigFile") = Value
-            End Set
-        End Property
+    Public Property SpatialTemporalConfigFile() As String
+        Get
+            Return CType(Me("SpatialTemporalConfigFile"), String)
+        End Get
+        Set
+            Me("SpatialTemporalConfigFile") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property FontFlowDiagram() As String
-            Get
-                Return CType(Me("FontFlowDiagram"), String)
-            End Get
-            Set
-                Me("FontFlowDiagram") = Value
-            End Set
-        End Property
+    Public Property FontFlowDiagram() As String
+        Get
+            Return CType(Me("FontFlowDiagram"), String)
+        End Get
+        Set
+            Me("FontFlowDiagram") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property MapShowExcludedCells() As Boolean
-            Get
-                Return CType(Me("MapShowExcludedCells"), Boolean)
-            End Get
-            Set
-                Me("MapShowExcludedCells") = Value
-            End Set
-        End Property
+    Public Property MapShowExcludedCells() As Boolean
+        Get
+            Return CType(Me("MapShowExcludedCells"), Boolean)
+        End Get
+        Set
+            Me("MapShowExcludedCells") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property ShowSplash() As Boolean
-            Get
-                Return CType(Me("ShowSplash"), Boolean)
-            End Get
-            Set
-                Me("ShowSplash") = Value
-            End Set
-        End Property
+    Public Property ShowSplash() As Boolean
+        Get
+            Return CType(Me("ShowSplash"), Boolean)
+        End Get
+        Set
+            Me("ShowSplash") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property ShowExtraVariableInfo() As Boolean
-            Get
-                Return CType(Me("ShowExtraVariableInfo"), Boolean)
-            End Get
-            Set
-                Me("ShowExtraVariableInfo") = Value
-            End Set
-        End Property
+    Public Property ShowExtraVariableInfo() As Boolean
+        Get
+            Return CType(Me("ShowExtraVariableInfo"), Boolean)
+        End Get
+        Set
+            Me("ShowExtraVariableInfo") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
-        Public Property ColorCustom() As Global.System.Collections.ArrayList
-            Get
-                Return CType(Me("ColorCustom"), Global.System.Collections.ArrayList)
-            End Get
-            Set
-                Me("ColorCustom") = Value
-            End Set
-        End Property
+    Public Property ColorCustom() As Global.System.Collections.ArrayList
+        Get
+            Return CType(Me("ColorCustom"), Global.System.Collections.ArrayList)
+        End Get
+        Set
+            Me("ColorCustom") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
-        Public Property CountryNames() As Global.System.Collections.Specialized.StringCollection
-            Get
-                Return CType(Me("CountryNames"), Global.System.Collections.Specialized.StringCollection)
-            End Get
-            Set
-                Me("CountryNames") = Value
-            End Set
-        End Property
+    Public Property CountryNames() As Global.System.Collections.Specialized.StringCollection
+        Get
+            Return CType(Me("CountryNames"), Global.System.Collections.Specialized.StringCollection)
+        End Get
+        Set
+            Me("CountryNames") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
-        Public Property EcosystemTypes() As Global.System.Collections.Specialized.StringCollection
-            Get
-                Return CType(Me("EcosystemTypes"), Global.System.Collections.Specialized.StringCollection)
-            End Get
-            Set
-                Me("EcosystemTypes") = Value
-            End Set
-        End Property
+    Public Property EcosystemTypes() As Global.System.Collections.Specialized.StringCollection
+        Get
+            Return CType(Me("EcosystemTypes"), Global.System.Collections.Specialized.StringCollection)
+        End Get
+        Set
+            Me("EcosystemTypes") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
-        Public Property LastWSDLUpdate() As Date
-            Get
-                Return CType(Me("LastWSDLUpdate"), Date)
-            End Get
-            Set
-                Me("LastWSDLUpdate") = Value
-            End Set
-        End Property
+    Public Property LastWSDLUpdate() As Date
+        Get
+            Return CType(Me("LastWSDLUpdate"), Date)
+        End Get
+        Set
+            Me("LastWSDLUpdate") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property StatusShowVariableValidations() As Boolean
-            Get
-                Return CType(Me("StatusShowVariableValidations"), Boolean)
-            End Get
-            Set
-                Me("StatusShowVariableValidations") = Value
-            End Set
-        End Property
+    Public Property StatusShowVariableValidations() As Boolean
+        Get
+            Return CType(Me("StatusShowVariableValidations"), Boolean)
+        End Get
+        Set
+            Me("StatusShowVariableValidations") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property UseHabitatAreaCorrection() As Boolean
-            Get
-                Return CType(Me("UseHabitatAreaCorrection"), Boolean)
-            End Get
-            Set
-                Me("UseHabitatAreaCorrection") = Value
-            End Set
-        End Property
+    Public Property UseHabitatAreaCorrection() As Boolean
+        Get
+            Return CType(Me("UseHabitatAreaCorrection"), Boolean)
+        End Get
+        Set
+            Me("UseHabitatAreaCorrection") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property MapShowMPAs() As Boolean
-            Get
-                Return CType(Me("MapShowMPAs"), Boolean)
-            End Get
-            Set
-                Me("MapShowMPAs") = Value
-            End Set
-        End Property
+    Public Property MapShowMPAs() As Boolean
+        Get
+            Return CType(Me("MapShowMPAs"), Boolean)
+        End Get
+        Set
+            Me("MapShowMPAs") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property MapShowLabels() As Boolean
-            Get
-                Return CType(Me("MapShowLabels"), Boolean)
-            End Get
-            Set
-                Me("MapShowLabels") = Value
-            End Set
-        End Property
+    Public Property MapShowLabels() As Boolean
+        Get
+            Return CType(Me("MapShowLabels"), Boolean)
+        End Get
+        Set
+            Me("MapShowLabels") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property MapShowLabelDate() As Boolean
-            Get
-                Return CType(Me("MapShowLabelDate"), Boolean)
-            End Get
-            Set
-                Me("MapShowLabelDate") = Value
-            End Set
-        End Property
+    Public Property MapShowLabelDate() As Boolean
+        Get
+            Return CType(Me("MapShowLabelDate"), Boolean)
+        End Get
+        Set
+            Me("MapShowLabelDate") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property MapShowLabelInvertedColor() As Boolean
-            Get
-                Return CType(Me("MapShowLabelInvertedColor"), Boolean)
-            End Get
-            Set
-                Me("MapShowLabelInvertedColor") = Value
-            End Set
-        End Property
+    Public Property MapShowLabelInvertedColor() As Boolean
+        Get
+            Return CType(Me("MapShowLabelInvertedColor"), Boolean)
+        End Get
+        Set
+            Me("MapShowLabelInvertedColor") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("0")>
-        Public Property MapLabelPosHorz() As Integer
-            Get
-                Return CType(Me("MapLabelPosHorz"), Integer)
-            End Get
-            Set
-                Me("MapLabelPosHorz") = Value
-            End Set
-        End Property
+    Public Property MapLabelPosHorz() As Integer
+        Get
+            Return CType(Me("MapLabelPosHorz"), Integer)
+        End Get
+        Set
+            Me("MapLabelPosHorz") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("0")>
-        Public Property MapLabelPosVert() As Integer
-            Get
-                Return CType(Me("MapLabelPosVert"), Integer)
-            End Get
-            Set
-                Me("MapLabelPosVert") = Value
-            End Set
-        End Property
+    Public Property MapLabelPosVert() As Integer
+        Get
+            Return CType(Me("MapLabelPosVert"), Integer)
+        End Get
+        Set
+            Me("MapLabelPosVert") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
-        Public Property StatusSortNewestFirst() As Boolean
-            Get
-                Return CType(Me("StatusSortNewestFirst"), Boolean)
-            End Get
-            Set
-                Me("StatusSortNewestFirst") = Value
-            End Set
-        End Property
+    Public Property StatusSortNewestFirst() As Boolean
+        Get
+            Return CType(Me("StatusSortNewestFirst"), Boolean)
+        End Get
+        Set
+            Me("StatusSortNewestFirst") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SpatialTempAllowIndexing() As Boolean
-            Get
-                Return CType(Me("SpatialTempAllowIndexing"), Boolean)
-            End Get
-            Set
-                Me("SpatialTempAllowIndexing") = Value
-            End Set
-        End Property
+    Public Property SpatialTempAllowIndexing() As Boolean
+        Get
+            Return CType(Me("SpatialTempAllowIndexing"), Boolean)
+        End Get
+        Set
+            Me("SpatialTempAllowIndexing") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property StatusAutoPopop() As Boolean
-            Get
-                Return CType(Me("StatusAutoPopop"), Boolean)
-            End Get
-            Set
-                Me("StatusAutoPopop") = Value
-            End Set
-        End Property
+    Public Property StatusAutoPopop() As Boolean
+        Get
+            Return CType(Me("StatusAutoPopop"), Boolean)
+        End Get
+        Set
+            Me("StatusAutoPopop") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property UseEcospaceSpinup() As Boolean
-            Get
-                Return CType(Me("UseEcospaceSpinup"), Boolean)
-            End Get
-            Set
-                Me("UseEcospaceSpinup") = Value
-            End Set
-        End Property
+    Public Property UseEcospaceSpinup() As Boolean
+        Get
+            Return CType(Me("UseEcospaceSpinup"), Boolean)
+        End Get
+        Set
+            Me("UseEcospaceSpinup") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SelectionLinkPredators() As Boolean
-            Get
-                Return CType(Me("SelectionLinkPredators"), Boolean)
-            End Get
-            Set
-                Me("SelectionLinkPredators") = Value
-            End Set
-        End Property
+    Public Property SelectionLinkPredators() As Boolean
+        Get
+            Return CType(Me("SelectionLinkPredators"), Boolean)
+        End Get
+        Set
+            Me("SelectionLinkPredators") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property ShowEffortMortalityInRunSim() As Boolean
-            Get
-                Return CType(Me("ShowEffortMortalityInRunSim"), Boolean)
-            End Get
-            Set
-                Me("ShowEffortMortalityInRunSim") = Value
-            End Set
-        End Property
+    Public Property ShowEffortMortalityInRunSim() As Boolean
+        Get
+            Return CType(Me("ShowEffortMortalityInRunSim"), Boolean)
+        End Get
+        Set
+            Me("ShowEffortMortalityInRunSim") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property LastRunVersion() As String
-            Get
-                Return CType(Me("LastRunVersion"), String)
-            End Get
-            Set
-                Me("LastRunVersion") = Value
-            End Set
-        End Property
+    Public Property LastRunVersion() As String
+        Get
+            Return CType(Me("LastRunVersion"), String)
+        End Get
+        Set
+            Me("LastRunVersion") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property MapShowLabelIndex() As Boolean
-            Get
-                Return CType(Me("MapShowLabelIndex"), Boolean)
-            End Get
-            Set
-                Me("MapShowLabelIndex") = Value
-            End Set
-        End Property
+    Public Property MapShowLabelIndex() As Boolean
+        Get
+            Return CType(Me("MapShowLabelIndex"), Boolean)
+        End Get
+        Set
+            Me("MapShowLabelIndex") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SelectionLinkPreys() As Boolean
-            Get
-                Return CType(Me("SelectionLinkPreys"), Boolean)
-            End Get
-            Set
-                Me("SelectionLinkPreys") = Value
-            End Set
-        End Property
+    Public Property SelectionLinkPreys() As Boolean
+        Get
+            Return CType(Me("SelectionLinkPreys"), Boolean)
+        End Get
+        Set
+            Me("SelectionLinkPreys") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property ColorRampsCustom() As String
-            Get
-                Return CType(Me("ColorRampsCustom"), String)
-            End Get
-            Set
-                Me("ColorRampsCustom") = Value
-            End Set
-        End Property
+    Public Property ColorRampsCustom() As String
+        Get
+            Return CType(Me("ColorRampsCustom"), String)
+        End Get
+        Set
+            Me("ColorRampsCustom") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property ColorRampsBinary() As String
-            Get
-                Return CType(Me("ColorRampsBinary"), String)
-            End Get
-            Set
-                Me("ColorRampsBinary") = Value
-            End Set
-        End Property
+    Public Property ColorRampsBinary() As String
+        Get
+            Return CType(Me("ColorRampsBinary"), String)
+        End Get
+        Set
+            Me("ColorRampsBinary") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("<?xml version=""1.0"" encoding=""utf-16""?>" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "<ArrayOfAnyType xmlns:xsd=""http://www.w3" &
             ".org/2001/XMLSchema"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"">" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "  <" &
             "anyType />" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "</ArrayOfAnyType>"),
          Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
-        Public Property MdbRecentlyUsedList() As Global.System.Collections.ArrayList
-            Get
-                Return CType(Me("MdbRecentlyUsedList"), Global.System.Collections.ArrayList)
-            End Get
-            Set
-                Me("MdbRecentlyUsedList") = Value
-            End Set
-        End Property
+    Public Property MdbRecentlyUsedList() As Global.System.Collections.ArrayList
+        Get
+            Return CType(Me("MdbRecentlyUsedList"), Global.System.Collections.ArrayList)
+        End Get
+        Set
+            Me("MdbRecentlyUsedList") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SelectionLinkThroughFishing() As String
-            Get
-                Return CType(Me("SelectionLinkThroughFishing"), String)
-            End Get
-            Set
-                Me("SelectionLinkThroughFishing") = Value
-            End Set
-        End Property
+    Public Property SelectionLinkThroughFishing() As String
+        Get
+            Return CType(Me("SelectionLinkThroughFishing"), String)
+        End Get
+        Set
+            Me("SelectionLinkThroughFishing") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("<?xml version=""1.0"" encoding=""utf-16""?>" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "<ArrayOfAnyType xmlns:xsd=""http://www.w3" &
             ".org/2001/XMLSchema"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"">" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "  <" &
             "anyType />" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "</ArrayOfAnyType>")>
-        Public Property SpatialTempConfigurations() As Global.System.Collections.ArrayList
-            Get
-                Return CType(Me("SpatialTempConfigurations"), Global.System.Collections.ArrayList)
-            End Get
-            Set
-                Me("SpatialTempConfigurations") = Value
-            End Set
-        End Property
+    Public Property SpatialTempConfigurations() As Global.System.Collections.ArrayList
+        Get
+            Return CType(Me("SpatialTempConfigurations"), Global.System.Collections.ArrayList)
+        End Get
+        Set
+            Me("SpatialTempConfigurations") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property UseExternalBrowser() As String
-            Get
-                Return CType(Me("UseExternalBrowser"), String)
-            End Get
-            Set
-                Me("UseExternalBrowser") = Value
-            End Set
-        End Property
+    Public Property UseExternalBrowser() As String
+        Get
+            Return CType(Me("UseExternalBrowser"), String)
+        End Get
+        Set
+            Me("UseExternalBrowser") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SelectionLinkThroughPredation() As String
-            Get
-                Return CType(Me("SelectionLinkThroughPredation"), String)
-            End Get
-            Set
-                Me("SelectionLinkThroughPredation") = Value
-            End Set
-        End Property
+    Public Property SelectionLinkThroughPredation() As String
+        Get
+            Return CType(Me("SelectionLinkThroughPredation"), String)
+        End Get
+        Set
+            Me("SelectionLinkThroughPredation") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("1999-01-01")>
-        Public Property EcobaseEULAAccepted() As String
-            Get
-                Return CType(Me("EcobaseEULAAccepted"), String)
-            End Get
-            Set
-                Me("EcobaseEULAAccepted") = Value
-            End Set
-        End Property
+    Public Property EcobaseEULAAccepted() As String
+        Get
+            Return CType(Me("EcobaseEULAAccepted"), String)
+        End Get
+        Set
+            Me("EcobaseEULAAccepted") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property ColorRampDefaultEwE() As String
-            Get
-                Return CType(Me("ColorRampDefaultEwE"), String)
-            End Get
-            Set
-                Me("ColorRampDefaultEwE") = Value
-            End Set
-        End Property
+    Public Property ColorRampDefaultEwE() As String
+        Get
+            Return CType(Me("ColorRampDefaultEwE"), String)
+        End Get
+        Set
+            Me("ColorRampDefaultEwE") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property ColorRampDefaultFleet() As String
-            Get
-                Return CType(Me("ColorRampDefaultFleet"), String)
-            End Get
-            Set
-                Me("ColorRampDefaultFleet") = Value
-            End Set
-        End Property
+    Public Property ColorRampDefaultFleet() As String
+        Get
+            Return CType(Me("ColorRampDefaultFleet"), String)
+        End Get
+        Set
+            Me("ColorRampDefaultFleet") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property AutoCompact() As Boolean
@@ -1178,63 +1178,52 @@ Partial Friend NotInheritable Class Settings
     <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("6")>
-        Public Property NodeSymbolSize() As Integer
-            Get
-                Return CType(Me("NodeSymbolSize"), Integer)
-            End Get
-            Set
-                Me("NodeSymbolSize") = Value
-            End Set
-        End Property
+    Public Property NodeSymbolSize() As Integer
+        Get
+            Return CType(Me("NodeSymbolSize"), Integer)
+        End Get
+        Set
+            Me("NodeSymbolSize") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SendAnonymousDiagnostics() As Boolean
-            Get
-                Return CType(Me("SendAnonymousDiagnostics"), Boolean)
-            End Get
-            Set
-                Me("SendAnonymousDiagnostics") = Value
-            End Set
-        End Property
+    Public Property SendAnonymousDiagnostics() As Boolean
+        Get
+            Return CType(Me("SendAnonymousDiagnostics"), Boolean)
+        End Get
+        Set
+            Me("SendAnonymousDiagnostics") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property InstallationId() As String
-            Get
-                Return CType(Me("InstallationId"), String)
-            End Get
-            Set
-                Me("InstallationId") = Value
-            End Set
-        End Property
+    Public Property InstallationId() As String
+        Get
+            Return CType(Me("InstallationId"), String)
+        End Get
+        Set
+            Me("InstallationId") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
+    <Global.System.Configuration.UserScopedSettingAttribute(),
          Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
          Global.System.Configuration.DefaultSettingValueAttribute("")>
-        Public Property GrafanaLokiToken() As String
-            Get
-                Return CType(Me("GrafanaLokiToken"), String)
-            End Get
-            Set
-                Me("GrafanaLokiToken") = Value
-            End Set
-        End Property
+    Public Property GrafanaLokiToken() As String
+        Get
+            Return CType(Me("GrafanaLokiToken"), String)
+        End Get
+        Set
+            Me("GrafanaLokiToken") = Value
+        End Set
+    End Property
 
-        <Global.System.Configuration.UserScopedSettingAttribute(),
-         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-         Global.System.Configuration.DefaultSettingValueAttribute("False")>
-        Public Property SendAnonymousMetrics() As Boolean
-            Get
-                Return CType(Me("SendAnonymousMetrics"), Boolean)
-            End Get
-            Set
-                Me("SendAnonymousMetrics") = Value
-            End Set
-        End Property
-    End Class
+End Class
 
 
 Namespace My
