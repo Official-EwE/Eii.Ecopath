@@ -7,6 +7,7 @@ Imports Serilog.Core
 Imports Serilog.Events
 Imports Serilog.Parsing
 
+''' <summary>Sanitizes diagnostic log events before forwarding them to the Loki logger.</summary>
 Friend NotInheritable Class LokiUserSanatizingSink
     Implements ILogEventSink, IDisposable
 
@@ -14,11 +15,16 @@ Friend NotInheritable Class LokiUserSanatizingSink
     Private ReadOnly m_sanatizor As DiagnosticUserSanatizor
     Private ReadOnly m_template As MessageTemplate = New MessageTemplateParser().Parse("{DiagnosticMessage:l}{DiagnosticException:l}")
 
+    ''' <summary>Creates a sink that sanitizes diagnostic events before writing them to the logger.</summary>
+    ''' <param name="logger">Logger that receives sanitized events.</param>
+    ''' <param name="userName">User name to redact from diagnostic data.</param>
     Public Sub New(logger As Serilog.Core.Logger, userName As String)
         m_logger = logger
         m_sanatizor = New DiagnosticUserSanatizor(userName)
     End Sub
 
+    ''' <summary>Sanitizes the event's properties, rendered message, and exception text before forwarding it.</summary>
+    ''' <param name="logEvent">Log event to sanitize and forward.</param>
     Public Sub Emit(logEvent As LogEvent) Implements ILogEventSink.Emit
         Try
             Dim properties As New List(Of LogEventProperty)
@@ -63,6 +69,7 @@ Friend NotInheritable Class LokiUserSanatizingSink
         Throw New InvalidOperationException("Unsupported log event property value.")
     End Function
 
+    ''' <summary>Disposes the wrapped Loki logger.</summary>
     Public Sub Dispose() Implements IDisposable.Dispose
         m_logger.Dispose()
     End Sub

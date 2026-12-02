@@ -4,7 +4,7 @@
 
 using EwEUtils.Logging;
 
-namespace EwECore.Tests.Core;
+namespace EwEUtils.Tests.Logging;
 
 public sealed class DiagnosticUserSanatizorTests
 {
