@@ -9,16 +9,9 @@ Imports Debug = System.Diagnostics.Debug
 ''' <summary>
 ''' An implementation of <see cref="IUsageMetrics"/>, to be interconnected with Grafana.
 ''' </summary>
-''' <remarks>
-''' This class is used when metrics reporting is disabled, or when the application is running
-''' in a development environment.
-''' </remarks>
 Public Class cUsageMetrics
     Implements IUsageMetrics
 
-    Private m_installationID As String = ""
-    Private m_sessionID As String = ""
-    Private m_version As String = ""
     Private m_logger As ILogger = Nothing
 
     Private Const EVENT_CATEGORY_APPLICATION As String = "Application"
@@ -36,13 +29,6 @@ Public Class cUsageMetrics
 
     Public Sub New(logger As ILogger)
         Me.m_logger = logger
-
-        Me.m_sessionID = EwE6ApplicationFramework.SessionId.ToString("D")
-
-        Dim installationID As Guid? = EwE6ApplicationFramework.InstallationId
-        Me.m_installationID = If(installationID.HasValue, installationID.GetValueOrDefault().ToString("D"), String.Empty)
-
-        Me.m_version = EwE6ApplicationFramework.Version(True, True)
     End Sub
 
     Public Sub Monitor(core As cCore) Implements IUsageMetrics.Monitor
@@ -76,21 +62,19 @@ Public Class cUsageMetrics
 
     Private Sub SendMetricsEvent(category As String, eventName As String, identifier As String, runstate As eCoreExecutionState)
 
-        If Not My.Settings.SendAnonymousDiagnostics Then Return
+        ' JS 02dec26: this is now conditionally filetered out in the AppFramework
+        'If Not My.Settings.SendAnonymousDiagnostics Then Return
+        Debug.Assert(My.Settings.SendAnonymousDiagnostics, "Configuration error!!")
 
         Try
             Me.m_logger.LogInformation(
                 "Usage event {EventName}: category {Category}; " &
                 "identifier {Identifier}; runstate {RunState}; " &
-                "session {SessionID}; installationID {InstallationID};" &
-                "version {Version}; (UsageEvent={UsageEvent})",
+                "(UsageEvent={UsageEvent})",
                 eventName,
                 category,
                 identifier,
                 runstate.ToString(),
-                Me.m_sessionID,
-                Me.m_installationID,
-                Me.m_version,
                 True)
         Catch ex As Exception
             Debug.WriteLine("Failed to report usage event: " & ex.Message)
