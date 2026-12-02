@@ -89,7 +89,7 @@ After logging is initialized, unhandled managed exceptions during startup, on UI
 Logs are flushed on normal shutdown and on these crash paths. Local logs are stored in `%LOCALAPPDATA%\Ecopath with Ecosim\Logs\log-yyyyMMdd.txt`.
 Errors and fatal events also use the existing Grafana Loki sink when credentials and anonymous diagnostics consent are configured; remote delivery is best-effort.
 Before remote delivery, the current user name and user names in common Windows and Unix user-profile paths are replaced with `<user>` in messages, exception details, and structured properties. Local logs remain unchanged. If sanitization fails, the event is not sent to Loki.
-This is not full anonymization: model and scenario names, other path formats, and other personal data can remain in remote logs. The installation ID also makes events from the same installation linkable.
+The installation ID also makes events from the same installation linkable.
 Forced process termination, `Environment.FailFast`, stack overflows, and some native/runtime failures cannot be reliably caught or logged in-process. Failures before logging initialization are not covered.
 
 ## Privacy and installation ID
