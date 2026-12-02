@@ -1,6 +1,13 @@
 ﻿Imports ScientificInterfaceShared
 
-Public Class cUsageMetricsStub
+''' <summary>
+''' An implementation of <see cref="IUsageMetrics"/>, to be interconnected with Grafana.
+''' </summary>
+''' <remarks>
+''' This class is used when metrics reporting is disabled, or when the application is running
+''' in a development environment.
+''' </remarks>
+Public Class cUsageMetrics
     Implements IUsageMetrics
 
     Private m_id As String = ""
@@ -17,7 +24,7 @@ Public Class cUsageMetricsStub
     Private Const EVENT_RUN_STARTED As String = "Run started"
     Private Const EVENT_RUN_ENDED As String = "Run ended"
 
-    Private m_monitor As cMetricsCoreRunStateMonitorMonitor
+    Private m_monitor As cMetricsCoreRunStateMonitorMonitor = Nothing
 
     Public Sub New()
         Dim id As Guid? = EwE6ApplicationFramework.InstallationId
@@ -38,11 +45,11 @@ Public Class cUsageMetricsStub
         SendMetricsEvent(EVENT_CATEGORY_APPLICATION, EVENT_SESSION_ENDED)
     End Sub
 
-    Public Sub FormActivated(identifier As String) Implements IUsageMetrics.FormActivated
+    Public Sub FormActivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageMetrics.FormActivated
         SendMetricsEvent(EVENT_CATEGORY_UI, EVENT_FORM_ACTIVATED, identifier)
     End Sub
 
-    Public Sub FormDeactivated(identifier As String) Implements IUsageMetrics.FormDeactivated
+    Public Sub FormDeactivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageMetrics.FormDeactivated
         SendMetricsEvent(EVENT_CATEGORY_UI, EVENT_FORM_DEACTIVATED, identifier)
     End Sub
 
@@ -54,13 +61,13 @@ Public Class cUsageMetricsStub
         SendMetricsEvent(EVENT_CATEGORY_EXECUTION, EVENT_RUN_ENDED, identifier)
     End Sub
 
-    Private Sub SendMetricsEvent(category As String, eventName As String, Optional identifier As String = "")
+    Private Sub SendMetricsEvent(category As String, eventName As String, Optional identifier As String = "", Optional runstate As eCoreExecutionState = eCoreExecutionState.Idle)
 
         If My.Settings.SendAnonymousDiagnostics = False Then Return
 
         Try
             ' ToDo: send this into the nether and beyond
-            Console.WriteLine("Metrics stub: {0}: {1}; {2}; {3}; [{4}]", Me.m_id, Me.m_version, category, eventName, identifier)
+            Console.WriteLine("Metrics stub: {0}: {1}; {2}; {3}; [{4}; {5}]", Me.m_id, Me.m_version, category, eventName, identifier, runstate)
         Catch ex As Exception
             ' ToDo: log this exception
         End Try
