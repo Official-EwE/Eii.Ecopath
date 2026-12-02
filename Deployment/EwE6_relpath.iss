@@ -264,7 +264,6 @@ var
     MetricsCheckBox: TNewCheckBox;
     InstallationId: string;
     SendAnonymousDiagnostics: Boolean;
-    SendAnonymousMetrics: Boolean;
     InstallationIdEdit: TNewEdit;
 
 function CoCreateGuid(var Guid: TInstallationGuid): Integer;
@@ -327,7 +326,6 @@ begin
     // Default values for new installations
     InstallationId := '';
     SendAnonymousDiagnostics := False;
-    SendAnonymousMetrics := False;
 
     SettingsFile := ExpandConstant(
         '{userappdata}\Ecopath with Ecosim\ScientificInterface.settings');
@@ -351,9 +349,6 @@ begin
 
         SendAnonymousDiagnostics := Lowercase(Trim(
             ReadSetting(SettingsRoot, 'SendAnonymousDiagnostics', 'False'))) = 'true';
-
-        SendAnonymousMetrics := Lowercase(Trim(
-            ReadSetting(SettingsRoot, 'SendAnonymousMetrics', 'False'))) = 'true';
     end;
 
     if InstallationId = '' then
@@ -424,10 +419,6 @@ begin
         WriteSetting(XmlDoc, SettingsRoot,
             'SendAnonymousDiagnostics',
             BoolToSetting(DiagnosticsCheckBox.Checked));
-
-        WriteSetting(XmlDoc, SettingsRoot,
-            'SendAnonymousMetrics',
-            BoolToSetting(MetricsCheckBox.Checked));
     end;
 
     XmlDoc.save(SettingsFile);
@@ -532,42 +523,38 @@ begin
     InfoLabel.Parent := DiagnosticsPage.Surface;
     InfoLabel.SetBounds(0, 0, DiagnosticsPage.SurfaceWidth, ScaleY(142));
     InfoLabel.WordWrap := True;
-    InfoLabel.Caption := 'Depending on your choices below, EwE may send:' + #13#10 +
-        '- Error messages and stack traces' + #13#10 +
-        '- Software and operating system details' + #13#10 +
-        '- Usage of software features' + #13#10 +
+    InfoLabel.Caption := 'EwE will send:' + #13#10 +
+        '- Error messages' + #13#10 +
+        '- EwE version and operating system details' + #13#10 +
+        '- Usage of EwE features' + #13#10 +
         '- A randomly generated installation ID' + #13#10#13#10 +
-        'No model data, personal files or sensitive information are collected. Data is deleted after two weeks and never shared with third parties.';
+        'No model data, personal files or sensitive information are collected. Data will not be shared with third parties.';
 
     DiagnosticsCheckBox := TNewCheckBox.Create(DiagnosticsPage);
     DiagnosticsCheckBox.Parent := DiagnosticsPage.Surface;
-    DiagnosticsCheckBox.SetBounds(0, ScaleY(150), DiagnosticsPage.SurfaceWidth, ScaleY(24));
+    DiagnosticsCheckBox.SetBounds(0, InfoLabel.Top + InfoLabel.Height + ScaleY(16), 
+        DiagnosticsPage.SurfaceWidth, ScaleY(24));
     DiagnosticsCheckBox.Caption := 'Send anonymous diagnostic information';
     DiagnosticsCheckBox.Checked := SendAnonymousDiagnostics;
 
-    MetricsCheckBox := TNewCheckBox.Create(DiagnosticsPage);
-    MetricsCheckBox.Parent := DiagnosticsPage.Surface;
-    MetricsCheckBox.SetBounds(0, ScaleY(174), DiagnosticsPage.SurfaceWidth, ScaleY(24));
-    MetricsCheckBox.Caption := 'Send anonymous usage information';
-    MetricsCheckBox.Checked := SendAnonymousMetrics;
-
     PrivacyLabel := TNewStaticText.Create(DiagnosticsPage);
     PrivacyLabel.Parent := DiagnosticsPage.Surface;
-    PrivacyLabel.SetBounds(0, ScaleY(208), DiagnosticsPage.SurfaceWidth, ScaleY(24));
+    PrivacyLabel.SetBounds(0, DiagnosticsCheckBox.Top + DiagnosticsCheckBox.Height, 
+        DiagnosticsPage.SurfaceWidth, ScaleY(24));
     PrivacyLabel.Caption := 'You can change these settings later in Options → Privacy.';
 
-        // Installation ID label
     InstallationIdLabel := TNewStaticText.Create(DiagnosticsPage);
     InstallationIdLabel.Parent := DiagnosticsPage.Surface;
     InstallationIdLabel.SetBounds(
-        0, ScaleY(242), DiagnosticsPage.SurfaceWidth, ScaleY(20));
+        0, PrivacyLabel.Top + PrivacyLabel.Height + ScaleY(12), 
+        DiagnosticsPage.SurfaceWidth, ScaleY(20));
     InstallationIdLabel.Caption := 'Installation ID:';
 
     // Installation ID field
     InstallationIdEdit := TNewEdit.Create(DiagnosticsPage);
     InstallationIdEdit.Parent := DiagnosticsPage.Surface;
     InstallationIdEdit.SetBounds(
-        0, ScaleY(266),
+        0, InstallationIdLabel.Top + InstallationIdLabel.Height + ScaleY(4),
         DiagnosticsPage.SurfaceWidth - ScaleX(88), ScaleY(23));
     InstallationIdEdit.Text := InstallationId;
     InstallationIdEdit.ReadOnly := True;
@@ -578,7 +565,7 @@ begin
     CopyButton.Parent := DiagnosticsPage.Surface;
     CopyButton.SetBounds(
         DiagnosticsPage.SurfaceWidth - ScaleX(80),
-        ScaleY(265), ScaleX(80), ScaleY(25));
+        InstallationIdEdit.Top - ScaleY(1), ScaleX(80), ScaleY(25));
     CopyButton.Caption := 'Copy';
     CopyButton.OnClick := @CopyInstallationIdClick;
     CopyButton.Anchors := [akTop, akRight];

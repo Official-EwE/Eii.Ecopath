@@ -268,7 +268,8 @@ Namespace Forms
                     Me.Icon = My.Resources.Ecopath0
             End Select
 
-            m_logger.LogInformation("Opening", Me.Text, "FormState")
+            Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
+
         End Sub
 
         ''' -----------------------------------------------------------------------
@@ -292,7 +293,7 @@ Namespace Forms
 
             Me.CoreComponents = Nothing
 
-            m_logger.LogInformation("Closed", Me.Text, "FormState")
+            Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
 
             MyBase.OnFormClosed(e)
 
@@ -431,6 +432,24 @@ Namespace Forms
         Protected Overridable Sub OnStyleGuideChanged(ct As cStyleGuide.eChangeType)
             If ((ct And cStyleGuide.eChangeType.Colours) = cStyleGuide.eChangeType.Colours) Then
                 Me.Invalidate(True)
+            End If
+        End Sub
+
+        Protected Overrides Sub OnGotFocus(e As EventArgs)
+            Me.LogMetricsEvent("FormGotFocus", Me.Text)
+            MyBase.OnGotFocus(e)
+        End Sub
+
+        Protected Overrides Sub OnLostFocus(e As EventArgs)
+            Me.LogMetricsEvent("FormLostFocus", Me.Text)
+            MyBase.OnLostFocus(e)
+        End Sub
+
+        Protected Sub LogMetricsEvent(eventName As String, eventData As String)
+            If (Me.UIContext IsNot Nothing) Then
+                'If (Me.UIContext.Metrics IsNot Nothing) Then
+                '    Me.UIContext.Metrics.LogEvent(eventName, eventData)
+                'End If
             End If
         End Sub
 

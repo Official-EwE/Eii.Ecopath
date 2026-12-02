@@ -17,7 +17,6 @@ Namespace Other
         Private m_tlpID As TableLayoutPanel
         Private WithEvents m_btnCopy As Button
         Private WithEvents m_cbSendDiagnostics As CheckBox
-        Private WithEvents m_cbSendMetrics As CheckBox
         Private m_tbxInstallationID As TextBox
 
         Public Property UIContext As cUIContext Implements IUIElement.UIContext
@@ -35,13 +34,11 @@ Namespace Other
 
         Public Function Apply() As IOptionsPage.eApplyResultType Implements IOptionsPage.Apply
             My.Settings.SendAnonymousDiagnostics = Me.m_cbSendDiagnostics.Checked
-            My.Settings.SendAnonymousMetrics = Me.m_cbSendMetrics.Checked
             Return IOptionsPage.eApplyResultType.Success
         End Function
 
         Public Sub SetDefaults() Implements IOptionsPage.SetDefaults
             Me.m_cbSendDiagnostics.Checked = CBool(My.Settings.GetDefaultValue("SendAnonymousDiagnostics"))
-            Me.m_cbSendMetrics.Checked = CBool(My.Settings.GetDefaultValue("SendAnonymousMetrics"))
         End Sub
 
         Public Function CanSetDefaults() As Boolean Implements IOptionsPage.CanSetDefaults
@@ -55,6 +52,8 @@ Namespace Other
             m_tbxInstallationID.Text = If(id.HasValue, id.GetValueOrDefault().ToString("D"), String.Empty)
             Me.m_cbSendDiagnostics.Checked = My.Settings.SendAnonymousDiagnostics
 
+            ' ToDo: globalize this
+            cToolTipShared.GetInstance().SetToolTip(Me.m_btnCopy, "Copy your installation ID to the clipboard")
             Me.m_btnCopy.Image = SharedResources.CopyHS
         End Sub
 
@@ -68,7 +67,6 @@ Namespace Other
             Me.m_tlpID = New System.Windows.Forms.TableLayoutPanel()
             Me.m_btnCopy = New System.Windows.Forms.Button()
             Me.m_tbxInstallationID = New System.Windows.Forms.TextBox()
-            Me.m_cbSendMetrics = New System.Windows.Forms.CheckBox()
             Me.m_tlpPrivacy.SuspendLayout()
             Me.m_tlpID.SuspendLayout()
             Me.SuspendLayout()
@@ -86,9 +84,8 @@ Namespace Other
             resources.ApplyResources(Me.m_tlpPrivacy, "m_tlpPrivacy")
             Me.m_tlpPrivacy.Controls.Add(Me.m_lblInfo, 0, 0)
             Me.m_tlpPrivacy.Controls.Add(Me.m_cbSendDiagnostics, 0, 1)
-            Me.m_tlpPrivacy.Controls.Add(Me.m_lblInstalllationID, 0, 3)
-            Me.m_tlpPrivacy.Controls.Add(Me.m_tlpID, 0, 4)
-            Me.m_tlpPrivacy.Controls.Add(Me.m_cbSendMetrics, 0, 2)
+            Me.m_tlpPrivacy.Controls.Add(Me.m_lblInstalllationID, 0, 2)
+            Me.m_tlpPrivacy.Controls.Add(Me.m_tlpID, 0, 3)
             Me.m_tlpPrivacy.Name = "m_tlpPrivacy"
             '
             'm_lblInfo
@@ -125,12 +122,6 @@ Namespace Other
             resources.ApplyResources(Me.m_tbxInstallationID, "m_tbxInstallationID")
             Me.m_tbxInstallationID.Name = "m_tbxInstallationID"
             Me.m_tbxInstallationID.ReadOnly = True
-            '
-            'm_cbSendMetrics
-            '
-            resources.ApplyResources(Me.m_cbSendMetrics, "m_cbSendMetrics")
-            Me.m_cbSendMetrics.Name = "m_cbSendMetrics"
-            Me.m_cbSendMetrics.UseVisualStyleBackColor = True
             '
             'ucOptionsPrivacy
             '
