@@ -164,8 +164,6 @@ Module EwE6ApplicationFramework
 
         AddHandler m_main.OnLoadCompleted, AddressOf OnLoadCompleted
         m_logger.LogInformation($"EwE6ApplicationFramework.Main() - Starting application version {Version(True, True)}")
-        '' Example of logging usage events. These events are sent to Grafana Loki if the user has opted in.
-        m_logger.LogInformation("{Category} {Event} (UsageEvent={UsageEvent})", "Application", "Start", True)
         Application.Run(m_main)
         RemoveHandler m_main.OnLoadCompleted, AddressOf OnLoadCompleted
         RemoveHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
