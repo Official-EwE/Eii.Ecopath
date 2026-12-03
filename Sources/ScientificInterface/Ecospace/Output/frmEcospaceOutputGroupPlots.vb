@@ -1,0 +1,918 @@
+' SPDX-License-Identifier: EUPL-1.2
+' This file is part of Ecopath with Ecosim (EwE).
+' Copyright © 1991– Ecopath International Initiative (EII)
+
+Imports System.Text
+Imports EwECore.Ecosim
+Imports EwECore.Style
+Imports EwEUtils.Utilities
+Imports ZedGraph
+Imports SharedResources = ScientificInterfaceShared.My.Resources
+
+Namespace Ecospace
+
+    ''' <summary>
+    ''' Form, implementing the Ecosim group output plots interface.
+    ''' </summary>
+    Public Class frmEcospaceOutputGroupPlots
+
+#Region " Private helper class "
+
+        ''' <summary>
+        ''' Helper class to convert plot types to readable names
+        ''' </summary>
+        Private Class cSimPlotFormatter
+            Implements ITypeFormatter
+
+            Public Function GetDescribedType() As System.Type Implements ITypeFormatter.GetDescribedType
+                Return GetType(ePlot)
+            End Function
+
+            Public Overloads Function ToString(value As Object, Optional descriptor As eDescriptorTypes = eDescriptorTypes.Name) As String Implements ITypeFormatter.ToString
+
+                Select Case DirectCast(value, ePlot)
+                    Case ePlot.AvgWeightOrProdCons : Return SharedResources.HEADER_PRODCONS
+                    Case ePlot.Biomass : Return SharedResources.HEADER_BIOMASS
+                    Case ePlot.ConsumptionBiomass : Return SharedResources.HEADER_CONSUMPTION_OVER_BIOMASS
+                    Case ePlot.FeedingTime : Return SharedResources.HEADER_FEEDINGTIME
+                    Case ePlot.F : Return SharedResources.HEADER_FISHINGMORTALITY
+                    Case ePlot.Mortality : Return My.Resources.ECOSIM_PLOT_CAPTION_MORT_CONS
+                    Case ePlot.PredationMortality : Return SharedResources.HEADER_PREDMORT
+                    Case ePlot.Prey : Return SharedResources.HEADER_PREY_PERCENTAGE
+                    Case ePlot.Value : Return SharedResources.HEADER_VALUE
+                    Case ePlot.[Catch] : Return SharedResources.HEADER_CATCH
+                    Case ePlot.Discards : Return SharedResources.HEADER_TOTALDISCARDS
+                    Case ePlot.DiscardsMortality : Return SharedResources.HEADER_DISCARD_MORT
+                    Case ePlot.DiscardsSurvival : Return SharedResources.HEADER_DISCARD_SURV
+                    Case ePlot.Landings : Return SharedResources.HEADER_LANDINGS
+                    Case ePlot.TrophicLevel : Return SharedResources.HEADER_TROPHIC_LEVEL
+                End Select
+                Return ""
+
+            End Function
+
+        End Class
+
+#End Region ' Private helper class
+
+#Region " Variables "
+
+        Private m_parms As cEcoSimModelParameters
+        Private m_paneMaster As MasterPane = Nothing
+        Private m_zgh As cZedGraphHelper = Nothing
+        Private m_plotPanel([Enum].GetValues(GetType(ePlot)).Length) As Integer
+        Private m_plotVisible([Enum].GetValues(GetType(ePlot)).Length) As Boolean
+        Private m_bIsCatchAggregated As Boolean = False
+        Private m_bInUpdate As Boolean = False
+
+        Dim m_TSInterval As eTSDataSetInterval
+
+        Private Enum ePlot As Integer
+            Biomass
+            ConsumptionBiomass
+            PredationMortality
+            Mortality
+            FeedingTime
+            Prey
+            AvgWeightOrProdCons
+            [Catch]
+            F
+            Discards
+            DiscardsMortality
+            DiscardsSurvival
+            Landings
+            TrophicLevel
+            Value
+        End Enum
+
+#End Region ' Variables
+
+#Region " Constructors "
+
+        Public Sub New()
+            Me.InitializeComponent()
+
+            ' Provide default plot visibility settings. This is done in the 
+            ' constructor to ensure that defaults do not override possible 
+            ' alternate values provided in the 'Settings' property.
+
+            ' Defaults: only hide 'value' pane by default
+            For Each plot As ePlot In [Enum].GetValues(GetType(ePlot))
+                Me.m_plotVisible(plot) = True
+            Next
+            Me.m_plotVisible(ePlot.Value) = False
+
+        End Sub
+
+        Public Overrides Property UIContext As ScientificInterfaceShared.Controls.cUIContext
+            Get
+                Return MyBase.UIContext
+            End Get
+            Set(value As ScientificInterfaceShared.Controls.cUIContext)
+                If (MyBase.UIContext IsNot Nothing) Then
+                    Me.m_lbGroups.Detach()
+                    Me.m_lbPredators.Detach()
+                    Me.m_lbPrey.Detach()
+                    Me.m_lbFleets.Detach()
+                End If
+                MyBase.UIContext = value
+                If (MyBase.UIContext IsNot Nothing) Then
+                    Me.m_lbGroups.Attach(Me.UIContext)
+                    Me.m_lbPredators.Attach(Me.UIContext)
+                    Me.m_lbPrey.Attach(Me.UIContext)
+                    Me.m_lbFleets.Attach(Me.UIContext)
+                End If
+            End Set
+        End Property
+
+#End Region ' Constructors
+
+#Region " Event handlers "
+
+        Protected Overrides Sub OnLoad(e As System.EventArgs)
+
+            MyBase.OnLoad(e)
+
+            If (Me.UIContext Is Nothing) Then Return
+
+            Dim group As cCoreGroupBase = Nothing
+
+            Me.m_parms = Me.Core.EcosimModelParameters()
+            Me.m_paneMaster = Me.m_graph.MasterPane
+
+            Me.m_zgh = New cZedGraphHelper()
+            Me.ConfigurePlots(True)
+            Me.m_zgh.ShowPointValue = True
+            Me.m_zgh.IsTrackVisiblity = False
+
+            Me.PopulateRegionBox()
+            Me.UpdateColors()
+            Me.AddCurves()
+
+            Me.CoreComponents = New eCoreComponentType() {eCoreComponentType.TimeSeries}
+            Me.m_lbGroups.SelectedIndex = 0
+
+            If Me.Core.ActiveTimeSeriesDatasetIndex > 0 Then
+                Me.m_TSInterval = Me.Core.TimeSeriesDataset(Me.Core.ActiveTimeSeriesDatasetIndex).TimeSeriesInterval
+            Else
+                Me.m_TSInterval = eTSDataSetInterval.Annual
+            End If
+
+        End Sub
+
+        Protected Overrides Sub OnFormClosed(e As System.Windows.Forms.FormClosedEventArgs)
+
+            Me.ConfigurePlots(False)
+
+            Me.CoreComponents = Nothing
+
+            Me.m_paneMaster = Nothing
+            Me.m_zgh = Nothing
+
+            MyBase.OnFormClosed(e)
+
+        End Sub
+
+        Protected Overrides Sub OnStyleGuideChanged(changeType As cStyleGuide.eChangeType)
+            If ((changeType And cStyleGuide.eChangeType.Colours) = cStyleGuide.eChangeType.Colours) Then
+                Me.UpdateColors()
+            End If
+        End Sub
+
+        ''' <summary>
+        ''' Event hander to display results for another group
+        ''' </summary>
+        Private Sub OnGroupSelectionChanged(sender As System.Object, e As System.EventArgs) _
+            Handles m_lbGroups.SelectedIndexChanged
+
+            If (Me.m_bInUpdate) Then Return
+            Me.m_bInUpdate = True
+            Me.UpdatePlots()
+            Me.ShowGroup()
+            Me.m_bInUpdate = False
+
+        End Sub
+
+        ''' <summary>
+        ''' Event hander to filter group results for a specific fleet
+        ''' </summary>
+        Private Sub OnFleetSelectionChanged(sender As System.Object, e As System.EventArgs) _
+            Handles m_lbFleets.SelectedIndexChanged
+
+            If (Me.m_bInUpdate) Then Return
+            Me.m_bInUpdate = True
+            Me.UpdatePlots()
+            Me.m_bInUpdate = False
+
+        End Sub
+
+        Private Sub OnSaveData(sender As System.Object, e As System.EventArgs) _
+            Handles m_btnSaveData.Click
+
+            'Dim cmd As cEcospaceSaveDataCommand = DirectCast(Me.CommandHandler.GetCommand("ExportEcospaceResultsToCSV"), cEcospaceSaveDataCommand)
+            Dim aResults As New List(Of cEcosimResultWriter.eResultTypes)
+
+            ' ToDo: include new mortality outputs here
+
+            If Me.m_cbSaveVisibleOnly.Checked Then
+                For Each plot As ePlot In [Enum].GetValues(GetType(ePlot))
+                    If Me.m_plotVisible(plot) Then
+                        Select Case plot
+                            Case ePlot.AvgWeightOrProdCons
+                                aResults.Add(cEcosimResultWriter.eResultTypes.AvgWeightOrProdCons)
+                            Case ePlot.Biomass
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Biomass)
+                            Case ePlot.Catch
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Catch)
+                            Case ePlot.ConsumptionBiomass
+                                aResults.Add(cEcosimResultWriter.eResultTypes.ConsumptionBiomass)
+                            Case ePlot.FeedingTime
+                                aResults.Add(cEcosimResultWriter.eResultTypes.FeedingTime)
+                            Case ePlot.F
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Mortality)
+                            Case ePlot.Mortality
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Mortality)
+                            Case ePlot.PredationMortality
+                                aResults.Add(cEcosimResultWriter.eResultTypes.PredationMortality)
+                            Case ePlot.Prey
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Prey)
+                            Case ePlot.Value
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Value)
+                            Case ePlot.Discards
+                                aResults.Add(cEcosimResultWriter.eResultTypes.DiscardFleetGroup)
+                            Case ePlot.DiscardsMortality
+                                aResults.Add(cEcosimResultWriter.eResultTypes.DiscardMortalityFleetGroup)
+                            Case ePlot.DiscardsSurvival
+                                aResults.Add(cEcosimResultWriter.eResultTypes.DiscardSurvivalFleetGroup)
+                            Case ePlot.Landings
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Landings)
+                            Case ePlot.TrophicLevel
+                                aResults.Add(cEcosimResultWriter.eResultTypes.TL)
+                            Case Else
+                                Debug.Assert(False, "Plot type not translated")
+                        End Select
+                    End If
+                Next
+            End If
+
+            'cmd.Invoke(aResults.ToArray)
+
+        End Sub
+
+        Private Sub OnShowHidePlots(sender As System.Object, e As System.EventArgs) _
+            Handles m_btnChoosePlots.Click
+
+            Dim dlg As New dlgSelectItems(GetType(ePlot), New cSimPlotFormatter())
+
+            Dim lSelected As New List(Of Integer)
+            For Each plot As ePlot In [Enum].GetValues(GetType(ePlot))
+                If (Me.m_plotVisible(plot)) Then lSelected.Add(plot)
+            Next
+
+            If dlg.ShowDialog(Me, lSelected.ToArray) = System.Windows.Forms.DialogResult.OK Then
+                For Each plot As ePlot In [Enum].GetValues(GetType(ePlot))
+                    Try
+                        Me.m_plotVisible(CInt(plot)) = (Array.IndexOf(dlg.Selection, CInt(plot)) >= 0)
+                    Catch ex As Exception
+
+                    End Try
+                Next
+            End If
+            Me.ConfigurePlots()
+            Me.UpdatePlots()
+
+        End Sub
+
+#End Region ' Event handlers
+
+#Region " Helper methods "
+
+        Public Overrides Property Settings() As String
+            Get
+                Dim sbSettings As New StringBuilder()
+                Dim iNumPlots As Integer = [Enum].GetValues(GetType(ePlot)).Length
+                For iPlot As Integer = 0 To iNumPlots - 1
+                    sbSettings.Append(If(Me.m_plotVisible(DirectCast(iPlot, ePlot)), "1", "0"))
+                Next
+                Return sbSettings.ToString()
+            End Get
+            Set(strSettings As String)
+                If String.IsNullOrEmpty(strSettings) Then Return
+
+                Dim iNumPlots As Integer = Math.Min([Enum].GetValues(GetType(ePlot)).Length, strSettings.Length)
+                For iPlot As Integer = 0 To iNumPlots - 1
+                    Me.m_plotVisible(DirectCast(iPlot, ePlot)) = (strSettings.Substring(iPlot, 1) = "1"c)
+                Next
+            End Set
+        End Property
+
+        Protected Sub ConfigurePlots(Optional bFormOpen As Boolean = True)
+
+            Dim iPane As Integer = 1
+            Dim iMaxPanes As Integer = 0
+            Dim iNumPanes As Integer = 0
+
+            ' Determine where panes will be placed
+            For Each plot As ePlot In [Enum].GetValues(GetType(ePlot))
+                If Me.m_plotVisible(plot) Then
+                    Me.m_plotPanel(plot) = iPane
+                    iPane += 1
+                Else
+                    Me.m_plotPanel(plot) = cCore.NULL_VALUE
+                End If
+            Next plot
+
+            If Me.m_zgh.IsAttached Then
+                Me.m_zgh.Detach()
+            End If
+
+            If Not bFormOpen Then Return
+
+            Me.m_zgh.Attach(Me.UIContext, Me.m_graph, iPane - 1)
+
+            For Each data As ePlot In [Enum].GetValues(GetType(ePlot))
+                Dim strTitle As String = Me.GetPlotTitle(data)
+                Dim strYAaxisLabel As String = Me.GetPlotYAxisLabel(data)
+                Dim dAxisMax As Double = Me.GetPlotAxisMax(data)
+                If Me.ConfigurePane(data, strTitle, strYAaxisLabel, dAxisMax) Then
+                    iNumPanes += 1
+                End If
+                iMaxPanes += 1
+            Next
+
+            Me.m_btnChoosePlots.Text = cStringUtils.Localize(My.Resources.CAPTION_SELECT_PLOTS, iNumPanes, iMaxPanes)
+
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Configure a plot on the main graph
+        ''' </summary>
+        ''' <returns>True if the plot is visble, false otherwise.</returns>
+        ''' -------------------------------------------------------------------
+        Private Function ConfigurePane(plot As ePlot, strTitle As String, strYAxisLabel As String, Optional dYAxisMax As Double = 0) As Boolean
+
+            If Not Me.m_plotVisible(plot) Then Return False
+            ' Sanity check
+            Debug.Assert(Me.m_plotPanel(plot) > 0)
+            ' Configure pane
+            Me.m_zgh.ConfigurePane(strTitle,
+                       SharedResources.HEADER_TIME,
+                       CDbl(Me.Core.EcosimFirstYear),
+                       CDbl(Me.Core.EcosimFirstYear + (Me.Core.nEcosimTimeSteps / cCore.N_MONTHS)),
+                       strYAxisLabel, 0, dYAxisMax,
+                       False, LegendPos.TopCenter, Me.m_plotPanel(plot))
+            Return True
+
+        End Function
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Helper method, creates a ready-to-eat list of PointPairList instances.
+        ''' </summary>
+        ''' <param name="iNumLists">Number of lists to create.</param>
+        ''' -------------------------------------------------------------------
+        Private Function InitLists(iNumLists As Integer) As List(Of PointPairList)
+
+            Dim lPPL As New List(Of PointPairList)
+            For i As Integer = 1 To iNumLists
+                lPPL.Add(New PointPairList())
+            Next
+            Return lPPL
+
+        End Function
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Get the values from core and add them into graph
+        ''' </summary>
+        ''' -------------------------------------------------------------------
+        Private Sub AddCurves()
+
+            Dim iCount As Integer = 0
+            Dim dXValue As Double = 0
+            Dim iGroupSel As Integer = Math.Max(1, Me.m_lbGroups.SelectedGroupIndex)
+            Dim iFleetSel As Integer = Me.m_lbFleets.SelectedFleetIndex
+            Dim groupSpaceOut As cEcospaceGroupOutput = Me.Core.EcospaceGroupOutput(iGroupSel)
+            Dim group As cEcoPathGroupInput = Me.Core.EcopathGroupInputs(iGroupSel)
+
+            Dim pplB As New PointPairList()
+            Dim pplConsB As New PointPairList()
+            Dim pplFeedTime As New PointPairList()
+            Dim pplYield As New PointPairList()
+            Dim pplAvgWorProdCons As New PointPairList()
+            Dim pplTL As New PointPairList()
+
+            Dim pplMortTotal As New PointPairList()
+            Dim pplMortPredation As New PointPairList()
+            Dim pplMortFishing As New PointPairList()
+
+            Dim iRegion As Integer = Math.Max(0, Me.m_tscmbRegion.SelectedIndex)
+
+            'Set the master pane title
+            Me.m_zgh.Configure(groupSpaceOut.Name)
+
+            ' Clear all panes
+            For Each pane As GraphPane In Me.m_graph.MasterPane.PaneList
+                pane.CurveList.Clear()
+                pane.AxisChange()
+            Next
+
+            ' Do not render when sim has not ran
+            If Not Me.Core.StateMonitor.HasEcospaceRan Then Return
+
+            Dim results = Me.Core.EcospaceRegionOutput(iRegion)
+            Dim iFleetMin As Integer = If(iFleetSel > 0, iFleetSel, 1)
+            Dim iFleetMax As Integer = If(iFleetSel > 0, iFleetSel, Me.Core.nFleets)
+
+            Dim applCatchFleet(Me.Core.nFleets) As PointPairList
+            Dim applFishMortFleet(Me.Core.nFleets) As PointPairList
+            Dim applValueFleet(Me.Core.nFleets) As PointPairList
+            Dim applDiscards(Me.Core.nFleets) As PointPairList
+            Dim applDiscardsMortality(Me.Core.nFleets) As PointPairList
+            Dim applDiscardsSurvival(Me.Core.nFleets) As PointPairList
+            Dim applLandings(Me.Core.nFleets) As PointPairList
+
+            For i As Integer = 0 To Me.Core.nFleets
+                applCatchFleet(i) = New PointPairList()
+                applFishMortFleet(i) = New PointPairList()
+                applValueFleet(i) = New PointPairList()
+                applDiscards(i) = New PointPairList()
+                applDiscardsMortality(i) = New PointPairList()
+                applDiscardsSurvival(i) = New PointPairList()
+                applLandings(i) = New PointPairList()
+            Next
+
+            For i As Integer = 1 To Me.Core.nEcospaceTimeSteps
+                ' Time
+                dXValue = Me.Core.EcosimFirstYear + (i / cCore.N_MONTHS)
+                ' Get space results
+                pplB.Add(dXValue, results.BiomassByTime(iGroupSel, i))
+                'pplConsB.Add(dXValue, groupSpaceOut.ConsumpBiomass(i))
+                'pplFeedTime.Add(dXValue, groupSpaceOut.FeedingTime(i))
+                'pplYield.Add(dXValue, groupSpaceOut.Catch(i))
+                'pplMortTotal.Add(dXValue, groupSpaceOut.TotalMort(i))
+                'pplMortPredation.Add(dXValue, groupSpaceOut.PredMort(i))
+                'pplMortFishing.Add(dXValue, groupSpaceOut.FishMort(i))
+                'pplTL.Add(dXValue, groupSpaceOut.TL(i))
+
+                ' Special case: is catch aggregated?
+                For iFleet As Integer = iFleetMin To iFleetMax
+
+                    'applFishMortFleet(iFleet).Add(dXValue, groupSpaceOut.FishingMortByFleet(iFleet, i))
+                    applCatchFleet(iFleet).Add(dXValue, results.CatchFleetGroupTime(iFleet, iGroupSel, i))
+                    'applValueFleet(iFleet).Add(dXValue, groupSpaceOut.ValueByFleet(iFleet, i))
+                    'applDiscards(iFleet).Add(dXValue, groupSpaceOut.DiscardByFleet(iFleet, i))
+                    'applDiscardsMortality(iFleet).Add(dXValue, groupSpaceOut.DiscardMortByFleet(iFleet, i))
+                    'applDiscardsSurvival(iFleet).Add(dXValue, groupSpaceOut.DiscardSurvivedByFleet(iFleet, i))
+                    'applLandings(iFleet).Add(dXValue, groupSpaceOut.LandingsByFleet(iFleet, i))
+                Next
+
+                ' Special case: is multi-stanza?
+                'If groupSpaceOut.IsMultiStanza() Then
+                '    pplAvgWorProdCons.Add(dXValue, groupSpaceOut.AvgWeight(i))
+                'Else
+                '    pplAvgWorProdCons.Add(dXValue, groupSpaceOut.ProdConsump(i))
+                'End If
+
+            Next
+
+            Me.AddCurveToGraphPane(ePlot.Biomass, Me.m_zgh.CreateLineItem(group, pplB))
+            Me.AddCurveToGraphPane(ePlot.ConsumptionBiomass, Me.m_zgh.CreateLineItem(group, pplConsB))
+            Me.AddCurveToGraphPane(ePlot.FeedingTime, Me.m_zgh.CreateLineItem(group, pplFeedTime))
+            Me.AddCurveToGraphPane(ePlot.TrophicLevel, Me.m_zgh.CreateLineItem(group, pplTL))
+            Me.AddCurveToGraphPane(ePlot.PredationMortality, Me.m_zgh.CreateLineItem(group, pplMortPredation))
+
+            If Me.m_bIsCatchAggregated Then
+                Dim strAll As String = SharedResources.GENERIC_VALUE_ALL
+                Dim clrAll As Color = Me.StyleGuide.FleetColorDefault(0, 1)
+                Me.AddCurveToGraphPane(ePlot.F, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applFishMortFleet(0)))
+                Me.AddCurveToGraphPane(ePlot.[Catch], Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applCatchFleet(0)), True)
+
+                Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applValueFleet(0)), True)
+                Me.AddCurveToGraphPane(ePlot.Discards, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applDiscards(0)), True)
+                Me.AddCurveToGraphPane(ePlot.DiscardsMortality, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applDiscardsMortality(0)), True)
+                Me.AddCurveToGraphPane(ePlot.DiscardsSurvival, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applDiscardsSurvival(0)), True)
+                Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applLandings(0)), True)
+
+            Else
+                For i As Integer = iFleetMin To iFleetMax
+
+                    Dim fleet As cEcopathFleetInput = Me.Core.EcopathFleetInputs(i)
+                    Dim clr As Color = Me.UIContext.StyleGuide.FleetColor(Me.Core, i)
+                    If fleet.Landings(iGroupSel) > 0 Then
+                        Me.AddCurveToGraphPane(ePlot.[Catch], Me.m_zgh.CreateLineItem(fleet, applCatchFleet(i)), iFleetSel < 1)
+                        Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(fleet, applValueFleet(i)), iFleetSel < 1)
+                        Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(fleet, applLandings(i)), iFleetSel < 1)
+                    End If
+                    If fleet.Discards(iGroupSel) > 0 Then
+                        Me.AddCurveToGraphPane(ePlot.Discards, Me.m_zgh.CreateLineItem(fleet, applDiscards(i)), iFleetSel < 1)
+                        Me.AddCurveToGraphPane(ePlot.DiscardsMortality, Me.m_zgh.CreateLineItem(fleet, applDiscardsMortality(i)), iFleetSel < 1)
+                        Me.AddCurveToGraphPane(ePlot.DiscardsSurvival, Me.m_zgh.CreateLineItem(fleet, applDiscardsSurvival(i)), iFleetSel < 1)
+                    End If
+                    Me.AddCurveToGraphPane(ePlot.F, Me.m_zgh.CreateLineItem(fleet, applFishMortFleet(i)), iFleetSel < 1)
+
+                Next
+            End If
+
+            If groupSpaceOut.IsMultiStanza() Then
+                Me.UpdateGraphPaneTitle(ePlot.AvgWeightOrProdCons, SharedResources.HEADER_AVGERAGEWEIGHT)
+                Me.AddCurveToGraphPane(ePlot.AvgWeightOrProdCons, Me.m_zgh.CreateLineItem(group, pplAvgWorProdCons))
+            Else
+                Me.UpdateGraphPaneTitle(ePlot.AvgWeightOrProdCons, SharedResources.HEADER_PRODCONS)
+                Me.AddCurveToGraphPane(ePlot.AvgWeightOrProdCons, Me.m_zgh.CreateLineItem(group, pplAvgWorProdCons))
+            End If
+
+            Me.AddCurveToGraphPane(ePlot.Mortality, Me.m_zgh.CreateLineItem(SharedResources.HEADER_TOTAL, eSketchDrawModeTypes.Line, Color.Black, pplMortTotal))
+            Me.AddCurveToGraphPane(ePlot.Mortality, Me.m_zgh.CreateLineItem(SharedResources.HEADER_PREDATION, eSketchDrawModeTypes.Line, Color.Red, pplMortPredation))
+            Me.AddCurveToGraphPane(ePlot.Mortality, Me.m_zgh.CreateLineItem(SharedResources.HEADER_FISHING, eSketchDrawModeTypes.Line, Color.Blue, pplMortFishing))
+
+            ''Predation mortality 
+            'iCount = 0
+            'For i As Integer = 1 To Me.Core.nLivingGroups
+            '    If group.IsPred(i) Then
+            '        Dim ppl As New PointPairList
+            '        Dim pred As cEcoPathGroupInput = Me.Core.EcopathGroupInputs(i)
+            '        For j As Integer = 1 To Me.Core.nEcosimTimeSteps
+            '            dXValue = Me.Core.EcosimFirstYear + (j / cCore.N_MONTHS)
+            '            ppl.Add(dXValue, groupSpaceOut.Predation(i, j))
+            '        Next
+            '        Me.AddCurveToGraphPane(ePlot.PredationMortality, Me.m_zgh.CreateLineItem(pred, ppl))
+            '        iCount += 1
+            '    End If
+            'Next
+
+            ''Prey %
+            'iCount = 0
+            'For i As Integer = 1 To Me.Core.nLivingGroups
+            '    If group.IsPrey(i) Then
+            '        Dim ppl As New PointPairList
+            '        Dim prey As cEcoPathGroupInput = Me.Core.EcopathGroupInputs(i)
+            '        For j As Integer = 1 To Me.Core.nEcosimTimeSteps
+            '            dXValue = Me.Core.EcosimFirstYear + (j / cCore.N_MONTHS)
+            '            ppl.Add(dXValue, groupSpaceOut.PreyPercentage(i, j) * 100)
+            '        Next
+            '        Me.AddCurveToGraphPane(ePlot.Prey, Me.m_zgh.CreateLineItem(prey, ppl))
+            '        iCount += 1
+            '    End If
+            'Next
+
+            For Each ts As eTimeSeriesType In [Enum].GetValues(GetType(eTimeSeriesType))
+                If (cTimeSeries.IsReference(ts)) Then
+                    ' Determine where to plot it
+                    Select Case ts
+                        Case eTimeSeriesType.BiomassAbs, eTimeSeriesType.BiomassRel
+                            For Each li As LineItem In Me.GetTimeSeriesLineItems(ts, iGroupSel)
+                                Me.AddCurveToGraphPane(ePlot.Biomass, li)
+                            Next li
+                        Case eTimeSeriesType.Catches, eTimeSeriesType.CatchesRel
+                            For Each li As LineItem In Me.GetTimeSeriesLineItems(ts, iGroupSel)
+                                Me.AddCurveToGraphPane(ePlot.[Catch], li)
+                            Next li
+                        Case eTimeSeriesType.TotalMortality
+                            For Each li As LineItem In Me.GetTimeSeriesLineItems(ts, iGroupSel)
+                                Me.AddCurveToGraphPane(ePlot.Mortality, li)
+                            Next li
+                        Case eTimeSeriesType.FishingMortalityRef
+                            For Each li As LineItem In Me.GetTimeSeriesLineItems(ts, iGroupSel)
+                                Me.AddCurveToGraphPane(ePlot.F, li)
+                            Next li
+                        Case eTimeSeriesType.DiscardsTotalAbs, eTimeSeriesType.DiscardsTotalRel 'By Group
+                            For Each li As LineItem In Me.GetTimeSeriesLineItems(ts, iGroupSel)
+                                Me.AddCurveToGraphPane(ePlot.Discards, li)
+                            Next li
+                        Case eTimeSeriesType.Discards 'By Fleet, group
+                            For Each li As LineItem In Me.GetTimeSeriesLineItems(eTimeSeriesType.Discards, iGroupSel, iFleetSel)
+                                Me.AddCurveToGraphPane(ePlot.Discards, li)
+                            Next li
+                        Case eTimeSeriesType.Landings
+                            For Each li As LineItem In Me.GetTimeSeriesLineItems(eTimeSeriesType.Landings, iGroupSel, iFleetSel)
+                                Me.AddCurveToGraphPane(ePlot.Landings, li)
+                            Next li
+                        Case eTimeSeriesType.AverageWeight
+                            If groupSpaceOut.IsMultiStanza() Then
+                                For Each li As LineItem In Me.GetTimeSeriesLineItems(ts, iGroupSel)
+                                    Me.AddCurveToGraphPane(ePlot.AvgWeightOrProdCons, li)
+                                Next li
+                            End If
+                        Case Else
+                            Debug.Assert(False, "Reference time series type not included")
+                    End Select
+                End If
+            Next
+
+            Me.m_zgh.RescaleAndRedraw()
+
+        End Sub
+
+#Region " Time series "
+
+        ' JS 09Sep18: now also allow fleet TS with group as secundary index
+        Private Function GetTimeSeriesLineItems(TSType As eTimeSeriesType, iGroup As Integer, Optional iFleet As Integer = 0) As List(Of LineItem)
+
+            Dim lli As New List(Of LineItem)
+            Dim ppt As PointPairList = Nothing
+            Dim ts As cTimeSeries = Nothing
+            Dim gts As cGroupTimeSeries = Nothing
+            Dim fts As cFleetTimeSeries = Nothing
+
+            ' Build lines
+            For i As Integer = 1 To Me.Core.nTimeSeries
+                ts = Me.Core.EcosimTimeSeries(i)
+                If ts.TimeSeriesType = TSType Then
+                    If TypeOf ts Is cGroupTimeSeries Then
+                        gts = DirectCast(ts, cGroupTimeSeries)
+                        If (gts.GroupIndex = iGroup) And gts.Enabled() Then
+                            lli.Add(Me.ToTimeSeriesLineItem(gts, Me.StyleGuide.GroupColor(Me.Core, iGroup)))
+                        End If
+                    End If
+                    If TypeOf ts Is cFleetTimeSeries Then
+                        fts = DirectCast(ts, cFleetTimeSeries)
+                        If (fts.GroupIndex = iGroup) And fts.Enabled() And (iFleet = 0 Or iFleet = fts.FleetIndex) Then
+                            lli.Add(Me.ToTimeSeriesLineItem(fts, Me.StyleGuide.FleetColor(Me.Core, fts.FleetIndex)))
+                        End If
+                    End If
+                End If
+            Next
+            Return lli
+
+        End Function
+
+        Private Function ToTimeSeriesLineItem(ts As cTimeSeries, clr As Color) As LineItem
+
+            Dim ppt As New PointPairList
+            Dim dScale As Single = 1.0F
+            Dim li As LineItem = Nothing
+            Dim xpos As Double = 0.0
+            Dim deltaT As Double = 1 / cCore.N_MONTHS
+            Dim da() As Single = ts.ShapeData()
+            Dim iYear As Integer = Me.Core.EcosimFirstYear
+            Dim h As New cTimeSeriesShapeGUIHandler(Me.UIContext)
+
+            If (ts.IsRelative) Then
+                If ts.eDataQ > 0 Then dScale = 1.0F / ts.eDataQ
+            End If
+
+            'Just in case...
+            Debug.Assert(Me.m_TSInterval = eTSDataSetInterval.Annual Or Me.m_TSInterval = eTSDataSetInterval.TimeStep, "Plotting Ecosim Output unknown timeseries interval.")
+
+            For j As Integer = 1 To da.Length - 1
+                If (da(j) > 0) Then
+                    Select Case Me.m_TSInterval
+                        Case eTSDataSetInterval.TimeStep
+                            xpos = iYear + j * deltaT - deltaT * 0.5
+                        Case eTSDataSetInterval.Annual
+                            xpos = iYear + j - 0.5
+                    End Select
+                    ppt.Add(xpos, da(j) * dScale)
+                End If
+            Next
+            Return Me.m_zgh.CreateLineItem(ts.Name, h.SketchDrawMode(ts), clr, ppt)
+
+        End Function
+
+#End Region ' Time series
+
+        Private Sub UpdatePlots()
+            Try
+                Me.AddCurves()
+                Me.m_zgh.RescaleAndRedraw()
+            Catch ex As Exception
+
+            End Try
+        End Sub
+
+        Private Sub ShowGroup()
+
+            Dim iGroup As Integer = Me.m_lbGroups.SelectedIndex + 1
+            Dim grp As cEcoPathGroupInput = Me.Core.EcopathGroupInputs(iGroup)
+            Dim grpOutput As cEcosimGroupOutput = Me.Core.EcosimGroupOutputs(iGroup)
+
+            Dim lAvgPredConsumption As New List(Of Single)
+            Dim lAvgPredIndex As New List(Of Integer)
+
+            Dim lAvgPreyConsumption As New List(Of Single)
+            Dim lAvgPreyIndex As New List(Of Integer)
+
+            Dim lCatch As New List(Of Single)
+            Dim lFleetIndex As New List(Of Integer)
+
+            For i As Integer = 1 To Me.Core.nLivingGroups
+
+                If grp.IsPred(i) Then
+                    lAvgPredConsumption.Add(grpOutput.AvgPredConsumption(i))
+                    lAvgPredIndex.Add(i)
+                End If
+
+                If grp.IsPrey(i) Then
+                    lAvgPreyConsumption.Add(grpOutput.AvgPreyConsumption(i))
+                    lAvgPreyIndex.Add(i)
+                End If
+
+            Next
+
+            Me.PopulateGroupListBox(Me.m_lbPredators, lAvgPredIndex.ToArray(), lAvgPredConsumption.ToArray())
+            Me.PopulateGroupListBox(Me.m_lbPrey, lAvgPreyIndex.ToArray(), lAvgPreyConsumption.ToArray())
+
+            ' Are fleet values aggregated?
+            If Me.m_bIsCatchAggregated Then
+                Me.m_lbFleets.ShowAllFleetsItem = False
+            Else
+                ' Show all relevant fleets, sorted by landings
+                For i As Integer = 1 To Me.Core.nFleets
+                    If Me.Core.EcopathFleetInputs(i).Landings(iGroup) > 0 Then
+                        Dim sCatch As Single = 0
+                        For j As Integer = 1 To Me.Core.nEcosimTimeSteps
+                            sCatch += grpOutput.CatchByFleet(i, j)
+                        Next
+                        lCatch.Add(sCatch)
+                        lFleetIndex.Add(i)
+                    End If
+                Next
+                Me.m_lbFleets.ShowAllFleetsItem = True
+            End If
+
+            Me.PopulateFleetListBox(Me.m_lbFleets, lFleetIndex.ToArray(), lCatch.ToArray())
+
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Populate a group list box with Ecopath groups.
+        ''' </summary>
+        ''' <param name="l">Listbox to add items to.</param>
+        ''' <param name="aiGroupIndex">Array of group index values.</param>
+        ''' -------------------------------------------------------------------
+        Private Sub PopulateGroupListBox(l As cGroupListBox,
+                                         aiGroupIndex() As Integer,
+                                         asValues() As Single)
+
+            l.VisibleGroups = aiGroupIndex
+            l.Populate()
+            For i As Integer = 0 To aiGroupIndex.Count - 1
+                l.SortValue(aiGroupIndex(i)) = asValues(i)
+            Next
+            l.SortType = cGroupListBox.eSortType.ValueDesc
+            l.Refresh()
+
+        End Sub
+
+        Protected Sub PopulateRegionBox()
+
+            Dim fmt As New cCRegionFormatter()
+
+            Me.m_tscmbRegion.Items.Clear()
+            For i As Integer = 0 To Me.Core.nRegions
+                ' ToDo: region names should be changeable in the UI, but they are not. For now, use the default names.
+                Me.m_tscmbRegion.Items.Add(fmt.ToString(i))
+            Next
+
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Populate a fleet list box with Ecopath fleets.
+        ''' </summary>
+        ''' <param name="l">Listbox to add items to.</param>
+        ''' <param name="fleetindices">Array of fleet index values.</param>
+        ''' -------------------------------------------------------------------
+        Private Sub PopulateFleetListBox(l As cFleetListBox,
+                                         fleetindices() As Integer,
+                                         fleetweights() As Single)
+
+            l.Populate(fleetindices)
+            For i As Integer = 0 To fleetindices.Count - 1
+                l.SortValue(i) = fleetweights(i)
+            Next
+            l.SortType = cFleetListBox.eSortType.ValueDesc
+            l.Refresh()
+
+        End Sub
+
+        Private Sub UpdateGraphPaneTitle(paneType As ePlot, strTitle As String)
+            If Not Me.m_plotVisible(paneType) Then Return
+            ' Sanity check
+            Debug.Assert(Me.m_plotPanel(paneType) > 0)
+
+            Try
+                Dim gp As GraphPane = Me.m_zgh.GetPane(Me.m_plotPanel(paneType))
+                gp.Title.Text = strTitle
+            Catch ex As Exception
+
+            End Try
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Add one curve into the graph pane
+        ''' </summary>
+        ''' <param name="paneType">Index of the graph pane</param>
+        ''' <param name="li">The curve</param>
+        ''' -------------------------------------------------------------------
+        Private Sub AddCurveToGraphPane(paneType As ePlot, li As LineItem, Optional bCumulative As Boolean = False)
+            Dim lli As New List(Of ZedGraph.LineItem)
+            lli.Add(li)
+            Me.AddCurvesToGraphPane(paneType, lli, bCumulative)
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Add multiple curves into the graph pane
+        ''' </summary>
+        ''' <param name="paneType">The idnex of the graph pane</param>
+        ''' <param name="lli">The lists of data points for the multiple curves</param>
+        ''' <remarks>Overloaded method with different color options.</remarks>
+        ''' -------------------------------------------------------------------
+        Private Sub AddCurvesToGraphPane(paneType As ePlot, lli As List(Of LineItem), Optional bCumulative As Boolean = False)
+
+            If Not Me.m_plotVisible(paneType) Then Return
+            ' Sanity check
+            Debug.Assert(Me.m_plotPanel(paneType) > 0)
+            Try
+                ' Do not refresh immediately
+                Me.m_zgh.PlotLines(lli.ToArray, Me.m_plotPanel(paneType), False, False, bCumulative)
+            Catch ex As Exception
+
+            End Try
+
+        End Sub
+
+        Private Sub UpdateColors()
+            Me.m_paneMaster.Fill = New Fill(Me.UIContext.StyleGuide.ApplicationColor(cStyleGuide.eApplicationColorType.PLOT_BACKGROUND))
+            For Each p As GraphPane In Me.m_paneMaster.PaneList
+                p.Chart.Fill = New Fill(Me.UIContext.StyleGuide.ApplicationColor(cStyleGuide.eApplicationColorType.PLOT_BACKGROUND))
+            Next
+        End Sub
+
+        Private Function GetPlotTitle(data As ePlot) As String
+
+            Dim iGroup As Integer = Math.Max(1, Me.m_lbGroups.SelectedGroupIndex)
+            Dim group As cEcosimGroupOutput = Me.Core.EcosimGroupOutputs(iGroup)
+
+            ' Configure mort pane caption
+            If (data = ePlot.Mortality) Then
+                If group.IsConsumer Then
+                    Return My.Resources.ECOSIM_PLOT_CAPTION_MORT_CONS
+                Else
+                    Return My.Resources.ECOSIM_PLOT_CAPTION_MORT_PROD
+                End If
+            End If
+
+            Dim fmt As New cSimPlotFormatter()
+            Return fmt.ToString(data)
+
+        End Function
+
+        Private Function GetPlotYAxisLabel(data As ePlot) As String
+
+            Dim iGroup As Integer = Math.Max(1, Me.m_lbGroups.SelectedGroupIndex)
+            Dim group As cEcosimGroupOutput = Me.Core.EcosimGroupOutputs(iGroup)
+
+            Select Case data
+
+                Case ePlot.AvgWeightOrProdCons
+                    If group.IsMultiStanza() Then
+                        Return Me.StyleGuide.FormatUnitString(cUnits.Currency)
+                    Else
+                        Return ""
+                    End If
+
+                Case ePlot.Biomass
+                    Return Me.StyleGuide.FormatUnitString(cUnits.Currency)
+
+                Case ePlot.FeedingTime, ePlot.TrophicLevel
+                    Return ""
+
+                Case ePlot.ConsumptionBiomass,
+                     ePlot.F,
+                     ePlot.Mortality,
+                     ePlot.PredationMortality
+                    Return Me.StyleGuide.FormatUnitString(cUnits.OverTime)
+
+                Case ePlot.Prey
+                    Return SharedResources.HEADER_PREY_PERCENTAGE
+
+                Case ePlot.Value
+                    Return Me.StyleGuide.FormatUnitString(cUnits.MonetaryOverKg)
+
+                Case ePlot.[Catch]
+                    Return Me.StyleGuide.FormatUnitString(cUnits.CurrencyOverTime)
+            End Select
+
+            Return ""
+
+        End Function
+
+        Private Function GetPlotAxisMax(data As ePlot) As Double
+            Select Case data
+                Case ePlot.Prey : Return 100
+                Case ePlot.TrophicLevel : Return 6
+            End Select
+            Return 0
+        End Function
+
+#End Region ' Helper methods
+
+    End Class
+
+End Namespace
