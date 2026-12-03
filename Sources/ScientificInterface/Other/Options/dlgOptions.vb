@@ -55,6 +55,7 @@ Namespace Other
 
             Me.m_tvOptions.Nodes.Add(Me.CreateNode(My.Resources.OPTIONS_PAGE_GENERAL, eApplicationOptionTypes.General, GetType(ucOptionsGeneral)))
             Me.m_tvOptions.Nodes.Add(Me.CreateNode(My.Resources.OPTIONS_PAGE_FILEMANAGEMENT, eApplicationOptionTypes.Autosave, GetType(ucOptionsFileManagement)))
+            Me.m_tvOptions.Nodes.Add(Me.CreateNode(My.Resources.ResourceManager.GetString("OPTIONS_PAGE_CSV"), "CsvFiles", GetType(ucOptionsCsv)))
             Me.m_tvOptions.Nodes.Add(Me.CreateNode(My.Resources.OPTIONS_PAGE_SPATTEMP, eApplicationOptionTypes.SpatialTemporal, GetType(ucOptionsSpatialTemporal)))
             Me.m_tvOptions.Nodes.Add(Me.CreateNode("Privacy", "Privacy", GetType(ucOptionsPrivacy)))
 
@@ -117,9 +118,10 @@ Namespace Other
             Handles m_btnOk.Click
 
             Try
-                Me.Apply()
+                If Not Me.Apply() Then Return
             Catch ex As Exception
                 m_logger.LogError(ex, "dlgOptions::OnOK")
+                Return
             End Try
             Me.DialogResult = System.Windows.Forms.DialogResult.OK
             Me.Close()
@@ -292,7 +294,7 @@ Namespace Other
 
         End Sub
 
-        Private Sub Apply()
+        Private Function Apply() As Boolean
 
             Dim msgs As cMessagePublisher = Me.m_uic.Core.Messages
             Dim msg As cMessage = Nothing
@@ -305,8 +307,8 @@ Namespace Other
                     result = DirectCast(Math.Max(result, optionspage.Apply()), IOptionsPage.eApplyResultType)
                 Next
             Catch ex As Exception
-                ' Whoah
                 m_logger.LogError(ex, "dlgOptions::Apply")
+                result = IOptionsPage.eApplyResultType.Failed
             End Try
             msgs.RemoveMessageLock()
             cApplicationStatusNotifier.EndProgress(Me.m_uic.Core)
@@ -331,7 +333,8 @@ Namespace Other
                 Me.m_bHasFiredPrompt = True
             End If
 
-        End Sub
+            Return result <> IOptionsPage.eApplyResultType.Failed
+        End Function
 
         Private Sub SelectPage(page As IOptionsPage)
 

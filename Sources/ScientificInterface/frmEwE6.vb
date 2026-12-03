@@ -812,6 +812,7 @@ Public Class frmEwE6
         Dim help As New cHelp(Me, "UserGuide\EwE6_userguide.chm", "User Interface.htm", "EWE_UsersGuide")
 
         Me.UIContext = New cUIContext(core, sg, pm, cmdh, Me, fps, help, so, EwE6ApplicationFramework.Metrics)
+        Me.UIContext.CsvFormatProvider = AddressOf My.Settings.GetCsvFormat
         Me.UIContext.Metrics.Monitor(core)
 
         ' Configure state monitor
