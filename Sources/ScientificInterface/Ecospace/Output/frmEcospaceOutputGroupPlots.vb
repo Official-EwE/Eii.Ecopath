@@ -31,20 +31,20 @@ Namespace Ecospace
             Public Overloads Function ToString(value As Object, Optional descriptor As eDescriptorTypes = eDescriptorTypes.Name) As String Implements ITypeFormatter.ToString
 
                 Select Case DirectCast(value, ePlot)
-                    'Case ePlot.AvgWeightOrProdCons : Return SharedResources.HEADER_PRODCONS
                     Case ePlot.Biomass : Return SharedResources.HEADER_BIOMASS
-                    'Case ePlot.ConsumptionBiomass : Return SharedResources.HEADER_CONSUMPTION_OVER_BIOMASS
-                    'Case ePlot.FeedingTime : Return SharedResources.HEADER_FEEDINGTIME
-                    'Case ePlot.F : Return SharedResources.HEADER_FISHINGMORTALITY
-                    'Case ePlot.Mortality : Return My.Resources.ECOSIM_PLOT_CAPTION_MORT_CONS
-                    'Case ePlot.PredationMortality : Return SharedResources.HEADER_PREDMORT
-                    'Case ePlot.Prey : Return SharedResources.HEADER_PREY_PERCENTAGE
-                    'Case ePlot.Value : Return SharedResources.HEADER_VALUE
                     Case ePlot.[Catch] : Return SharedResources.HEADER_CATCH
+                    Case ePlot.Landings : Return SharedResources.HEADER_LANDINGS
+                    Case ePlot.Value : Return SharedResources.HEADER_VALUE
+                    Case ePlot.ConsumptionBiomass : Return SharedResources.HEADER_CONSUMPTION_OVER_BIOMASS
+                    Case ePlot.PredationMortality : Return SharedResources.HEADER_PREDMORT
+                        'Case ePlot.AvgWeightOrProdCons : Return SharedResources.HEADER_PRODCONS
+                        'Case ePlot.FeedingTime : Return SharedResources.HEADER_FEEDINGTIME
+                        'Case ePlot.F : Return SharedResources.HEADER_FISHINGMORTALITY
+                        'Case ePlot.Mortality : Return My.Resources.ECOSIM_PLOT_CAPTION_MORT_CONS
+                        'Case ePlot.Prey : Return SharedResources.HEADER_PREY_PERCENTAGE
                         'Case ePlot.Discards : Return SharedResources.HEADER_TOTALDISCARDS
                         'Case ePlot.DiscardsMortality : Return SharedResources.HEADER_DISCARD_MORT
                         'Case ePlot.DiscardsSurvival : Return SharedResources.HEADER_DISCARD_SURV
-                        'Case ePlot.Landings : Return SharedResources.HEADER_LANDINGS
                         'Case ePlot.TrophicLevel : Return SharedResources.HEADER_TROPHIC_LEVEL
                 End Select
                 Return ""
@@ -69,8 +69,8 @@ Namespace Ecospace
 
         Private Enum ePlot As Integer
             Biomass
-            'ConsumptionBiomass
-            'PredationMortality
+            ConsumptionBiomass
+            PredationMortality
             'Mortality
             'FeedingTime
             'Prey
@@ -80,9 +80,9 @@ Namespace Ecospace
             'Discards
             'DiscardsMortality
             'DiscardsSurvival
-            'Landings
+            Landings
             'TrophicLevel
-            'Value
+            Value
         End Enum
 
 #End Region ' Variables
@@ -224,28 +224,28 @@ Namespace Ecospace
                                 aResults.Add(cEcosimResultWriter.eResultTypes.Biomass)
                             Case ePlot.Catch
                                 aResults.Add(cEcosimResultWriter.eResultTypes.Catch)
-                                'Case ePlot.ConsumptionBiomass
-                                '    aResults.Add(cEcosimResultWriter.eResultTypes.ConsumptionBiomass)
+                            Case ePlot.Value
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Value)
+                            Case ePlot.Landings
+                                aResults.Add(cEcosimResultWriter.eResultTypes.Landings)
+                            Case ePlot.ConsumptionBiomass
+                                aResults.Add(cEcosimResultWriter.eResultTypes.ConsumptionBiomass)
+                            Case ePlot.PredationMortality
+                                aResults.Add(cEcosimResultWriter.eResultTypes.PredationMortality)
                                 'Case ePlot.FeedingTime
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.FeedingTime)
                                 'Case ePlot.F
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.Mortality)
                                 'Case ePlot.Mortality
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.Mortality)
-                                'Case ePlot.PredationMortality
-                                '    aResults.Add(cEcosimResultWriter.eResultTypes.PredationMortality)
                                 'Case ePlot.Prey
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.Prey)
-                                'Case ePlot.Value
-                                '    aResults.Add(cEcosimResultWriter.eResultTypes.Value)
                                 'Case ePlot.Discards
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.DiscardFleetGroup)
                                 'Case ePlot.DiscardsMortality
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.DiscardMortalityFleetGroup)
                                 'Case ePlot.DiscardsSurvival
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.DiscardSurvivalFleetGroup)
-                                'Case ePlot.Landings
-                                '    aResults.Add(cEcosimResultWriter.eResultTypes.Landings)
                                 'Case ePlot.TrophicLevel
                                 '    aResults.Add(cEcosimResultWriter.eResultTypes.TL)
                             Case Else
@@ -449,24 +449,32 @@ Namespace Ecospace
                 dXValue = Me.Core.EcosimFirstYear + (i / cCore.N_MONTHS)
                 ' Get space results
                 pplB.Add(dXValue, results.BiomassByTime(iGroupSel, i))
-                'pplConsB.Add(dXValue, groupSpaceOut.ConsumpBiomass(i))
+
+                Dim predMort As Double = 0
+                Dim consumption As Double = 0
+                For j As Integer = 1 To Me.Core.nGroups
+                    consumption += Math.Max(0, results.ConsumptionPredPreyTime(iGroupSel, j, i))
+                    predMort += Math.Max(0, results.ConsumptionPredPreyTime(j, iGroupSel, i))
+                Next
+                pplConsB.Add(dXValue, consumption)
+                pplMortPredation.Add(dXValue, predMort)
+
                 'pplFeedTime.Add(dXValue, groupSpaceOut.FeedingTime(i))
                 'pplYield.Add(dXValue, groupSpaceOut.Catch(i))
                 'pplMortTotal.Add(dXValue, groupSpaceOut.TotalMort(i))
-                'pplMortPredation.Add(dXValue, groupSpaceOut.PredMort(i))
                 'pplMortFishing.Add(dXValue, groupSpaceOut.FishMort(i))
                 'pplTL.Add(dXValue, groupSpaceOut.TL(i))
 
                 ' Special case: is catch aggregated?
                 For iFleet As Integer = iFleetMin To iFleetMax
 
-                    'applFishMortFleet(iFleet).Add(dXValue, groupSpaceOut.FishingMortByFleet(iFleet, i))
                     applCatchFleet(iFleet).Add(dXValue, results.CatchFleetGroupTime(iFleet, iGroupSel, i))
-                    'applValueFleet(iFleet).Add(dXValue, groupSpaceOut.ValueByFleet(iFleet, i))
+                    applLandings(iFleet).Add(dXValue, results.LandingsFleetGroupTime(iFleet, iGroupSel, i))
+                    applValueFleet(iFleet).Add(dXValue, results.ValueFleetGroupTime(iFleet, iGroupSel, i))
+                    'applFishMortFleet(iFleet).Add(dXValue, groupSpaceOut.FishingMortByFleet(iFleet, i))
                     'applDiscards(iFleet).Add(dXValue, groupSpaceOut.DiscardByFleet(iFleet, i))
                     'applDiscardsMortality(iFleet).Add(dXValue, groupSpaceOut.DiscardMortByFleet(iFleet, i))
                     'applDiscardsSurvival(iFleet).Add(dXValue, groupSpaceOut.DiscardSurvivedByFleet(iFleet, i))
-                    'applLandings(iFleet).Add(dXValue, groupSpaceOut.LandingsByFleet(iFleet, i))
                 Next
 
                 ' Special case: is multi-stanza?
@@ -479,22 +487,22 @@ Namespace Ecospace
             Next
 
             Me.AddCurveToGraphPane(ePlot.Biomass, Me.m_zgh.CreateLineItem(group, pplB))
-            'Me.AddCurveToGraphPane(ePlot.ConsumptionBiomass, Me.m_zgh.CreateLineItem(group, pplConsB))
+            Me.AddCurveToGraphPane(ePlot.ConsumptionBiomass, Me.m_zgh.CreateLineItem(group, pplConsB))
+            Me.AddCurveToGraphPane(ePlot.PredationMortality, Me.m_zgh.CreateLineItem(group, pplMortPredation))
             'Me.AddCurveToGraphPane(ePlot.FeedingTime, Me.m_zgh.CreateLineItem(group, pplFeedTime))
             'Me.AddCurveToGraphPane(ePlot.TrophicLevel, Me.m_zgh.CreateLineItem(group, pplTL))
-            'Me.AddCurveToGraphPane(ePlot.PredationMortality, Me.m_zgh.CreateLineItem(group, pplMortPredation))
 
             If Me.m_bIsCatchAggregated Then
                 Dim strAll As String = SharedResources.GENERIC_VALUE_ALL
                 Dim clrAll As Color = Me.StyleGuide.FleetColorDefault(0, 1)
                 'Me.AddCurveToGraphPane(ePlot.F, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applFishMortFleet(0)))
                 Me.AddCurveToGraphPane(ePlot.[Catch], Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applCatchFleet(0)), True)
+                Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applValueFleet(0)), True)
+                Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applLandings(0)), True)
 
-                'Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applValueFleet(0)), True)
                 'Me.AddCurveToGraphPane(ePlot.Discards, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applDiscards(0)), True)
                 'Me.AddCurveToGraphPane(ePlot.DiscardsMortality, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applDiscardsMortality(0)), True)
                 'Me.AddCurveToGraphPane(ePlot.DiscardsSurvival, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applDiscardsSurvival(0)), True)
-                'Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(strAll, eSketchDrawModeTypes.Line, clrAll, applLandings(0)), True)
 
             Else
                 For i As Integer = iFleetMin To iFleetMax
@@ -503,8 +511,8 @@ Namespace Ecospace
                     Dim clr As Color = Me.UIContext.StyleGuide.FleetColor(Me.Core, i)
                     If fleet.Landings(iGroupSel) > 0 Then
                         Me.AddCurveToGraphPane(ePlot.[Catch], Me.m_zgh.CreateLineItem(fleet, applCatchFleet(i)), iFleetSel < 1)
-                        'Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(fleet, applValueFleet(i)), iFleetSel < 1)
-                        'Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(fleet, applLandings(i)), iFleetSel < 1)
+                        Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(fleet, applValueFleet(i)), iFleetSel < 1)
+                        Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(fleet, applLandings(i)), iFleetSel < 1)
                     End If
                     If fleet.Discards(iGroupSel) > 0 Then
                         'Me.AddCurveToGraphPane(ePlot.Discards, Me.m_zgh.CreateLineItem(fleet, applDiscards(i)), iFleetSel < 1)
@@ -558,7 +566,7 @@ Namespace Ecospace
                             Next li
                         Case eTimeSeriesType.Landings
                             For Each li As LineItem In Me.GetTimeSeriesLineItems(eTimeSeriesType.Landings, iGroupSel, iFleetSel)
-                                'Me.AddCurveToGraphPane(ePlot.Landings, li)
+                                Me.AddCurveToGraphPane(ePlot.Landings, li)
                             Next li
                         Case eTimeSeriesType.AverageWeight
                             If groupSpaceOut.IsMultiStanza() Then
