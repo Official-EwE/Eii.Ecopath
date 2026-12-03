@@ -288,12 +288,11 @@ Namespace Forms
                 End If
 
                 RemoveHandler Me.StyleGuide.StyleGuideChanged, AddressOf Me.OnStyleGuideChanged
+                Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
                 Me.UIContext = Nothing
             End If
 
             Me.CoreComponents = Nothing
-
-            Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
 
             MyBase.OnFormClosed(e)
 
