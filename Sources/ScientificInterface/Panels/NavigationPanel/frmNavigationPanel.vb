@@ -296,9 +296,9 @@ Public Class frmNavigationPanel
         ' output
         nodeOutput = Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_OUTPUT, "ndEcospaceOutput", eCoreExecutionState.EcospaceLoaded, Nothing, eNodeImages.Output, nodeModel)
         Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_RUN, "ndRunEcospace", eCoreExecutionState.EcospaceLoaded, GetType(frmRunEcospace), eNodeImages.Output, nodeOutput, "Run Ecospace.htm")
-        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_RESULTS, "ndEcospaceResults", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospaceResults), eNodeImages.Output, nodeOutput) ' ToDo: connect to help
         Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_GROUPPLOTS, "ndEcospaceGroupPlots", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospaceOutputGroupPlots), eNodeImages.Output, nodeOutput, "Ecospace plot.htm")
         Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_FLEETPLOTS, "ndEcospaceFleetPlots", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospaceOutputFleetPlots), eNodeImages.Output, nodeOutput, "Ecospace fleet plot.htm")
+        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_RESULTS, "ndEcospaceResults", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospaceResults), eNodeImages.Output, nodeOutput) ' ToDo: connect to help
         'Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_ALLFITS, "ndEcospaceAllFits", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospeceAllFits), eNodeImages.Output, nodeOutput, "Ecospace   results.htm")
 
         ' tools
