@@ -993,7 +993,7 @@
     <value>Region</value>
   </data>
   <data name="HEADER_REGIONS_ALL" xml:space="preserve">
-    <value>All regions</value>
+    <value>Entire map</value>
   </data>
   <data name="HEADER_REGIONS_UNDEFINED" xml:space="preserve">
     <value>Undefined regions</value>
