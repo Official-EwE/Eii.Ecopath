@@ -4,6 +4,8 @@
 // Copyright © 1991– Ecopath International Initiative (EII)
 
 
+using ScientificInterface;
+
 /// <summary>
 /// Tests the removal of known personal information from diagnostic text
 /// before it is transmitted to external diagnostic services.
@@ -34,7 +36,7 @@ public sealed class DiagnosticUserSanitizerTests
     /// Their location must be obtained from the execution environment.
     /// </summary>
     [Fact]
-public void Sanitize_TemporaryDirectory()
+    public void Sanitize_TemporaryDirectory()
     {
         AssertPathReplacement(Path.GetTempPath(), "<temp>");
     }
@@ -43,7 +45,7 @@ public void Sanitize_TemporaryDirectory()
     /// Roaming application data may expose personal directory names.
     /// </summary>
     [Fact]
-public void Sanitize_ApplicationData()
+    public void Sanitize_ApplicationData()
     {
         AssertFolderReplacement(
             Environment.SpecialFolder.ApplicationData, "<appdata>");
@@ -53,7 +55,7 @@ public void Sanitize_ApplicationData()
     /// Local application data may expose personal directory names.
     /// </summary>
     [Fact]
-public void Sanitize_LocalApplicationData()
+    public void Sanitize_LocalApplicationData()
     {
         AssertFolderReplacement(
             Environment.SpecialFolder.LocalApplicationData,
@@ -65,7 +67,7 @@ public void Sanitize_LocalApplicationData()
     /// outside the user's profile directory.
     /// </summary>
     [Fact]
-public void Sanitize_MyDocuments()
+    public void Sanitize_MyDocuments()
     {
         AssertFolderReplacement(
             Environment.SpecialFolder.MyDocuments, "<documents>");
@@ -76,7 +78,7 @@ public void Sanitize_MyDocuments()
     /// Their actual filesystem location must be respected.
     /// </summary>
     [Fact]
-public void Sanitize_DesktopDirectory()
+    public void Sanitize_DesktopDirectory()
     {
         AssertFolderReplacement(
             Environment.SpecialFolder.DesktopDirectory, "<desktop>");
@@ -87,7 +89,7 @@ public void Sanitize_DesktopDirectory()
     /// making assumptions about its name or location.
     /// </summary>
     [Fact]
-public void Sanitize_UserProfile()
+    public void Sanitize_UserProfile()
     {
         AssertFolderReplacement(
             Environment.SpecialFolder.UserProfile, "<userprofile>");
@@ -100,7 +102,7 @@ public void Sanitize_UserProfile()
     /// rather than merely as part of the user profile.
     /// </summary>
     [Fact]
-public void Sanitize_SpecificPathTakesPrecedence()
+    public void Sanitize_SpecificPathTakesPrecedence()
     {
         string profile = Environment.GetFolderPath(
             Environment.SpecialFolder.UserProfile);
@@ -125,13 +127,13 @@ public void Sanitize_SpecificPathTakesPrecedence()
     /// no explicit username has been supplied.
     /// </summary>
     [Fact]
-public void Sanitize_EmptyUsername_StillProtectsProfile()
+    public void Sanitize_EmptyUsername_StillProtectsProfile()
     {
         string profile = Environment.GetFolderPath(
             Environment.SpecialFolder.UserProfile);
 
         if (string.IsNullOrEmpty(profile))
-return;
+            return;
 
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer(string.Empty);
@@ -151,7 +153,7 @@ return;
     /// must be removed from diagnostic text.
     /// </summary>
     [Fact]
-public void Sanitize_CurrentUsername()
+    public void Sanitize_CurrentUsername()
     {
         string username = Environment.UserName;
 
@@ -166,7 +168,7 @@ public void Sanitize_CurrentUsername()
     /// of the account running the tests.
     /// </summary>
     [Fact]
-public void Sanitize_ExplicitUsername()
+    public void Sanitize_ExplicitUsername()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -222,7 +224,7 @@ public void Sanitize_ExplicitUsername()
     /// not merely its first occurrence.
     /// </summary>
     [Fact]
-public void Sanitize_MultipleOccurrences()
+    public void Sanitize_MultipleOccurrences()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -239,7 +241,7 @@ public void Sanitize_MultipleOccurrences()
     /// occurrences or losing characters.
     /// </summary>
     [Fact]
-public void Sanitize_AdjacentOccurrences()
+    public void Sanitize_AdjacentOccurrences()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -272,7 +274,7 @@ public void Sanitize_AdjacentOccurrences()
     /// replacement operation.
     /// </summary>
     [Fact]
-public void Sanitize_DoesNotReprocessOwnReplacement()
+    public void Sanitize_DoesNotReprocessOwnReplacement()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("user");
@@ -285,12 +287,12 @@ public void Sanitize_DoesNotReprocessOwnReplacement()
     /// corrupted by subsequent username sanitization.
     /// </summary>
     [Fact]
-public void Sanitize_DoesNotCorruptPathPlaceholders()
+    public void Sanitize_DoesNotCorruptPathPlaceholders()
     {
         string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
         if (string.IsNullOrEmpty(profile))
-return;
+            return;
 
         DiagnosticUserSanitizer sanitizer = new DiagnosticUserSanitizer("user");
 
@@ -305,7 +307,7 @@ return;
     /// Missing diagnostic text must remain missing.
     /// </summary>
     [Fact]
-public void Sanitize_NullInput()
+    public void Sanitize_NullInput()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -317,7 +319,7 @@ public void Sanitize_NullInput()
     /// Empty diagnostic text requires no processing.
     /// </summary>
     [Fact]
-public void Sanitize_EmptyInput()
+    public void Sanitize_EmptyInput()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -331,7 +333,7 @@ public void Sanitize_EmptyInput()
     /// in this common execution path.
     /// </summary>
     [Fact]
-public void Sanitize_NoMatch_ReturnsOriginalInstance()
+    public void Sanitize_NoMatch_ReturnsOriginalInstance()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -354,7 +356,7 @@ public void Sanitize_NoMatch_ReturnsOriginalInstance()
     /// environment-specific paths are within its intended scope.
     /// </summary>
     [Fact]
-public void Sanitize_UnknownProfilePath_RemainsUnchanged()
+    public void Sanitize_UnknownProfilePath_RemainsUnchanged()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -378,7 +380,7 @@ public void Sanitize_UnknownProfilePath_RemainsUnchanged()
     /// maintain mutable state between calls.
     /// </summary>
     [Fact]
-public void Sanitize_SharedInstance_CanBeUsedConcurrently()
+    public void Sanitize_SharedInstance_CanBeUsedConcurrently()
     {
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer("Jan.Smith");
@@ -391,7 +393,7 @@ public void Sanitize_SharedInstance_CanBeUsedConcurrently()
         Parallel.For(0, outputs.Length,
             i => outputs[i] = sanitizer.Sanitize(input));
 
-        foreach(string result in outputs)
+        foreach (string result in outputs)
         {
             Assert.Equal(expected, result);
         }
@@ -423,7 +425,7 @@ public void Sanitize_SharedInstance_CanBeUsedConcurrently()
         string path, string placeholder)
     {
         if (string.IsNullOrWhiteSpace(path))
-return;
+            return;
 
         DiagnosticUserSanitizer sanitizer =
             new DiagnosticUserSanitizer(string.Empty);
