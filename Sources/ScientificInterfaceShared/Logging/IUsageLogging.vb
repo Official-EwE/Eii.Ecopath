@@ -9,7 +9,7 @@
 ''' This interface is used to report usage metrics to the EwE development team. Metrics are
 ''' reported anonymously and are used to improve the user experience of EwE.
 ''' </remarks>
-Public Interface IUsageMetrics
+Public Interface IUsageLogging
 
     ''' <summary>
     ''' Monitor the specified <see cref="cCore">core</see> for execution state changes.

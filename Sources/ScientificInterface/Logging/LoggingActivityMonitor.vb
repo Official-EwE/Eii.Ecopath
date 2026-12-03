@@ -3,12 +3,12 @@
 ''' <summary>
 ''' Bwahaha
 ''' </summary>
-Public Class cMetricsCoreRunStateMonitorMonitor
+Public Class LoggingActivityMonitor
 
-    Private ReadOnly Property Metrics As IUsageMetrics
+    Private ReadOnly Property Metrics As IUsageLogging
     Private m_strLastComponent As String = ""
 
-    Public Sub New(core As cCore, metrics As IUsageMetrics)
+    Public Sub New(core As cCore, metrics As IUsageLogging)
         Me.Metrics = metrics
         AddHandler core.StateMonitor.CoreExecutionStateEvent, AddressOf Me.OnCoreExecutionStateEvent
     End Sub
