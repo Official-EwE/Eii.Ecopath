@@ -133,9 +133,9 @@ Public Class frmNavigationPanel
         ' input
         nodeModel = Me.m_nodecontroller.Add(SharedResources.HEADER_ECOPATH, "ndParameterization", eCoreExecutionState.EcopathLoaded, Nothing, eNodeImages.Ecopath)
         nodeInput = Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_INPUT, "ndEcopathInput", eCoreExecutionState.EcopathLoaded, Nothing, eNodeImages.Input, nodeModel)
-        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_PARAMETERS, "ndModelParameters", eCoreExecutionState.EcopathLoaded, GetType(frmModelParameters), eNodeImages.Input, nodeInput, "Model description.htm")
-        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_BASICINPUT, "ndBasicInput", eCoreExecutionState.EcopathLoaded, GetType(frmBasicInput), eNodeImages.Input, nodeInput, "Basic input.htm", True)
-        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_DIETCOMP, "ndDietComposition", eCoreExecutionState.EcopathLoaded, GetType(frmDietComp), eNodeImages.Input, nodeInput, "Diet composition.htm")
+        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_PARAMETERS, "ndModelParameters", eCoreExecutionState.EcopathLoaded, GetType(frmModelParameters), eNodeImages.Input, nodeInput, "chapter/ecopath-input")
+        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_BASICINPUT, "ndBasicInput", eCoreExecutionState.EcopathLoaded, GetType(frmBasicInput), eNodeImages.Input, nodeInput, "chapter/ecopath-input", True)
+        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_DIETCOMP, "ndDietComposition", eCoreExecutionState.EcopathLoaded, GetType(frmDietComp), eNodeImages.Input, nodeInput, "chapter/ecopath-input/#diet")
         Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_DETRITUSFATE, "ndDetritusFate", eCoreExecutionState.EcopathLoaded, GetType(gridDetritusFate), eNodeImages.Input, nodeInput, "Detritus fate.htm")
         Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOPATH_INPUT_OTHERPRODUCTION, "ndOtherProduction", eCoreExecutionState.EcopathLoaded, GetType(gridOtherProduction), eNodeImages.Input, nodeInput, "Other production.htm")
 
@@ -297,6 +297,9 @@ Public Class frmNavigationPanel
         nodeOutput = Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_OUTPUT, "ndEcospaceOutput", eCoreExecutionState.EcospaceLoaded, Nothing, eNodeImages.Output, nodeModel)
         Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_RUN, "ndRunEcospace", eCoreExecutionState.EcospaceLoaded, GetType(frmRunEcospace), eNodeImages.Output, nodeOutput, "Run Ecospace.htm")
         Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_RESULTS, "ndEcospaceResults", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospaceResults), eNodeImages.Output, nodeOutput) ' ToDo: connect to help
+        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_GROUPPLOTS, "ndEcospaceGroupPlots", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospaceOutputGroupPlots), eNodeImages.Output, nodeOutput, "Ecospace plot.htm")
+        Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_FLEETPLOTS, "ndEcospaceFleetPlots", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospaceOutputFleetPlots), eNodeImages.Output, nodeOutput, "Ecospace fleet plot.htm")
+        'Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_ECOSPACE_OUTPUT_ALLFITS, "ndEcospaceAllFits", eCoreExecutionState.EcospaceCompleted, GetType(frmEcospeceAllFits), eNodeImages.Output, nodeOutput, "Ecospace   results.htm")
 
         ' tools
         nodeTools = Me.m_nodecontroller.Add(My.Resources.LABEL_NAV_TOOLS, "ndEcospaceTools", eCoreExecutionState.EcospaceCompleted, Nothing, eNodeImages.Tool, nodeModel)

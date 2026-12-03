@@ -252,6 +252,7 @@ Namespace Forms
                 If (Me.DesignMode = False) And (Me.UIContext.FormSettings IsNot Nothing) Then
                     Me.UIContext.FormSettings.Apply(Me)
                 End If
+                Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
             End If
 
             ' Set form icon based on core state
@@ -268,7 +269,6 @@ Namespace Forms
                     Me.Icon = My.Resources.Ecopath0
             End Select
 
-            Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
 
         End Sub
 

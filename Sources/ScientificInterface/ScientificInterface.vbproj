@@ -249,6 +249,9 @@
     <Compile Update="Ecospace\Input\Mortaility\gridApplyMortalityResponses.vb">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Update="Ecospace\Output\frmEcosimOutputGroupPlots.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="frmEwE6.Designer.vb">
       <DependentUpon>frmEwE6.vb</DependentUpon>
     </Compile>
@@ -1150,5 +1153,11 @@
     <PackageReference Include="StrongNamer">
       <Version>0.2.5</Version>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="My Project\Resources.resx">
+      <Generator>PublicVbMyResourcesResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.vb</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>

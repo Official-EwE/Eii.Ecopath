@@ -2275,4 +2275,13 @@ EwE can attempt to continue and load the model in read-only mode. Be advised tha
   <data name="PROMPT_SPATIALTEMPORAL_IMPORT_REPLACE_EXISTING" xml:space="preserve">
     <value>One or more datasets are already present. Do you want to replace these with new data?</value>
   </data>
+  <data name="LABEL_NAV_ECOSPACE_OUTPUT_GROUPPLOTS" xml:space="preserve">
+    <value>Ecospace group plots</value>
+  </data>
+  <data name="LABEL_NAV_ECOSPACE_OUTPUT_FLEETPLOTS" xml:space="preserve">
+    <value>Ecospace fleet plots</value>
+  </data>
+  <data name="LABEL_NAV_ECOSPACE_OUTPUT_ALLFITS" xml:space="preserve">
+    <value>Ecospace all fits</value>
+  </data>
 </root>
