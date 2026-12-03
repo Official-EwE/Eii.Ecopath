@@ -31,13 +31,13 @@ Namespace Ecospace
             Public Overloads Function ToString(value As Object, Optional descriptor As eDescriptorTypes = eDescriptorTypes.Name) As String Implements ITypeFormatter.ToString
 
                 Select Case DirectCast(value, ePlot)
-                    Case ePlot.FleetFishingMortality : Return SharedResources.HEADER_FISHINGMORTALITY
-                    Case ePlot.Value : Return SharedResources.HEADER_VALUE
                     Case ePlot.[Catch] : Return SharedResources.HEADER_CATCH
-                    Case ePlot.DiscardsMortality : Return SharedResources.HEADER_DISCARD_MORT
-                    Case ePlot.DiscardsSurvival : Return SharedResources.HEADER_DISCARD_SURV
-                    Case ePlot.Landings : Return SharedResources.HEADER_LANDINGS
-                    Case ePlot.Discards : Return SharedResources.HEADER_DISCARDS
+                        'Case ePlot.FleetFishingMortality : Return SharedResources.HEADER_FISHINGMORTALITY
+                        'Case ePlot.Value : Return SharedResources.HEADER_VALUE
+                        'Case ePlot.DiscardsMortality : Return SharedResources.HEADER_DISCARD_MORT
+                        'Case ePlot.DiscardsSurvival : Return SharedResources.HEADER_DISCARD_SURV
+                        'Case ePlot.Landings : Return SharedResources.HEADER_LANDINGS
+                        'Case ePlot.Discards : Return SharedResources.HEADER_DISCARDS
                 End Select
                 Return ""
 
@@ -59,12 +59,12 @@ Namespace Ecospace
 
         Private Enum ePlot As Integer
             [Catch]
-            FleetFishingMortality
-            Landings
-            Discards
-            DiscardsMortality
-            DiscardsSurvival
-            Value
+            'FleetFishingMortality
+            'Landings
+            'Discards
+            'DiscardsMortality
+            'DiscardsSurvival
+            'Value
         End Enum
 
 #End Region ' Variables
@@ -82,7 +82,7 @@ Namespace Ecospace
             For Each plot As ePlot In [Enum].GetValues(GetType(ePlot))
                 Me.m_plotVisible(plot) = True
             Next
-            Me.m_plotVisible(ePlot.Value) = False
+            'Me.m_plotVisible(ePlot.Value) = False
 
         End Sub
 
@@ -170,18 +170,18 @@ Namespace Ecospace
                         Select Case plot
                             Case ePlot.Catch
                                 results.Add(cEcosimResultWriter.eResultTypes.Catch)
-                            Case ePlot.FleetFishingMortality
-                                results.Add(cEcosimResultWriter.eResultTypes.Mortality)
-                            Case ePlot.Value
-                                results.Add(cEcosimResultWriter.eResultTypes.Value)
-                            Case ePlot.Landings
-                                results.Add(cEcosimResultWriter.eResultTypes.Landings)
-                            Case ePlot.Discards
-                                results.Add(cEcosimResultWriter.eResultTypes.DiscardFleetGroup)
-                            Case ePlot.DiscardsMortality
-                                results.Add(cEcosimResultWriter.eResultTypes.DiscardMortalityFleetGroup)
-                            Case ePlot.DiscardsSurvival
-                                results.Add(cEcosimResultWriter.eResultTypes.DiscardSurvivalFleetGroup)
+                                'Case ePlot.FleetFishingMortality
+                                '    results.Add(cEcosimResultWriter.eResultTypes.Mortality)
+                                'Case ePlot.Value
+                                '    results.Add(cEcosimResultWriter.eResultTypes.Value)
+                                'Case ePlot.Landings
+                                '    results.Add(cEcosimResultWriter.eResultTypes.Landings)
+                                'Case ePlot.Discards
+                                '    results.Add(cEcosimResultWriter.eResultTypes.DiscardFleetGroup)
+                                'Case ePlot.DiscardsMortality
+                                '    results.Add(cEcosimResultWriter.eResultTypes.DiscardMortalityFleetGroup)
+                                'Case ePlot.DiscardsSurvival
+                                '    results.Add(cEcosimResultWriter.eResultTypes.DiscardSurvivalFleetGroup)
                             Case Else
                                 Debug.Assert(False, "Plot type not supported")
                         End Select
@@ -398,23 +398,23 @@ Namespace Ecospace
                     Next
 
                     Me.AddCurveToGraphPane(ePlot.[Catch], Me.m_zgh.CreateLineItem(grp, pplCatch))
-                    Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(grp, pplLandings))
-                    Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(grp, pplValueFleet))
-                    Me.AddCurveToGraphPane(ePlot.FleetFishingMortality, Me.m_zgh.CreateLineItem(grp, pplFishMortFleet))
+                    'Me.AddCurveToGraphPane(ePlot.Landings, Me.m_zgh.CreateLineItem(grp, pplLandings))
+                    'Me.AddCurveToGraphPane(ePlot.Value, Me.m_zgh.CreateLineItem(grp, pplValueFleet))
+                    'Me.AddCurveToGraphPane(ePlot.FleetFishingMortality, Me.m_zgh.CreateLineItem(grp, pplFishMortFleet))
                     If (fleet.Discards(iGroup) > 0) Then
-                        Me.AddCurveToGraphPane(ePlot.Discards, Me.m_zgh.CreateLineItem(grp, pplDiscards))
-                        Me.AddCurveToGraphPane(ePlot.DiscardsMortality, Me.m_zgh.CreateLineItem(grp, pplDiscardsMortality))
-                        Me.AddCurveToGraphPane(ePlot.DiscardsSurvival, Me.m_zgh.CreateLineItem(grp, pplDiscardsSurvival))
+                        'Me.AddCurveToGraphPane(ePlot.Discards, Me.m_zgh.CreateLineItem(grp, pplDiscards))
+                        'Me.AddCurveToGraphPane(ePlot.DiscardsMortality, Me.m_zgh.CreateLineItem(grp, pplDiscardsMortality))
+                        'Me.AddCurveToGraphPane(ePlot.DiscardsSurvival, Me.m_zgh.CreateLineItem(grp, pplDiscardsSurvival))
                     End If
                 End If
             Next
 
             For Each li As LineItem In Me.GetTimeSeriesLineItems(eTimeSeriesType.Discards, iFleet)
-                Me.AddCurveToGraphPane(ePlot.Discards, li)
+                'Me.AddCurveToGraphPane(ePlot.Discards, li)
             Next li
 
             For Each li As LineItem In Me.GetTimeSeriesLineItems(eTimeSeriesType.Landings, iFleet)
-                Me.AddCurveToGraphPane(ePlot.Landings, li)
+                'Me.AddCurveToGraphPane(ePlot.Landings, li)
             Next li
 
         End Sub
@@ -542,15 +542,12 @@ Namespace Ecospace
         Private Function GetPlotYAxisLabel(data As ePlot) As String
 
             Select Case data
-
-                Case ePlot.FleetFishingMortality
-                    Return Me.StyleGuide.FormatUnitString(cUnits.OverTime)
-
-                Case ePlot.Value
-                    Return Me.StyleGuide.FormatUnitString(cUnits.MonetaryOverKg)
-
                 Case ePlot.[Catch]
                     Return Me.StyleGuide.FormatUnitString(cUnits.CurrencyOverTime)
+                    'Case ePlot.FleetFishingMortality
+                    '    Return Me.StyleGuide.FormatUnitString(cUnits.OverTime)
+                    'Case ePlot.Value
+                    '    Return Me.StyleGuide.FormatUnitString(cUnits.MonetaryOverKg)
             End Select
 
             Return ""
