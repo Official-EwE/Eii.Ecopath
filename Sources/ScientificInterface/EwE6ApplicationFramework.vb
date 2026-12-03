@@ -31,7 +31,7 @@ Module EwE6ApplicationFramework
     Private m_logger As Microsoft.Extensions.Logging.ILogger = Nothing
     Private m_lokiLogger As Serilog.Core.Logger
 
-    Private m_metrics As IUsageMetrics = Nothing
+    Private m_metrics As IUsageLogging = Nothing
 
     Private ReadOnly m_installationId As New Lazy(Of Guid?)(Function() My.Settings.GetInstallationId())
     Private ReadOnly m_sessionID As Guid = Guid.NewGuid()
@@ -93,7 +93,7 @@ Module EwE6ApplicationFramework
         m_logger = LoggingContext.LoggerFactory.CreateLogger("EwE6ApplicationFramework")
 
         ' Initaize usage metrics logging
-        m_metrics = New cUsageMetrics(m_logger)
+        m_metrics = New UsageLogging(m_logger)
 
         AddHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
 
@@ -473,7 +473,7 @@ Module EwE6ApplicationFramework
 #End Region ' Logging
 
 #Region " Metrics"
-    Public ReadOnly Property Metrics As IUsageMetrics
+    Public ReadOnly Property Metrics As IUsageLogging
         Get
             Return m_metrics
         End Get
