@@ -4,7 +4,11 @@
 // Copyright © 1991– Ecopath International Initiative (EII)
 
 
+using System;
+using System.IO;
+using System.Threading.Tasks;
 using ScientificInterface;
+using Xunit;
 
 namespace Logging
 {
