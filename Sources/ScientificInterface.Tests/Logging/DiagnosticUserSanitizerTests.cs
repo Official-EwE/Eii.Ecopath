@@ -139,7 +139,7 @@ public sealed class DiagnosticUserSanitizerTests
             new DiagnosticUserSanitizer(string.Empty);
 
         string input = Path.Combine(profile, "model.ewemdb");
-        string expected = Path.Combine("<userprofile>", "model.ewemdb");
+        string expected = "<userprofile>" + Path.DirectorySeparatorChar + "model.ewemdb";
 
         Assert.Equal(expected, sanitizer.Sanitize(input));
     }
@@ -431,7 +431,7 @@ public sealed class DiagnosticUserSanitizerTests
             new DiagnosticUserSanitizer(string.Empty);
 
         string input = Path.Combine(path, "model.ewemdb");
-        string expected = Path.Combine(placeholder, "model.ewemdb");
+        string expected = placeholder + Path.DirectorySeparatorChar + "model.ewemdb";
 
         Assert.Equal(expected, sanitizer.Sanitize(input));
     }
