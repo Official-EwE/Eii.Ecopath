@@ -2,7 +2,7 @@
 
   <PropertyGroup>
 	<TargetFramework>net48</TargetFramework>
-	<Platforms>x86;x64;AnyCPU</Platforms>
+	<Platforms>AnyCPU</Platforms>
     <ImplicitUsings>disable</ImplicitUsings>
 	<IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
