@@ -55,7 +55,7 @@ Namespace Controls
             Me.FormSettings = formpos
             Me.Help = help
             Me.SyncObject = syncObj
-            Me.Metrics = metrics
+            Me.Logging = metrics
         End Sub
 
         ''' -------------------------------------------------------------------
@@ -151,7 +151,7 @@ Namespace Controls
         ''' interact with.
         ''' </summary>
         ''' -------------------------------------------------------------------
-        Public ReadOnly Property Metrics As IUsageLogging
+        Public ReadOnly Property Logging As IUsageLogging
 
     End Class
 

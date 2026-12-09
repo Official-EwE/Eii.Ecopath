@@ -813,7 +813,7 @@ Public Class frmEwE6
 
         Me.UIContext = New cUIContext(core, sg, pm, cmdh, Me, fps, help, so, EwE6ApplicationFramework.Metrics)
         Me.UIContext.CsvFormatProvider = AddressOf My.Settings.GetCsvFormat
-        Me.UIContext.Metrics.Monitor(core)
+        Me.UIContext.Logging.Monitor(core)
 
         ' Configure state monitor
         Me.Core.StateMonitor.SyncObject = Me
@@ -1091,7 +1091,7 @@ Public Class frmEwE6
 
         Me.m_cmdHelpAbout.AddControl(Me.m_tsbnLicense)
 
-        Me.UIContext.Metrics?.ApplicationStart()
+        Me.UIContext.Logging?.ApplicationStart()
 
         AddHandler Me.Core.StateMonitor.CoreExecutionStateEvent, AddressOf Me.OnCoreExecutionStateChanged
 
@@ -1160,7 +1160,7 @@ Public Class frmEwE6
                 RemoveHandler My.Settings.SettingsSaving, AddressOf Me.OnSettingsSaving
                 RemoveHandler My.Settings.PropertyChanged, AddressOf Me.OnSettingsChanged
 
-                Me.UIContext.Metrics?.ApplicationEnd()
+                Me.UIContext.Logging?.ApplicationEnd()
 
                 Me.m_formstatemanager.Dispose()
                 Me.m_formstatemanager = Nothing

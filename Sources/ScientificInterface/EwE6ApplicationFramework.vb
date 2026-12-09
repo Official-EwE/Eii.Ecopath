@@ -479,6 +479,6 @@ Module EwE6ApplicationFramework
         End Get
     End Property
 
-#End Region ' Metrics
+#End Region ' Logging
 
 End Module
