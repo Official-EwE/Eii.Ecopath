@@ -268,7 +268,7 @@ Namespace Forms
                     Me.Icon = My.Resources.Ecopath0
             End Select
 
-            Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
+            Me.UIContext.Logging?.FormActivated(Me.Text, Me.CoreExecutionState)
 
         End Sub
 
@@ -288,7 +288,7 @@ Namespace Forms
                 End If
 
                 RemoveHandler Me.StyleGuide.StyleGuideChanged, AddressOf Me.OnStyleGuideChanged
-                Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
+                Me.UIContext.Logging?.FormDeactivated(Me.Text, Me.CoreExecutionState)
                 Me.UIContext = Nothing
             End If
 
@@ -446,8 +446,8 @@ Namespace Forms
 
         Protected Sub LogMetricsEvent(eventName As String, eventData As String)
             If (Me.UIContext IsNot Nothing) Then
-                'If (Me.UIContext.Metrics IsNot Nothing) Then
-                '    Me.UIContext.Metrics.LogEvent(eventName, eventData)
+                'If (Me.UIContext.Logging IsNot Nothing) Then
+                '    Me.UIContext.Logging.LogEvent(eventName, eventData)
                 'End If
             End If
         End Sub
