@@ -32,6 +32,13 @@ Partial Friend NotInheritable Class Settings
 
     End Sub
 
+    ''' <summary>Gets the saved CSV format, using regional settings for values not yet configured.</summary>
+    Public Function GetCsvFormat() As cCsvFormat
+        Dim regional As cCsvFormat = cCsvFormat.FromCurrentCulture()
+        Return New cCsvFormat(If(String.IsNullOrEmpty(Me.CsvDelimiter), regional.Delimiter, Me.CsvDelimiter),
+                              If(String.IsNullOrEmpty(Me.CsvDecimalPoint), regional.DecimalPoint, Me.CsvDecimalPoint))
+    End Function
+
     ''' <summary>Read the installer-generated ID from user settings, or Nothing when no ID is stored.</summary>
     Public Function GetInstallationId() As Guid?
         If String.IsNullOrWhiteSpace(Me.InstallationId) Then

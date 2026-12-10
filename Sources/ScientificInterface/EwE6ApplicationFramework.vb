@@ -10,10 +10,12 @@ Imports EwEUtils.Logging
 Imports EwEUtils.SystemUtilities
 Imports EwEUtils.Utilities
 Imports Microsoft.Extensions.Logging
+Imports ScientificInterfaceShared
 Imports Serilog
 Imports Serilog.Sinks.Grafana.Loki
 Imports SharedResources = ScientificInterfaceShared.My.Resources
 
+#Const DEBUG_LOGGING = True
 
 Module EwE6ApplicationFramework
 
@@ -28,7 +30,12 @@ Module EwE6ApplicationFramework
 
     Private m_bExpirationChecked As Boolean = False
     Private m_logger As Microsoft.Extensions.Logging.ILogger = Nothing
+    Private m_lokiLogger As Serilog.Core.Logger
+
+    Private m_metrics As IUsageLogging = Nothing
+
     Private ReadOnly m_installationId As New Lazy(Of Guid?)(Function() My.Settings.GetInstallationId())
+    Private ReadOnly m_sessionID As Guid = Guid.NewGuid()
 
 #End Region ' Private vars 
 
@@ -38,50 +45,30 @@ Module EwE6ApplicationFramework
         End Get
     End Property
 
+    Public ReadOnly Property SessionId As Guid
+        Get
+            Return m_sessionID
+        End Get
+    End Property
+
     Public Sub Main()
 
-        Dim logPath = Path.GetDirectoryName(LoggingContext.LogFile)
-
-        ' Show sink errors in the Visual Studio Output window
-        ' Serilog.Debugging.SelfLog.Enable(Sub(msg) System.Diagnostics.Debug.WriteLine(msg))
-
-        ' Configure Serilog
-        Dim loggerConfiguration As LoggerConfiguration = New LoggerConfiguration() _
-            .MinimumLevel.Debug() _
-            .Enrich.WithThreadId() _
-            .Enrich.WithThreadName() _
-            .WriteTo.File($"{logPath}\log-.txt", outputTemplate:="[{Timestamp:HH:mm:ss} {Level:u3} Tid:{ThreadId}]({ThreadName}) {Message:lj}{NewLine}{Exception}", rollingInterval:=RollingInterval.Day)
-
-        If Not String.IsNullOrWhiteSpace(My.Settings.GrafanaLokiToken) Then
-            loggerConfiguration.WriteTo.Conditional(Function(logEvent) My.Settings.SendAnonymousDiagnostics,
-                Sub(sink) sink.GrafanaLoki(
-                "https://logs-prod-012.grafana.net",
-                credentials:=New LokiCredentials With {
-                    .Login = "1852914",
-                    .Password = My.Settings.GrafanaLokiToken
-                },
-                labels:=New LokiLabel() {
-                    New LokiLabel With {.Key = "app", .Value = "EwE"},
-                    New LokiLabel With {.Key = "env", .Value = "test"},
-                    New LokiLabel With {.Key = "version", .Value = Version(False, False)},
-                    New LokiLabel With {.Key = "bit", .Value = If(cSystemUtils.Is64BitProcess, SharedResources.BITNESS_64, SharedResources.BITNESS_32)},
-                    New LokiLabel With {.Key = "InstallationId", .Value = If(EwE6ApplicationFramework.InstallationId.HasValue, EwE6ApplicationFramework.InstallationId.Value.ToString("D"), "")}
-                },
-                restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
-        End If
-        Log.Logger = loggerConfiguration.CreateLogger()
+        ConfigureLogging()
 
         AddHandler AppDomain.CurrentDomain.UnhandledException, AddressOf OnUnhandledException
+
         Try
-            ' Apply to all UI threads, including the splash screen thread.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, False)
             RunApplication()
+
         Catch ex As Exception
             Log.Fatal(ex, "An unhandled exception caused the application to terminate.")
             Throw
+
         Finally
             RemoveHandler AppDomain.CurrentDomain.UnhandledException, AddressOf OnUnhandledException
-            Log.CloseAndFlush()
+            ShutdownLogging()
+
         End Try
 
     End Sub
@@ -105,6 +92,9 @@ Module EwE6ApplicationFramework
 
         ' Initialize logger after LoggerFactory is created
         m_logger = LoggingContext.LoggerFactory.CreateLogger("EwE6ApplicationFramework")
+
+        ' Initaize usage metrics logging
+        m_metrics = New UsageLogging(m_logger)
 
         AddHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
 
@@ -388,5 +378,117 @@ Module EwE6ApplicationFramework
     End Function
 
 #End Region ' Version formatting
+
+
+#Region " Logging "
+
+    Private Sub ConfigureLogging()
+
+        Dim configuration As New LoggerConfiguration()
+
+        configuration.MinimumLevel.Debug()
+        configuration.Enrich.WithThreadId()
+        configuration.Enrich.WithThreadName()
+
+        ConfigureLocalLogging(configuration)
+        ConfigureRemoteLogging(configuration)
+
+        Log.Logger = configuration.CreateLogger()
+
+    End Sub
+
+    Private Sub ConfigureLocalLogging(configuration As LoggerConfiguration)
+
+        Dim logPath As String = Path.GetDirectoryName(LoggingContext.LogFile)
+        Dim outputTemplate As String = "[{Timestamp:HH:mm:ss} {Level:u3} Tid:{ThreadId}]({ThreadName}) {Message:lj}{NewLine}{Exception}"
+
+        configuration.WriteTo.File(
+            Path.Combine(logPath, "log-.txt"),
+            outputTemplate:=outputTemplate,
+            rollingInterval:=RollingInterval.Day)
+
+    End Sub
+
+    Private Sub ConfigureRemoteLogging(configuration As LoggerConfiguration)
+
+        ' Do not transmit diagnostics if Grafana is not configured.
+        If String.IsNullOrEmpty(My.Settings.GrafanaLokiToken) Then Return
+
+#If DEBUG And Not DEBUG_LOGGING Then
+        ' Do not transmit diagnostics from debug builds
+        Return
+#End If
+
+        Dim appVersion As String = Version(False, False)
+
+#If Not DEBUG_LOGGING Then
+        ' Do not transmit diagnostics from locally build versions of EwE
+        If String.Equals(appVersion, "1.0.0", StringComparison.Ordinal) Then Return
+#End If
+
+        Dim credentials As New LokiCredentials With {
+            .Login = "1852914",
+            .Password = My.Settings.GrafanaLokiToken
+        }
+
+        ' No need to localize remote logs, they are for diagnostics only.
+        Dim labels As LokiLabel() = {
+            New LokiLabel With {.Key = "app", .Value = "EwE"},
+            New LokiLabel With {.Key = "env", .Value = "test"},
+            New LokiLabel With {.Key = "version", .Value = appVersion},
+            New LokiLabel With {.Key = "bit", .Value = If(cSystemUtils.Is64BitProcess, "64bit", "32bit")}}
+
+        Dim installationId As String = If(
+            EwE6ApplicationFramework.InstallationId.HasValue,
+            EwE6ApplicationFramework.InstallationId.GetValueOrDefault().ToString("D"),
+            String.Empty)
+
+        Dim sessionId As String = EwE6ApplicationFramework.SessionId.ToString("D")
+
+        ' Configure the remote logger.
+        Dim remoteConfiguration As New LoggerConfiguration()
+
+        remoteConfiguration.MinimumLevel.Error()
+        remoteConfiguration.Enrich.WithProperty("InstallationId", installationId)
+        remoteConfiguration.Enrich.WithProperty("SessionId", sessionId)
+
+        remoteConfiguration.WriteTo.GrafanaLoki("https://logs-prod-012.grafana.net", credentials:=credentials, labels:=labels)
+
+        m_lokiLogger = remoteConfiguration.CreateLogger()
+
+        ' Construct the sanitizing infrastructure.
+        Dim eventSanitizer As New LogEventSanitizer(Environment.UserName)
+        Dim sanitizingSink As New SanitizingSink(m_lokiLogger, eventSanitizer)
+
+        ' Forward errors only when the user has enabled diagnostics.
+        configuration.WriteTo.Conditional(
+            Function(logEvent) My.Settings.SendAnonymousDiagnostics,
+                Sub(sink) sink.Sink(sanitizingSink, restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
+
+    End Sub
+
+    Private Sub ShutdownLogging()
+
+        Try
+            Log.CloseAndFlush()
+        Finally
+            If m_lokiLogger IsNot Nothing Then
+                m_lokiLogger.Dispose()
+                m_lokiLogger = Nothing
+            End If
+        End Try
+
+    End Sub
+
+#End Region ' Logging
+
+#Region " Metrics"
+    Public ReadOnly Property Metrics As IUsageLogging
+        Get
+            Return m_metrics
+        End Get
+    End Property
+
+#End Region ' Logging
 
 End Module

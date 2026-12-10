@@ -1,0 +1,85 @@
+﻿' SPDX-License-Identifier: EUPL-1.2
+' This file is part of Ecopath with Ecosim (EwE).
+' Copyright © 1991– Ecopath International Initiative (EII)
+
+Imports Microsoft.Extensions.Logging
+Imports ScientificInterfaceShared
+Imports Debug = System.Diagnostics.Debug
+
+''' <summary>
+''' An implementation of <see cref="IUsageLogging"/>, to be interconnected with Grafana.
+''' </summary>
+Public Class UsageLogging
+    Implements IUsageLogging
+
+    Private m_logger As ILogger = Nothing
+
+    Private Const EVENT_CATEGORY_APPLICATION As String = "Application"
+    Private Const EVENT_CATEGORY_UI As String = "UI"
+    Private Const EVENT_CATEGORY_EXECUTION As String = "Execution"
+
+    Private Const EVENT_SESSION_STARTED As String = "SessionStarted"
+    Private Const EVENT_SESSION_ENDED As String = "SessionEnded"
+    Private Const EVENT_FORM_ACTIVATED As String = "FormActivated"
+    Private Const EVENT_FORM_DEACTIVATED As String = "FormDeactivated"
+    Private Const EVENT_RUN_STARTED As String = "RunStarted"
+    Private Const EVENT_RUN_ENDED As String = "RunEnded"
+
+    Private m_monitor As LoggingActivityMonitor = Nothing
+
+    Public Sub New(logger As ILogger)
+        Me.m_logger = logger
+    End Sub
+
+    Public Sub Monitor(core As cCore) Implements IUsageLogging.Monitor
+        If (Me.m_monitor IsNot Nothing) Then Return
+        Me.m_monitor = New LoggingActivityMonitor(core, Me)
+    End Sub
+
+    Public Sub ApplicationStart() Implements IUsageLogging.ApplicationStart
+        SendMetricsEvent(EVENT_CATEGORY_APPLICATION, EVENT_SESSION_STARTED, "", eCoreExecutionState.Idle)
+    End Sub
+
+    Public Sub ApplicationEnd() Implements IUsageLogging.ApplicationEnd
+        SendMetricsEvent(EVENT_CATEGORY_APPLICATION, EVENT_SESSION_ENDED, "", eCoreExecutionState.Idle)
+    End Sub
+
+    Public Sub FormActivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageLogging.FormActivated
+        SendMetricsEvent(EVENT_CATEGORY_UI, EVENT_FORM_ACTIVATED, identifier, runstate)
+    End Sub
+
+    Public Sub FormDeactivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageLogging.FormDeactivated
+        SendMetricsEvent(EVENT_CATEGORY_UI, EVENT_FORM_DEACTIVATED, identifier, runstate)
+    End Sub
+
+    Public Sub RunStarted(identifier As String) Implements IUsageLogging.RunStarted
+        SendMetricsEvent(EVENT_CATEGORY_EXECUTION, EVENT_RUN_STARTED, identifier, eCoreExecutionState.Idle)
+    End Sub
+
+    Public Sub RunEnded(identifier As String) Implements IUsageLogging.RunEnded
+        SendMetricsEvent(EVENT_CATEGORY_EXECUTION, EVENT_RUN_ENDED, identifier, eCoreExecutionState.Idle)
+    End Sub
+
+    Private Sub SendMetricsEvent(category As String, eventName As String, identifier As String, runstate As eCoreExecutionState)
+
+        ' JS 02dec26: this is now conditionally filetered out in the AppFramework
+        'If Not My.Settings.SendAnonymousDiagnostics Then Return
+        Debug.Assert(My.Settings.SendAnonymousDiagnostics, "Configuration error!!")
+
+        Try
+            Me.m_logger.LogInformation(
+                "Usage event {EventName}: category {Category}; " &
+                "identifier {Identifier}; runstate {RunState}; " &
+                "(UsageEvent={UsageEvent})",
+                eventName,
+                category,
+                identifier,
+                runstate.ToString(),
+                True)
+        Catch ex As Exception
+            Debug.WriteLine("Failed to report usage event: " & ex.Message)
+        End Try
+
+    End Sub
+
+End Class

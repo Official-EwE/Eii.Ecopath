@@ -21,7 +21,6 @@ Partial Friend NotInheritable Class Settings
     Inherits Global.System.Configuration.ApplicationSettingsBase
 
     Private Shared defaultInstance As Settings = CType(Global.System.Configuration.ApplicationSettingsBase.Synchronized(New Settings()), Settings)
-
 #Region "My.Settings Auto-Save Functionality"
 #If _MyType = "WindowsForms" Then
     Private Shared addedHandler As Boolean
@@ -55,9 +54,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("My.Computer.FileSystem.SpecialDirectories.MyDocuments"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("My.Computer.FileSystem.SpecialDirectories.MyDocuments"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property LastSelectedDirectory() As String
         Get
             Return CType(Me("LastSelectedDirectory"), String)
@@ -68,9 +67,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property SettingLoaded() As Boolean
         Get
             Return CType(Me("SettingLoaded"), Boolean)
@@ -81,9 +80,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("0, 0, 244"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("0, 0, 244"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorComputedValuesText() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorComputedValuesText"), Global.System.Drawing.Color)
@@ -94,9 +93,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("OrangeRed"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("OrangeRed"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorErrorBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorErrorBackground"), Global.System.Drawing.Color)
@@ -107,9 +106,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("DarkGoldenrod"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("DarkGoldenrod"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorFailedValidationText() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorFailedValidationText"), Global.System.Drawing.Color)
@@ -120,9 +119,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("Red"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("Red"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorFailedResultText() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorFailedResultText"), Global.System.Drawing.Color)
@@ -133,9 +132,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("Black"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("Black"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorDefaultText() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorDefaultText"), Global.System.Drawing.Color)
@@ -146,9 +145,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("Black"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("Black"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorNameText() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorNameText"), Global.System.Drawing.Color)
@@ -159,9 +158,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("White"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("White"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorRemarksBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorRemarksBackground"), Global.System.Drawing.Color)
@@ -172,9 +171,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("255, 254, 225"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("255, 254, 225"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorSumBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorSumBackground"), Global.System.Drawing.Color)
@@ -185,9 +184,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("231, 235, 250"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("231, 235, 250"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorReadOnlyBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorReadOnlyBackground"), Global.System.Drawing.Color)
@@ -198,9 +197,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("176, 233, 173"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("176, 233, 173"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorCheckedBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorCheckedBackground"), Global.System.Drawing.Color)
@@ -211,9 +210,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("MediumPurple"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("MediumPurple"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorMissingParamBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorMissingParamBackground"), Global.System.Drawing.Color)
@@ -224,9 +223,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("White"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("White"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorImageBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorImageBackground"), Global.System.Drawing.Color)
@@ -237,9 +236,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("White"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("White"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorPlotsBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorPlotsBackground"), Global.System.Drawing.Color)
@@ -250,9 +249,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("ControlDark"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("ControlDark"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorMapBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorMapBackground"), Global.System.Drawing.Color)
@@ -263,9 +262,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("White"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("White"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorDefaultBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorDefaultBackground"), Global.System.Drawing.Color)
@@ -276,9 +275,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("232, 232, 232"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("232, 232, 232"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property ColorNameBackground() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorNameBackground"), Global.System.Drawing.Color)
@@ -289,8 +288,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property DisabledPlugins() As Global.System.Collections.ArrayList
         Get
             Return CType(Me("DisabledPlugins"), Global.System.Collections.ArrayList)
@@ -301,7 +300,7 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
     Public Property FormSettings() As Global.System.Xml.XmlDocument
         Get
             Return CType(Me("FormSettings"), Global.System.Xml.XmlDocument)
@@ -312,8 +311,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("50")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("50")>
     Public Property StatusMaxMessages() As Integer
         Get
             Return CType(Me("StatusMaxMessages"), Integer)
@@ -324,8 +323,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property FontTitle() As String
         Get
             Return CType(Me("FontTitle"), String)
@@ -336,8 +335,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property FontLegend() As String
         Get
             Return CType(Me("FontLegend"), String)
@@ -348,8 +347,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property FontSubtitle() As String
         Get
             Return CType(Me("FontSubtitle"), String)
@@ -360,8 +359,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property FontScale() As String
         Get
             Return CType(Me("FontScale"), String)
@@ -372,8 +371,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property FontValue() As String
         Get
             Return CType(Me("FontValue"), String)
@@ -384,8 +383,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("48")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("48")>
     Public Property ThumbnailSize() As Integer
         Get
             Return CType(Me("ThumbnailSize"), Integer)
@@ -396,8 +395,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("-2")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("-2")>
     Public Property ShowLegends() As Integer
         Get
             Return CType(Me("ShowLegends"), Integer)
@@ -408,8 +407,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property UseTransparentBackgrounds() As Boolean
         Get
             Return CType(Me("UseTransparentBackgrounds"), Boolean)
@@ -420,9 +419,9 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("16"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("16"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property MdbRecentlyUsedCount() As Integer
         Get
             Return CType(Me("MdbRecentlyUsedCount"), Integer)
@@ -433,8 +432,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property SuppressedOverwritePrompts() As String
         Get
             Return CType(Me("SuppressedOverwritePrompts"), String)
@@ -445,8 +444,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property PresentationModeHideModelBar() As Boolean
         Get
             Return CType(Me("PresentationModeHideModelBar"), Boolean)
@@ -457,8 +456,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property PresentationModeHideMainMenu() As Boolean
         Get
             Return CType(Me("PresentationModeHideMainMenu"), Boolean)
@@ -469,8 +468,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property PresentationModeHideStatusBar() As Boolean
         Get
             Return CType(Me("PresentationModeHideStatusBar"), Boolean)
@@ -481,8 +480,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property PresentationModeCollapseNavPanel() As Boolean
         Get
             Return CType(Me("PresentationModeCollapseNavPanel"), Boolean)
@@ -493,8 +492,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property StatusShowTime() As Boolean
         Get
             Return CType(Me("StatusShowTime"), Boolean)
@@ -505,8 +504,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("{MyDocuments}\EwE backup\{ModelFile}_{Date}-{Time}.{ModelExt}")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("{MyDocuments}\EwE backup\{ModelFile}_{Date}-{Time}.{ModelExt}")>
     Public Property BackupFileMask() As String
         Get
             Return CType(Me("BackupFileMask"), String)
@@ -517,8 +516,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("{MyDocuments}\EwE output\{ModelFile}")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("{MyDocuments}\EwE output\{ModelFile}")>
     Public Property OutputPathMask() As String
         Get
             Return CType(Me("OutputPathMask"), String)
@@ -529,8 +528,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property ShowHostInfo() As Boolean
         Get
             Return CType(Me("ShowHostInfo"), Boolean)
@@ -541,8 +540,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property MapLayerRefFile() As String
         Get
             Return CType(Me("MapLayerRefFile"), String)
@@ -553,8 +552,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("-180")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("-180")>
     Public Property MapLayerRefLonMin() As Single
         Get
             Return CType(Me("MapLayerRefLonMin"), Single)
@@ -565,8 +564,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("180")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("180")>
     Public Property MapLayerRefLonMax() As Single
         Get
             Return CType(Me("MapLayerRefLonMax"), Single)
@@ -577,8 +576,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("-90")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("-90")>
     Public Property MapLayerRefLatMin() As Single
         Get
             Return CType(Me("MapLayerRefLatMin"), Single)
@@ -589,8 +588,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("90")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("90")>
     Public Property MapLayerRefLatMax() As Single
         Get
             Return CType(Me("MapLayerRefLatMax"), Single)
@@ -601,8 +600,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("0")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("0")>
     Public Property LogVerboseLevel() As Integer
         Get
             Return CType(Me("LogVerboseLevel"), Integer)
@@ -613,8 +612,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property Author() As String
         Get
             Return CType(Me("Author"), String)
@@ -625,8 +624,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property Contact() As String
         Get
             Return CType(Me("Contact"), String)
@@ -637,8 +636,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("LimeGreen")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("LimeGreen")>
     Public Property ColorPrey() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorPrey"), Global.System.Drawing.Color)
@@ -649,8 +648,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("IndianRed")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("IndianRed")>
     Public Property ColorPredator() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorPredator"), Global.System.Drawing.Color)
@@ -661,8 +660,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("Orange")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("Orange")>
     Public Property ColorPedigree() As Global.System.Drawing.Color
         Get
             Return CType(Me("ColorPedigree"), Global.System.Drawing.Color)
@@ -673,8 +672,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property SelectionLinkFishing() As Boolean
         Get
             Return CType(Me("SelectionLinkFishing"), Boolean)
@@ -685,8 +684,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property AutosaveHeaders() As Boolean
         Get
             Return CType(Me("AutosaveHeaders"), Boolean)
@@ -697,7 +696,7 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
     Public Property AutosaveResults() As Global.System.Xml.XmlDocument
         Get
             Return CType(Me("AutosaveResults"), Global.System.Xml.XmlDocument)
@@ -708,8 +707,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("220")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("220")>
     Public Property OutputDPI() As Integer
         Get
             Return CType(Me("OutputDPI"), Integer)
@@ -720,8 +719,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property ShowPedigree() As Boolean
         Get
             Return CType(Me("ShowPedigree"), Boolean)
@@ -732,8 +731,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property SpatialTemporalConfigFile() As String
         Get
             Return CType(Me("SpatialTemporalConfigFile"), String)
@@ -744,8 +743,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property FontFlowDiagram() As String
         Get
             Return CType(Me("FontFlowDiagram"), String)
@@ -756,8 +755,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property MapShowExcludedCells() As Boolean
         Get
             Return CType(Me("MapShowExcludedCells"), Boolean)
@@ -768,8 +767,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property ShowSplash() As Boolean
         Get
             Return CType(Me("ShowSplash"), Boolean)
@@ -780,8 +779,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property ShowExtraVariableInfo() As Boolean
         Get
             Return CType(Me("ShowExtraVariableInfo"), Boolean)
@@ -792,7 +791,7 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
     Public Property ColorCustom() As Global.System.Collections.ArrayList
         Get
             Return CType(Me("ColorCustom"), Global.System.Collections.ArrayList)
@@ -803,7 +802,7 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
     Public Property CountryNames() As Global.System.Collections.Specialized.StringCollection
         Get
             Return CType(Me("CountryNames"), Global.System.Collections.Specialized.StringCollection)
@@ -814,7 +813,7 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
     Public Property EcosystemTypes() As Global.System.Collections.Specialized.StringCollection
         Get
             Return CType(Me("EcosystemTypes"), Global.System.Collections.Specialized.StringCollection)
@@ -825,7 +824,7 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute()>
     Public Property LastWSDLUpdate() As Date
         Get
             Return CType(Me("LastWSDLUpdate"), Date)
@@ -836,8 +835,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property StatusShowVariableValidations() As Boolean
         Get
             Return CType(Me("StatusShowVariableValidations"), Boolean)
@@ -848,8 +847,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property UseHabitatAreaCorrection() As Boolean
         Get
             Return CType(Me("UseHabitatAreaCorrection"), Boolean)
@@ -860,8 +859,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property MapShowMPAs() As Boolean
         Get
             Return CType(Me("MapShowMPAs"), Boolean)
@@ -872,8 +871,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property MapShowLabels() As Boolean
         Get
             Return CType(Me("MapShowLabels"), Boolean)
@@ -884,8 +883,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property MapShowLabelDate() As Boolean
         Get
             Return CType(Me("MapShowLabelDate"), Boolean)
@@ -896,8 +895,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property MapShowLabelInvertedColor() As Boolean
         Get
             Return CType(Me("MapShowLabelInvertedColor"), Boolean)
@@ -908,8 +907,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("0")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("0")>
     Public Property MapLabelPosHorz() As Integer
         Get
             Return CType(Me("MapLabelPosHorz"), Integer)
@@ -920,8 +919,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("0")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("0")>
     Public Property MapLabelPosVert() As Integer
         Get
             Return CType(Me("MapLabelPosVert"), Integer)
@@ -932,8 +931,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property StatusSortNewestFirst() As Boolean
         Get
             Return CType(Me("StatusSortNewestFirst"), Boolean)
@@ -944,8 +943,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property SpatialTempAllowIndexing() As Boolean
         Get
             Return CType(Me("SpatialTempAllowIndexing"), Boolean)
@@ -956,8 +955,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property StatusAutoPopop() As Boolean
         Get
             Return CType(Me("StatusAutoPopop"), Boolean)
@@ -968,8 +967,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property UseEcospaceSpinup() As Boolean
         Get
             Return CType(Me("UseEcospaceSpinup"), Boolean)
@@ -980,8 +979,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property SelectionLinkPredators() As Boolean
         Get
             Return CType(Me("SelectionLinkPredators"), Boolean)
@@ -992,8 +991,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property ShowEffortMortalityInRunSim() As Boolean
         Get
             Return CType(Me("ShowEffortMortalityInRunSim"), Boolean)
@@ -1004,8 +1003,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property LastRunVersion() As String
         Get
             Return CType(Me("LastRunVersion"), String)
@@ -1016,8 +1015,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property MapShowLabelIndex() As Boolean
         Get
             Return CType(Me("MapShowLabelIndex"), Boolean)
@@ -1028,8 +1027,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property SelectionLinkPreys() As Boolean
         Get
             Return CType(Me("SelectionLinkPreys"), Boolean)
@@ -1040,8 +1039,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property ColorRampsCustom() As String
         Get
             Return CType(Me("ColorRampsCustom"), String)
@@ -1052,8 +1051,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property ColorRampsBinary() As String
         Get
             Return CType(Me("ColorRampsBinary"), String)
@@ -1064,11 +1063,11 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("<?xml version=""1.0"" encoding=""utf-16""?>" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "<ArrayOfAnyType xmlns:xsd=""http://www.w3" &
-        ".org/2001/XMLSchema"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"">" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "  <" &
-        "anyType />" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "</ArrayOfAnyType>"),
-     Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("<?xml version=""1.0"" encoding=""utf-16""?>" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "<ArrayOfAnyType xmlns:xsd=""http://www.w3" &
+            ".org/2001/XMLSchema"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"">" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "  <" &
+            "anyType />" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "</ArrayOfAnyType>"),
+         Global.System.Configuration.SettingsManageabilityAttribute(Global.System.Configuration.SettingsManageability.Roaming)>
     Public Property MdbRecentlyUsedList() As Global.System.Collections.ArrayList
         Get
             Return CType(Me("MdbRecentlyUsedList"), Global.System.Collections.ArrayList)
@@ -1079,8 +1078,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property SelectionLinkThroughFishing() As String
         Get
             Return CType(Me("SelectionLinkThroughFishing"), String)
@@ -1091,10 +1090,10 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("<?xml version=""1.0"" encoding=""utf-16""?>" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "<ArrayOfAnyType xmlns:xsd=""http://www.w3" &
-        ".org/2001/XMLSchema"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"">" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "  <" &
-        "anyType />" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "</ArrayOfAnyType>")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("<?xml version=""1.0"" encoding=""utf-16""?>" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "<ArrayOfAnyType xmlns:xsd=""http://www.w3" &
+            ".org/2001/XMLSchema"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"">" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "  <" &
+            "anyType />" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "</ArrayOfAnyType>")>
     Public Property SpatialTempConfigurations() As Global.System.Collections.ArrayList
         Get
             Return CType(Me("SpatialTempConfigurations"), Global.System.Collections.ArrayList)
@@ -1105,8 +1104,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property UseExternalBrowser() As String
         Get
             Return CType(Me("UseExternalBrowser"), String)
@@ -1117,8 +1116,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property SelectionLinkThroughPredation() As String
         Get
             Return CType(Me("SelectionLinkThroughPredation"), String)
@@ -1129,8 +1128,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("1999-01-01")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("1999-01-01")>
     Public Property EcobaseEULAAccepted() As String
         Get
             Return CType(Me("EcobaseEULAAccepted"), String)
@@ -1141,8 +1140,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property ColorRampDefaultEwE() As String
         Get
             Return CType(Me("ColorRampDefaultEwE"), String)
@@ -1153,8 +1152,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property ColorRampDefaultFleet() As String
         Get
             Return CType(Me("ColorRampDefaultFleet"), String)
@@ -1165,8 +1164,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("True")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("True")>
     Public Property AutoCompact() As Boolean
         Get
             Return CType(Me("AutoCompact"), Boolean)
@@ -1189,8 +1188,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("False")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("False")>
     Public Property SendAnonymousDiagnostics() As Boolean
         Get
             Return CType(Me("SendAnonymousDiagnostics"), Boolean)
@@ -1201,8 +1200,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property InstallationId() As String
         Get
             Return CType(Me("InstallationId"), String)
@@ -1213,8 +1212,8 @@ Partial Friend NotInheritable Class Settings
     End Property
 
     <Global.System.Configuration.UserScopedSettingAttribute(),
-     Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
-     Global.System.Configuration.DefaultSettingValueAttribute("")>
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
     Public Property GrafanaLokiToken() As String
         Get
             Return CType(Me("GrafanaLokiToken"), String)
@@ -1223,7 +1222,33 @@ Partial Friend NotInheritable Class Settings
             Me("GrafanaLokiToken") = Value
         End Set
     End Property
+
+    <Global.System.Configuration.UserScopedSettingAttribute(),
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
+    Public Property CsvDelimiter() As String
+        Get
+            Return CType(Me("CsvDelimiter"), String)
+        End Get
+        Set
+            Me("CsvDelimiter") = Value
+        End Set
+    End Property
+
+    <Global.System.Configuration.UserScopedSettingAttribute(),
+         Global.System.Diagnostics.DebuggerNonUserCodeAttribute(),
+         Global.System.Configuration.DefaultSettingValueAttribute("")>
+    Public Property CsvDecimalPoint() As String
+        Get
+            Return CType(Me("CsvDecimalPoint"), String)
+        End Get
+        Set
+            Me("CsvDecimalPoint") = Value
+        End Set
+    End Property
+
 End Class
+
 
 Namespace My
 

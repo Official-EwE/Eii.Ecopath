@@ -5,7 +5,7 @@ using System.Collections.Concurrent;
 using EwEUtils.Utilities;
 using FluentAssertions;
 
-namespace EwECore.Tests.Utilities;
+namespace EwEUtils.Tests.Utilities;
 
 public sealed class cFileUtilsTempFileTests
 {
