@@ -40,6 +40,10 @@ $overallStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 $runners = @(
     # conversion runners (first: Run-ConversionHandlingTests asks once for the models folder, so the run is unattended after)
     # staging runners
+    "Run-StagingTests.ps1",
+    "Run-CrashRecoveryTests.ps1",
+    "Run-MultiInstanceTests.ps1",
+    "Run-NoStagingCallerTests.ps1"
 )
 
 foreach ($platform in $Platforms) {
