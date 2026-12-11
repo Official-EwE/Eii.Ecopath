@@ -1042,8 +1042,74 @@ function Assert-NoNewDialogs {
 }
 
 # ===========================================================================
-# Window and dialog wait helpers
+# Window and dialog wait helpers (and the conversion-test helper Open-LegacyModelViaUI)
 # ===========================================================================
+
+# Opens a model via the File menu, same navigation as Open-ModelViaUI, but WITHOUT that function's
+# own built-in wait for the generic "database will be updated" upgrade dialog at the end: the
+# conversion tests need to wait for a DIFFERENT, and not-yet-fixed, set of possible windows instead
+# (the EwE5-referral message, the import wizard, or the x64 helper's console) - baked-in waiting for
+# the wrong dialog here would just cost 5 real seconds on every single conversion test for nothing.
+function Open-LegacyModelViaUI {
+    param(
+        [Parameter(Mandatory = $true)][System.Diagnostics.Process]$Proc,
+        [Parameter(Mandatory = $true)][string]$Path
+    )
+    Set-AppForeground -Proc $Proc
+    $window = Get-AppWindow -Proc $Proc
+    $fileMenu = Find-ByNameAndType -Root $window -Name "File" -ControlType ([System.Windows.Automation.ControlType]::MenuItem)
+    if ($null -eq $fileMenu) { throw "Could not find the File menu." }
+    $fileMenu.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    Start-Sleep -Milliseconds 400
+    $openItem = Find-ByNameAndType -Root $window -Name "Open Model..." -ControlType ([System.Windows.Automation.ControlType]::MenuItem)
+    if ($null -eq $openItem) { throw "Could not find 'Open Model...' - the real menu item name may differ; confirm via Accessibility Insights." }
+    Invoke-ElementClick -Element $openItem
+
+    $dialogCondition = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, "Open")),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window))
+    )
+    $dialog = $null
+    for ($i = 0; $i -lt 30; $i++) {
+        $dialog = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $dialogCondition)
+        if ($null -ne $dialog) { break }
+        Start-Sleep -Milliseconds 200
+    }
+    if ($null -eq $dialog) { throw "'Open' dialog did not appear - its real Name may differ from the assumed 'Open'." }
+
+    # Polled: the dialog shell can be found before its children exist (seen again on a slow run), and
+    # on newer Windows the label may be exposed as something other than ControlType.Text - so fall back
+    # to any element with that Name.
+    $label = $null
+    $labelDeadline = (Get-Date).AddSeconds(8)
+    while ($null -eq $label -and (Get-Date) -lt $labelDeadline) {
+        $label = Find-ByNameAndType -Root $dialog -Name "File name:" -ControlType ([System.Windows.Automation.ControlType]::Text)
+        if ($null -eq $label) {
+            $label = $dialog.FindFirst([System.Windows.Automation.TreeScope]::Descendants,
+                (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, "File name:")))
+        }
+        if ($null -eq $label) { Start-Sleep -Milliseconds 250 }
+    }
+    if ($null -eq $label) {
+        Write-Host "`n    [diagnostic] 'File name:' label not found. Open dialog UIA tree:" -ForegroundColor Yellow
+        if (Get-Command Write-UiaTreeDump -ErrorAction SilentlyContinue) { Write-UiaTreeDump -Element $dialog }
+        throw "Could not find the 'File name:' label in the Open dialog."
+    }
+    $labelRect = $label.Current.BoundingRectangle
+    [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point([int]($labelRect.X + $labelRect.Width + 10), [int]($labelRect.Y + $labelRect.Height / 2))
+    Start-Sleep -Milliseconds 150
+    Clear-ConsoleFromClickTarget
+    [Win32TestRunner]::mouse_event([Win32TestRunner]::MOUSEEVENTF_LEFTDOWN, 0, 0, 0, [UIntPtr]::Zero)
+    [Win32TestRunner]::mouse_event([Win32TestRunner]::MOUSEEVENTF_LEFTUP, 0, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 150
+
+    [System.Windows.Forms.SendKeys]::SendWait("^a")
+    Start-Sleep -Milliseconds 100
+    [System.Windows.Forms.SendKeys]::SendWait((ConvertTo-SendKeysLiteral $Path))
+    Start-Sleep -Milliseconds 100
+    [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+    Start-Sleep -Milliseconds 500
+}
 
 # Polls until a window NOT present in Baseline (from Get-WindowBaseline) appears, or times out.
 # Deliberately generic (no assumption about which of the three conversion-flow outcomes - the

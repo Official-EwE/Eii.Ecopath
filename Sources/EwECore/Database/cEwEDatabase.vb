@@ -599,18 +599,32 @@ Namespace Database
 
         ''' -------------------------------------------------------------------
         ''' <summary>
+        ''' Maps a raw Ecopath database version to a compatibility verdict, using the thresholds of Compatibility().
+        ''' </summary>
+        ''' <param name="sVersion">The raw version number (0.0 when it could not be determined).</param>
+        ''' <param name="sMaxDBVersion">The caller's MaxDBVersion(), passed in so no live instance is needed.</param>
+        ''' <remarks>
+        ''' Shared so a version obtained another way (e.g. from the x86 EwEImportHelper for a legacy Jet3 file) reaches
+        ''' the same verdict as a normal read.
+        ''' </remarks>
+        ''' -------------------------------------------------------------------
+        Public Shared Function CompatibilityFromVersion(sVersion As Single, sMaxDBVersion As Single) As eCompatibilityTypes
+            If (sVersion = 0.0!) Then Return eCompatibilityTypes.Unknown
+            If (sVersion < cDBVERSION_EWE5_MIN) Then Return eCompatibilityTypes.TooOld
+            If (sVersion <= cDBVERSION_EWE5_MAX) Then Return eCompatibilityTypes.Importable
+            If (sVersion <= sMaxDBVersion) Then Return eCompatibilityTypes.EwE6
+            Return eCompatibilityTypes.Future
+        End Function
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
         ''' States the level of compatibility with the EwE code.
         ''' </summary>
         ''' <returns>A <see cref="eCompatibilityTypes">database compatibility</see>
         ''' indicator.</returns>
         ''' -------------------------------------------------------------------
         Public Function Compatibility() As eCompatibilityTypes
-            Dim sVersion As Single = Me.GetVersion()
-            If (sVersion = 0.0!) Then Return eCompatibilityTypes.Unknown
-            If (sVersion < cDBVERSION_EWE5_MIN) Then Return eCompatibilityTypes.TooOld
-            If (sVersion <= cDBVERSION_EWE5_MAX) Then Return eCompatibilityTypes.Importable
-            If (sVersion <= Me.MaxDBVersion) Then Return eCompatibilityTypes.EwE6
-            Return eCompatibilityTypes.Future
+            Return cEwEDatabase.CompatibilityFromVersion(Me.GetVersion(), Me.MaxDBVersion())
         End Function
 
         Public MustOverride Function MaxDBVersion() As Single
