@@ -1,0 +1,35 @@
+<Project>
+  <!--
+    Publishes the self-contained Eii.Ecopath.Storage.Migrator (net10) for this build's platform (win-x86 or
+    win-x64) and copies it to <out>\migrator\. Extends BuildTools.targets: import this file AFTER it
+    (uses _ToolsRoot, _Dotnet and CheckToolBuildPrerequisites). Skip with -p:SkipToolBuild=true.
+  -->
+  <PropertyGroup>
+    <_MigratorDir>$(_ToolsRoot)Eii.Ecopath.Storage.Migrator\Source\</_MigratorDir>
+    <_MigratorRid Condition="'$(Platform)' == 'x86'">win-x86</_MigratorRid>
+    <_MigratorRid Condition="'$(Platform)' != 'x86'">win-x64</_MigratorRid>
+    <_MigratorOut>$(MSBuildProjectDirectory)\obj\tools\migrator\$(_MigratorRid)\</_MigratorOut>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <_MigratorSource Include="$(_MigratorDir)**\*.cs;$(_MigratorDir)**\*.csproj"
+                     Exclude="$(_MigratorDir)bin\**;$(_MigratorDir)obj\**" />
+  </ItemGroup>
+
+  <!-- The single-file publish is slow (~80 MB); only rerun when the Migrator sources or this file changed. -->
+  <Target Name="PublishMigrator" DependsOnTargets="CheckToolBuildPrerequisites"
+          Inputs="@(_MigratorSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(_MigratorOut)Eii.Ecopath.Storage.Migrator.exe">
+    <Exec Command="$(_Dotnet) publish &quot;$(_MigratorDir)Eii.Ecopath.Storage.Migrator.csproj&quot; -c Release -r $(_MigratorRid) --self-contained true -p:PublishSingleFile=true -o &quot;$(_MigratorOut.TrimEnd('\'))&quot; -nologo -v:m" />
+  </Target>
+
+  <Target Name="CopyMigratorToOutput" AfterTargets="Build" DependsOnTargets="PublishMigrator"
+          Condition="'$(SkipToolBuild)' != 'true'">
+    <ItemGroup>
+      <_MigratorFile Include="$(_MigratorOut)**\*.*" Exclude="$(_MigratorOut)**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_MigratorFile)"
+          DestinationFiles="@(_MigratorFile->'$(OutDir)migrator\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>
