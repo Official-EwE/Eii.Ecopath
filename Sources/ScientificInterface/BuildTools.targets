@@ -1,0 +1,43 @@
+<Project>
+  <!--
+    Builds EwEImportHelper from source and copies it into this app's output folder, replacing the committed
+    Tools\EwEImportHelper\Publish binaries:
+      EwEImportHelper\  x86 net48 exe, x64 app builds only (the classic Jet OLEDB provider has no 64-bit build)
+    The project lives under Tools\ and is deliberately NOT part of the EwE solution.
+    Needs the .NET 10 SDK on the builder (EwECore multi-targets net10.0). Skip with: -p:SkipToolBuild=true.
+    Other tools (e.g. the SQLite Migrator) extend this with their own .targets file reusing _Dotnet and
+    CheckToolBuildPrerequisites.
+  -->
+  <PropertyGroup>
+    <_ToolsRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'Tools'))</_ToolsRoot>
+    <_HelperProject>$(_ToolsRoot)EwEImportHelper\Source\EwEImportHelper.vbproj</_HelperProject>
+    <_HelperBinDir>$(_ToolsRoot)EwEImportHelper\Source\bin\x86\$(Configuration)\net48\</_HelperBinDir>
+    <_Dotnet>dotnet</_Dotnet>
+    <_Dotnet Condition="'$(DOTNET_HOST_PATH)' != ''">"$(DOTNET_HOST_PATH)"</_Dotnet>
+  </PropertyGroup>
+
+  <Target Name="CheckToolBuildPrerequisites">
+    <Exec Command="$(_Dotnet) --list-sdks" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" ItemName="_SdkLine" />
+    </Exec>
+    <PropertyGroup>
+      <_SdkList>@(_SdkLine)</_SdkList>
+      <_HasNet10Sdk>$([System.Text.RegularExpressions.Regex]::IsMatch('$(_SdkList)', '(^|;)10\.'))</_HasNet10Sdk>
+    </PropertyGroup>
+    <Error Condition="'$(_HasNet10Sdk)' != 'True'"
+           Text="The .NET 10 SDK ('dotnet' on PATH) is required to build the tools. Install it, or build with -p:SkipToolBuild=true." />
+  </Target>
+
+  <!-- x64 app builds only: the x86 app opens Jet files itself and never starts the helper. -->
+  <Target Name="BuildEwEImportHelper" AfterTargets="Build" DependsOnTargets="CheckToolBuildPrerequisites"
+          Condition="'$(SkipToolBuild)' != 'true' and '$(Platform)' == 'x64'">
+    <!-- Own restore and an own x86 build of EwECore (bin\x86\...), separate from this app's x64 outputs. -->
+    <Exec Command="$(_Dotnet) build &quot;$(_HelperProject)&quot; -c $(Configuration) -p:Platform=x86 -nologo -v:m" />
+    <ItemGroup>
+      <_HelperFile Include="$(_HelperBinDir)**\*.*" Exclude="$(_HelperBinDir)**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_HelperFile)"
+          DestinationFiles="@(_HelperFile->'$(OutDir)EwEImportHelper\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -2090,6 +2090,18 @@ EwE can attempt to continue and load the model in read-only mode. Be advised tha
   <data name="OPTIONS_PAGE_GENERAL" xml:space="preserve">
     <value>General</value>
   </data>
+  <data name="OPTIONS_PAGE_CSV" xml:space="preserve">
+    <value>CSV Files</value>
+  </data>
+  <data name="OPTIONS_CSV_DELIMITER" xml:space="preserve">
+    <value>Delimiter</value>
+  </data>
+  <data name="OPTIONS_CSV_DECIMAL_POINT" xml:space="preserve">
+    <value>Decimal point</value>
+  </data>
+  <data name="OPTIONS_CSV_INVALID" xml:space="preserve">
+    <value>Enter a nonempty delimiter without quotes or line breaks, and a nonempty decimal point without digits, signs, exponent letters, or whitespace.</value>
+  </data>
   <data name="OPTIONS_PAGE_GRAPHSCHARTS" xml:space="preserve">
     <value>Graphs and charts</value>
   </data>

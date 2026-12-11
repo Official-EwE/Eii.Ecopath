@@ -166,6 +166,8 @@ Namespace Definitions
         ''' <summary>Spatial-temporal options.</summary>
         SpatialTemporal
         Pedigree
+        CSV
+        Privacy
     End Enum
 
     Public Enum eGroupFilter As Integer
