@@ -18,6 +18,7 @@
     <Description>Ecopath with Ecosim (EwE) is a free ecological/ecosystem modeling software suite. EwE has three main components: Ecopath - a static, mass-balanced snapshot of the system; Ecosim - a time dynamic simulation module for policy exploration; and Ecospace - a spatial and temporal dynamic module primarily designed for exploring impact and placement of protected areas.</Description>
     <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <EmbeddedResourceUseDependentUponConvention>true</EmbeddedResourceUseDependentUponConvention>
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DocumentationFile>EwE6.xml</DocumentationFile>
@@ -1134,7 +1135,7 @@
       <Version>10.0.13</Version>
     </PackageReference>
     <PackageReference Include="Serilog">
-      <Version>4.3.1</Version>
+      <Version>4.4.0</Version>
     </PackageReference>
     <PackageReference Include="Serilog.Enrichers.Thread">
       <Version>4.0.0</Version>
@@ -1154,4 +1155,36 @@
       <Version>0.2.5</Version>
     </PackageReference>
   </ItemGroup>
+  <Import Project="BuildTools.targets" />
+  <Import Project="BuildMigrator.targets" />
+  <ItemGroup>
+    <None Include="..\..\Tools\mdb2sqlite\*.exe">
+      <Link>mdb2sqlite\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <!--
+    Copies the correct e_sqlite3.dll (SQLitePCLRaw native binary) to the output root.
+    Required because System.Data.SQLite 2.x uses SQLitePCLRaw as its native layer, but
+    net48 does not understand the 'runtimes\win-x64\native\' folder convention and needs
+    the DLL in the output root directly.
+
+    Can be removed once EwECore is referenced as a NuGet package, as the Eii.Ecopath.Storage
+    NuGet package's .targets file (build\net48\Eii.Ecopath.Storage.targets) will then handle
+    this copy automatically.
+  -->
+  <Target Name="CopyEsqlite3ToOutputRoot" AfterTargets="Build">
+      <PropertyGroup>
+          <_SQLiteArch Condition="'$(PlatformTarget)' == 'x86'">win-x86</_SQLiteArch>
+          <_SQLiteArch Condition="'$(PlatformTarget)' != 'x86'">win-x64</_SQLiteArch>
+      </PropertyGroup>
+      <ItemGroup>
+          <_ESqlite3Dll Include="$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
+      </ItemGroup>
+      <Copy
+          SourceFiles="@(_ESqlite3Dll)"
+          DestinationFolder="$(OutputPath)"
+          Condition="'@(_ESqlite3Dll)' != ''"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>

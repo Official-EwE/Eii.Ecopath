@@ -40,6 +40,7 @@ $overallStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 # Runners, in run order. Feature branches add their own Run-*.ps1 under their marker line.
 $runners = @(
     # conversion runners (first: Run-ConversionHandlingTests asks once for the models folder, so the run is unattended after)
+    "Run-ConversionHandlingTests.ps1",
     # staging runners
     "Run-StagingTests.ps1",
     "Run-CrashRecoveryTests.ps1",

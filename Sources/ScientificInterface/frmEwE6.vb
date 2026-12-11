@@ -1,6 +1,6 @@
 ' SPDX-License-Identifier: EUPL-1.2
 ' This file is part of Ecopath with Ecosim (EwE).
-' Copyright © 1991– Ecopath International Initiative (EII)
+' Copyright ï¿½ 1991ï¿½ Ecopath International Initiative (EII)
 
 Imports System.ComponentModel
 Imports System.IO
@@ -39,7 +39,7 @@ Public Class frmEwE6
 
 #Region " Variables "
 
-    ' - Message handlers 
+    ' - Message handlers
     Private m_mhProgress As cMessageHandler = Nothing
     Private m_mhEcosim As cMessageHandler = Nothing
     Private m_mhEcospace As cMessageHandler = Nothing
@@ -108,7 +108,7 @@ Public Class frmEwE6
         ''' Constructor.
         ''' </summary>
         ''' <param name="frm">The <see cref="frmEwE6"/> to toggle presentation mode for.</param>
-        ''' <param name="bUseOpacity">If set to true, the main form will be totally 
+        ''' <param name="bUseOpacity">If set to true, the main form will be totally
         ''' opaque during a presentation mode switch.</param>
         ''' -------------------------------------------------------------------
         Public Sub New(frm As frmEwE6, Optional bUseOpacity As Boolean = False)
@@ -304,6 +304,19 @@ Public Class frmEwE6
         MRU
         ''' <summary>Database open attempt originated from the user interface.</summary>
         User
+        ''' <summary>
+        ''' Not a real, user-visible model open at all - a disposable
+        ''' implementation detail of some other operation (e.g. the
+        ''' Access-to-SQLite conversion flow loading a transient local
+        ''' staged copy that won't exist a few lines later). Distinct from
+        ''' API: that describes WHO triggered the load (an external,
+        ''' non-interactive caller); this describes WHAT the load itself
+        ''' is (disposable, never something to surface to the user),
+        ''' regardless of who or what triggered the surrounding action -
+        ''' an Internal load can happen in the middle of an entirely
+        ''' normal, interactive, GUI-driven flow.
+        ''' </summary>
+        Internal
     End Enum
 
 #End Region ' Variables
@@ -415,7 +428,7 @@ Public Class frmEwE6
             ' #Yes: is compatible?
             If (cDataSourceFactory.GetSupportedType(strDB) <> eDataSourceTypes.NotSet) Then
                 ' #Yes: try to open the model
-                Me.LoadEcopathModel(strDB, eLoadSourceType.CommandLine)
+                Me.LoadEcopathModelHandlingConversion(strDB, eLoadSourceType.CommandLine)
             End If
         End If
 
@@ -955,7 +968,7 @@ Public Class frmEwE6
     ''' <summary>
     ''' Returns the file name of the current loaded model.
     ''' </summary>
-    ''' <param name="bFullPath">Flag stating thether the full path needs to be 
+    ''' <param name="bFullPath">Flag stating thether the full path needs to be
     ''' returned.</param>
     ''' -----------------------------------------------------------------------
     Public ReadOnly Property SelectedFileName(Optional bFullPath As Boolean = True) As String
@@ -1187,7 +1200,7 @@ Public Class frmEwE6
                 Me.ClearScenarioDropdowns()
                 Me.ClearModelMRUDropdowns()
 
-                ' JS 13Dec10: Another attempt to free tooltip memory 
+                ' JS 13Dec10: Another attempt to free tooltip memory
                 Dim ts As cToolTipShared = cToolTipShared.GetInstance()
                 ts.RemoveAll()
                 ts.Dispose()
@@ -1203,7 +1216,7 @@ Public Class frmEwE6
                 Me.m_pluginManager.UIContext = Nothing
                 Me.UIContext = Nothing
 
-                ' Clear commands after all UI elements have lost their UI context, which 
+                ' Clear commands after all UI elements have lost their UI context, which
                 ' should have triggered proper cleanups
                 cmdh.Clear()
 
@@ -1281,10 +1294,10 @@ Public Class frmEwE6
             Try
                 Dim files() As String = CType(e.Data.GetData(DataFormats.FileDrop), String())
                 If files.Length > 0 Then
-                    Me.LoadEcopathModel(files(0), eLoadSourceType.User)
+                    Me.LoadEcopathModelHandlingConversion(files(0), eLoadSourceType.User)
                 End If
             Catch ex As Exception
-
+                m_logger.LogError(ex, "frmEwE6.OnDragDrop")
             End Try
         End If
         MyBase.OnDragDrop(e)
@@ -1437,7 +1450,7 @@ Public Class frmEwE6
     ''' converted file.</param>
     ''' <returns>A <see cref="cEwEDatabase.eCompatibilityTypes"/> value</returns>
     ''' <remarks>
-    ''' This logic will need to change entirely. A database 
+    ''' This logic will need to change entirely. A database
     ''' </remarks>
     ''' ---------------------------------------------------------------------------
     Private Function CovertToEwE6(ByRef strFileName As String) As cEwEDatabase.eCompatibilityTypes
@@ -1456,21 +1469,39 @@ Public Class frmEwE6
         Dim links As New cWebLinks(Me.Core)
 
         ' Get compatibility
-        comp = cDataSourceFactory.GetCompatibility(strFileName, access)
+        Dim strDetectionPath As String = ""
+        comp = cDataSourceFactory.GetCompatibility(strFileName, access, strDetectionPath)
 
-        ' Has access problems?
-        If (access <> eDatasourceAccessType.Opened) Then
+        ' A confirmed legacy Jet3 file on 64-bit never reaches access = Opened (ACE cannot open it;
+        ' GetCompatibility reads the real version via the x86 helper instead) - exempt TooOld/Importable
+        ' from the generic access-error check below for that specific case only, so the real message/
+        ' import path isn't masked. An ordinary non-Jet3 Importable file that genuinely failed to open
+        ' still reports as an access error.
+        Dim bLegacyJet3On64Bit As Boolean = cEwEAccessDatabase.IsLegacyJetFormat(strFileName) AndAlso cSystemUtils.Is64BitProcess()
+        Dim bExemptFromAccessCheck As Boolean =
+            (comp = cEwEDatabase.eCompatibilityTypes.TooOld) OrElse
+            (comp = cEwEDatabase.eCompatibilityTypes.Importable AndAlso bLegacyJet3On64Bit)
+        If (access <> eDatasourceAccessType.Opened) AndAlso Not bExemptFromAccessCheck Then
             ' #Yes: report access error
             Me.ReportFileAccessError(access, strFileName)
             Return cEwEDatabase.eCompatibilityTypes.Unknown
         End If
 
+        ' Which exact detection/routing path this file took - reported to the status
+        ' bar at the end of this function via ReportDetectedModelKind, purely as a
+        ' diagnostic aid for finding/recognizing real sample files for each distinct
+        ' branch while building automated tests for them. Not user-facing behavior;
+        ' safe to remove once that test coverage exists and this is no longer needed.
+        Dim strModelKindTag As String = ""
+
         ' Able to access ok; assess compatibility next
         Select Case comp
 
             Case cEwEDatabase.eCompatibilityTypes.TooOld
+                strModelKindTag = "TooOld-" & strDetectionPath
                 Me.SendMessage(cStringUtils.Localize(My.Resources.PROMPT_ERROR_IMPORT_EWE5_TOO_OLD, links.GetURL(cWebLinks.eLinkType.Home)),
-                               strHyperlink:=links.GetURL(cWebLinks.eLinkType.Home))
+                               strHyperlink:=links.GetURL(cWebLinks.eLinkType.Home),
+                               strCaption:=My.Resources.PROMPT_ERROR_IMPORT_EWE5_TOO_OLD_CAPTION)
 
             Case cEwEDatabase.eCompatibilityTypes.Importable
 
@@ -1478,17 +1509,57 @@ Public Class frmEwE6
                     Me.AddModelMRU(strFileName)
                 End If
 
-                Dim dlg As New Import.dlgImportDatabase(Me.UIContext, strFileName)
-                If dlg.ShowDialog(Me) = DialogResult.OK Then
-                    ' Update file name
-                    strFileName = dlg.ImportedFileName
-                    comp = cEwEDatabase.eCompatibilityTypes.EwE6
+                ' A confirmed legacy Jet3 file on 64-bit cannot be opened by Import.dlgImportDatabase/
+                ' cImportWizard (same ACE mechanism this already worked around above) - route to the
+                ' x86 helper instead, which creates the target and performs the whole import itself.
+                If bLegacyJet3On64Bit Then
+
+                    strModelKindTag = "Import-x64Helper"
+                    Dim strImportedFileName As String = ""
+                    Dim strImportError As String = ""
+                    If Import.cLegacyImportLauncher.TryRunFullImport(strFileName, strImportedFileName, strImportError) Then
+                        strFileName = strImportedFileName
+                        comp = cEwEDatabase.eCompatibilityTypes.EwE6
+                    Else
+                        Dim strHyperlink As String = ""
+                        If strImportError.IndexOf("ACE.OLEDB", StringComparison.OrdinalIgnoreCase) >= 0 Then
+                            ' Missing 32-bit Access Database Engine - see EwEImportHelper's Program.vb.
+                            ' URL may need refreshing if Microsoft retires this download ID.
+                            strHyperlink = "https://www.microsoft.com/en-us/download/details.aspx?id=54920"
+                        End If
+                        Me.SendMessage(strImportError, eMessageImportance.Critical, eCoreComponentType.DataSource, strHyperlink:=strHyperlink)
+
+                        ' A partially converted target may still exist despite the overall failure -
+                        ' see TryRunFullImport's own doc comment for when strImportedFileName is set.
+                        If Not String.IsNullOrWhiteSpace(strImportedFileName) AndAlso File.Exists(strImportedFileName) Then
+                            strFileName = strImportedFileName
+                            comp = cEwEDatabase.eCompatibilityTypes.EwE6
+                        End If
+                    End If
+
+                Else
+
+                    ' Captured here, BEFORE the dialog runs, not derived from comp
+                    ' afterward: comp becomes EwE6 on a successful import, which
+                    ' would otherwise make a successful "32-bit Jet3" import
+                    ' indistinguishable from a successful "non-Jet3" one.
+                    strModelKindTag = If(cEwEAccessDatabase.IsLegacyJetFormat(strFileName), "Import-Wizard32bitJet3", "Import-WizardNonJet3")
+
+                    Dim dlg As New Import.dlgImportDatabase(Me.UIContext, strFileName)
+                    If dlg.ShowDialog(Me) = DialogResult.OK Then
+                        ' Update file name
+                        strFileName = dlg.ImportedFileName
+                        comp = cEwEDatabase.eCompatibilityTypes.EwE6
+                    End If
+
                 End If
 
             Case cEwEDatabase.eCompatibilityTypes.EwE6
+                strModelKindTag = "Current-EwE6"
                 ' Yippee
 
             Case cEwEDatabase.eCompatibilityTypes.Future
+                strModelKindTag = "Future-NewerVersion"
                 If Me.AskFeedback(cStringUtils.Localize(My.Resources.PROMPT_ERROR_IMPORT_EWE6_TOO_NEW, links.GetURL(cWebLinks.eLinkType.Home)),
                                   eMessageImportance.Question,
                                   eCoreComponentType.DataSource,
@@ -1498,6 +1569,7 @@ Public Class frmEwE6
                 End If
 
             Case cEwEDatabase.eCompatibilityTypes.Unknown
+                strModelKindTag = "Invalid-Unknown"
                 Me.SendMessage(My.Resources.PROMPT_ERROR_IMPORT_INVALIDDB)
 
             Case Else
@@ -1507,9 +1579,50 @@ Public Class frmEwE6
 
         End Select
 
+        Me.ReportDetectedModelKind(strModelKindTag)
+
         Return comp
 
     End Function
+
+    ''' -----------------------------------------------------------------------
+    ''' <summary>
+    ''' DIAGNOSTIC AID, not permanent product behavior: writes a short, unique,
+    ''' greppable tag to the status bar identifying exactly which detection/
+    ''' routing branch CovertToEwE6 just took for the file being opened (see its
+    ''' own strModelKindTag assignments for the full set of possible values).
+    ''' Lets a tester - human, eyeballing the status bar, or a UI-automation
+    ''' script reading it the same way this suite already reads dialog text
+    ''' elsewhere - quickly confirm which branch a given sample model file
+    ''' actually exercises, to help build out per-branch automated test
+    ''' coverage. Safe to remove once that coverage exists. Only compiled into
+    ''' DEBUG builds - a no-op in Release.
+    ''' </summary>
+    ''' <param name="strTag">One of CovertToEwE6's own strModelKindTag values;
+    ''' a blank tag (the "already this model" early-return, or a hard access
+    ''' error reported separately) is a no-op.</param>
+    ''' <remarks>
+    ''' Uses Me.m_ssMain.SetStatusText directly, NOT ShowProgress/ SendMessage:
+    ''' ShowProgress's own wait-cursor-stack bookkeeping (see "Status feedback"
+    ''' region above) can clear or overwrite arbitrary status text shortly
+    ''' after this runs, as part of the surrounding Open-model flow's own
+    ''' normal Start/Finished pair - a real risk this diagnostic accepts,
+    ''' since checking it immediately after triggering an open (the same way
+    ''' this suite already checks transient dialog text elsewhere) is the
+    ''' intended use, not relying on it staying visible indefinitely.
+    ''' </remarks>
+    ''' -----------------------------------------------------------------------
+    Private Sub ReportDetectedModelKind(strTag As String)
+        If String.IsNullOrEmpty(strTag) Then Return
+#If DEBUG Then
+        Try
+            Me.m_ssMain.SetStatusText("[ModelKind] " & strTag, 0)
+        Catch ex As Exception
+            ' Diagnostic only - never let a status-bar write become a reason
+            ' the actual model-open flow fails.
+        End Try
+#End If
+    End Sub
 
     Private Sub ReportFileAccessError(atResult As eDatasourceAccessType, strFileName As String)
 
@@ -1543,7 +1656,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' Helper method, updates the state of controls reflecting the current model. 
+    ''' Helper method, updates the state of controls reflecting the current model.
     ''' </summary>
     ''' -----------------------------------------------------------------------
     Private Sub UpdateModelControls()
@@ -1570,7 +1683,7 @@ Public Class frmEwE6
     ''' -----------------------------------------------------------------------
     ''' <summary>
     ''' Helper method, populate the content of the scenario drop-down controls
-    ''' with lists of scenarios available in the current model. 
+    ''' with lists of scenarios available in the current model.
     ''' </summary>
     ''' -----------------------------------------------------------------------
     Private Sub PopulateScenarioDropdowns()
@@ -1670,7 +1783,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' Helper method, clear the content of the scenario drop-down controls. 
+    ''' Helper method, clear the content of the scenario drop-down controls.
     ''' </summary>
     ''' -----------------------------------------------------------------------
     Private Sub ClearScenarioDropdowns()
@@ -1799,7 +1912,7 @@ Public Class frmEwE6
     ''' </summary>
     ''' <param name="strFileName">Name of the file to remove.</param>
     ''' <param name="iStartPos">Index in the MRU list to start searching for
-    ''' the item to remove. If not provided, the search will start at the 
+    ''' the item to remove. If not provided, the search will start at the
     ''' beginning of the list.</param>
     ''' -----------------------------------------------------------------------
     Private Sub RemoveModelMRU(strFileName As String,
@@ -1816,7 +1929,7 @@ Public Class frmEwE6
                 Dim strEntry As String = CStr(alMDBmru(iStartPos))
                 ' Is same file?
                 If (String.Compare(strEntry, strFileName, True) = 0) Then
-                    ' #Yes: remove 
+                    ' #Yes: remove
                     alMDBmru.RemoveAt(iStartPos)
                     iStartPos -= 1
                 End If
@@ -1999,7 +2112,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' Helper method, tries to activate an opened dock panel or MDI child 
+    ''' Helper method, tries to activate an opened dock panel or MDI child
     ''' window.
     ''' </summary>
     ''' <param name="strNavLink">Navigation descriptor to find the panel with.</param>
@@ -2009,7 +2122,7 @@ Public Class frmEwE6
 
         Dim bFound As Boolean = False
 
-        ' Dock settings, loop through current opened 
+        ' Dock settings, loop through current opened
         For Each cnt As DockContent In Me.m_DockPanel.Contents
 
             If (TypeOf cnt.Tag Is String) Then
@@ -2118,7 +2231,7 @@ Public Class frmEwE6
     ''' </summary>
     ''' <param name="strFileName">Location of the model to open.</param>
     ''' <param name="loadsource">Flag indicating where the load request came from.</param>
-    ''' <remarks>This code is designed for strFileName to indicate a path. It should 
+    ''' <remarks>This code is designed for strFileName to indicate a path. It should
     ''' be possible to indicate a database as well. One day...</remarks>
     ''' ---------------------------------------------------------------------------
     Private Function LoadEcopathModel(strFileName As String,
@@ -2130,8 +2243,11 @@ Public Class frmEwE6
         Select Case cDataSourceFactory.GetSupportedType(strFileName)
 
             Case eDataSourceTypes.Access2003, eDataSourceTypes.Access2007,
-                 eDataSourceTypes.EII, eDataSourceTypes.EIIXML
+                 eDataSourceTypes.EII, eDataSourceTypes.EIIXML,
+                 eDataSourceTypes.AccessVsSqlite, eDataSourceTypes.Sqlite
 
+                System.Threading.Thread.Sleep(1000)
+                
                 ' Check if target file exists at all before affecting anything
                 If Not File.Exists(strFileName) Then
 
@@ -2153,6 +2269,9 @@ Public Class frmEwE6
 
                         Case eLoadSourceType.API
                             ' Do not provide user feedback in response to an API call
+
+                        Case eLoadSourceType.Internal
+                            ' Not a real, user-visible open - no feedback of any kind
 
                     End Select
 
@@ -2177,8 +2296,17 @@ Public Class frmEwE6
                 Return False
         End Select
 
-        ' Update MRU
-        Me.AddModelMRU(strFileName)
+        ' Update MRU - skipped for API (an external, non-interactive
+        ' caller - see the .API case above) and for Internal (not a real,
+        ' user-visible open at all - see eLoadSourceType.Internal's own
+        ' doc comment). Used specifically by the Access-to-SQLite
+        ' migration step (frmEwE6.LoadEcopathModelHandlingConversion),
+        ' which loads a transient local staged copy - that path should
+        ' never appear in the user's own recently-used list; only the
+        ' final, real .ewesqlite location the user actually opened should.
+        If loadsource <> eLoadSourceType.API AndAlso loadsource <> eLoadSourceType.Internal Then
+            Me.AddModelMRU(strFileName)
+        End If
 
         If Me.Core.LoadModel(strFileName) Then
             ' Set core paths
@@ -2204,7 +2332,7 @@ Public Class frmEwE6
 
     ''' ---------------------------------------------------------------------------
     ''' <summary>
-    ''' Save model to a different datasource and switch to that new datasource. 
+    ''' Save model to a different datasource and switch to that new datasource.
     ''' </summary>
     ''' <param name="strFileName">Full path + extension of the file to save.</param>
     ''' ---------------------------------------------------------------------------
@@ -2227,7 +2355,7 @@ Public Class frmEwE6
     ''' <param name="format">The file format to create.</param>
     ''' <returns>An Ecopath database, if successful.</returns>
     ''' <remarks>
-    ''' Note that this will NOT load the new model! For this, 
+    ''' Note that this will NOT load the new model! For this,
     ''' <see cref="LoadEcopathModel"/> will need to be called.
     ''' </remarks>
     ''' ---------------------------------------------------------------------------
@@ -2259,6 +2387,30 @@ Public Class frmEwE6
 
             Case eDataSourceTypes.NotSet
                 atResult = eDatasourceAccessType.Failed_UnknownType
+
+            Case eDataSourceTypes.Sqlite
+                If File.Exists(strFileName) Then
+                    Dim fmsg As New cFeedbackMessage(cStringUtils.Localize(My.Resources.GENERIC_PROMPT_OVERWRITEFILE, strFileName),
+                                                     eCoreComponentType.DataSource, eMessageType.DataValidation,
+                                                     eMessageImportance.Question, eMessageReplyStyle.YES_NO)
+                    fmsg.Reply = eMessageReply.NO
+                    Me.Core.Messages.SendMessage(fmsg)
+                    If fmsg.Reply = eMessageReply.NO Then Return Nothing
+                End If
+                db = New cEwEEFDatabase()
+                atResult = db.Create(strFileName, strModelName, True, format, Me.Core.DefaultAuthor)
+
+            Case eDataSourceTypes.AccessVsSqlite
+                If File.Exists(strFileName) Then
+                    Dim fmsg As New cFeedbackMessage(cStringUtils.Localize(My.Resources.GENERIC_PROMPT_OVERWRITEFILE, strFileName),
+                                                     eCoreComponentType.DataSource, eMessageType.DataValidation,
+                                                     eMessageImportance.Question, eMessageReplyStyle.YES_NO)
+                    fmsg.Reply = eMessageReply.NO
+                    Me.Core.Messages.SendMessage(fmsg)
+                    If fmsg.Reply = eMessageReply.NO Then Return Nothing
+                End If
+                db = New cEwEVersusDatabase(New cEwEAccessDatabase(), New cEwEEFDatabase())
+                atResult = db.Create(strFileName, strModelName, True, format, Me.Core.DefaultAuthor)
         End Select
 
         ' Provide status feedback
@@ -2273,7 +2425,7 @@ Public Class frmEwE6
                 importance = eMessageImportance.Critical
 
                 ' Should not occur
-                'Case eDatasourceAccessType.Failed_ReadOnly 
+                'Case eDatasourceAccessType.Failed_ReadOnly
 
             Case eDatasourceAccessType.Failed_OSUnsupported
                 strPrompt = My.Resources.PROMPT_DRIVERERROR
@@ -2313,7 +2465,7 @@ Public Class frmEwE6
     ''' <param name="strModelName">The name of the model to create.</param>
     ''' <returns>An Ecopath database, if successful.</returns>
     ''' <remarks>
-    ''' <para>Note that this will NOT load the new model! For this, 
+    ''' <para>Note that this will NOT load the new model! For this,
     ''' <see cref="LoadEcopathModel"/> will need to be called.</para>
     ''' <para>This method distills the database type from the provided file name.</para>
     ''' </remarks>
@@ -2460,7 +2612,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' 
+    '''
     ''' </summary>
     ''' <param name="strName"></param>
     ''' <param name="strDescription"></param>
@@ -2553,7 +2705,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' 
+    '''
     ''' </summary>
     ''' <param name="strName"></param>
     ''' <param name="strDescription"></param>
@@ -2576,7 +2728,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' 
+    '''
     ''' </summary>
     ''' <param name="es"></param>
     ''' <returns></returns>
@@ -2658,7 +2810,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' 
+    '''
     ''' </summary>
     ''' <param name="strName"></param>
     ''' <param name="strDescription"></param>
@@ -2677,7 +2829,7 @@ Public Class frmEwE6
 
     ''' -----------------------------------------------------------------------
     ''' <summary>
-    ''' 
+    '''
     ''' </summary>
     ''' <param name="es"></param>
     ''' <returns></returns>
@@ -2845,7 +2997,7 @@ Public Class frmEwE6
                     If (frm IsNot Nothing) Then
                         ' #Yes
                         If frm.WindowState = FormWindowState.Minimized Then frm.WindowState = FormWindowState.Normal
-                        ' Is this a dockable form? 
+                        ' Is this a dockable form?
                         If (TypeOf frm Is DockContent) And (Me.m_DockPanel.DocumentStyle = DocumentStyle.DockingMdi) Then
                             ' #Yes: show the form in the dock panel
                             DirectCast(frm, DockContent).Show(Me.m_DockPanel, DockState.Document)
@@ -3019,7 +3171,7 @@ Public Class frmEwE6
 
             ' Open the model
             cApplicationStatusNotifier.StartProgress(Me.Core, My.Resources.STATUS_ECOPATH_LOADING)
-            Me.LoadEcopathModel(cmdFO.FileName, eLoadSourceType.User)
+            Me.LoadEcopathModelHandlingConversion(cmdFO.FileName, eLoadSourceType.User)
             cApplicationStatusNotifier.EndProgress(Me.Core)
 
         End If
@@ -3066,12 +3218,10 @@ Public Class frmEwE6
 
         ' JS 27Jul08: Only able to save in current file format (save as between formats not supported by the core)
         Select Case cDataSourceFactory.GetSupportedType(Me.SelectedFileName)
-            Case eDataSourceTypes.Access2003
-                ' Only allow saving as MDB
-                strFileFilter = SharedResources.FILEFILTER_SAVE_MDB
-            Case eDataSourceTypes.Access2007
-                ' Only allow saving as ACCDB
-                strFileFilter = SharedResources.FILEFILTER_SAVE_ACCDB
+            Case eDataSourceTypes.Sqlite,
+                eDataSourceTypes.AccessVsSqlite ' Note that in this supported type it will write to both the SQLite and Access database
+                ' Only allow saving as SQLite
+                strFileFilter = SharedResources.FILEFILTER_SAVE_SQLITE
             Case Else
                 ' Not supported
                 Debug.Assert(False, "Option should not have been available")
@@ -3107,7 +3257,7 @@ Public Class frmEwE6
         Dim bEnable As Boolean = Me.Core.StateMonitor.HasEcopathLoaded
 
         Select Case cDataSourceFactory.GetSupportedType(Me.SelectedFileName)
-            Case eDataSourceTypes.Access2003, eDataSourceTypes.Access2007
+            Case eDataSourceTypes.AccessVsSqlite, eDataSourceTypes.Sqlite
                 ' NOP
             Case Else
                 ' Only allow save as when file was opened as MDB or ACCDB since the core does
@@ -3364,7 +3514,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; enables and disables the 
+    ''' Command update handler; enables and disables the
     ''' <see cref="m_cmdViewPresentationMode">View Presentation Mode command</see>.
     ''' </summary>
     Private Sub OnUpdateViewPresentationMode(cmd As cCommand) _
@@ -3879,7 +4029,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; takes care of enabling and disabling the 
+    ''' Command update handler; takes care of enabling and disabling the
     ''' <see cref="m_cmdLoadEcosimScenario">Load Ecosim Scenario</see> command.
     ''' </summary>
     Private Sub OnUpdateLoadEcosimScenario(cmd As cCommand) Handles m_cmdLoadEcosimScenario.OnUpdate
@@ -3896,7 +4046,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; takes care of enabling and disabling the 
+    ''' Command update handler; takes care of enabling and disabling the
     ''' <see cref="m_cmdCloseEcosimScenario">Close Ecosim Scenario</see> command.
     ''' </summary>
     Private Sub OnUpdateCloseEcosimScenario(cmd As cCommand) Handles m_cmdCloseEcosimScenario.OnUpdate
@@ -3956,7 +4106,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command handler; deletes an Ecosim scenario 
+    ''' Command handler; deletes an Ecosim scenario
     ''' </summary>
     Private Sub OnInvokeDeleteEcosimScenario(cmd As cCommand) _
          Handles m_cmdDeleteEcosimScenario.OnInvoke
@@ -4244,7 +4394,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; enables and disables the 
+    ''' Command update handler; enables and disables the
     ''' <see cref="m_cmdSaveEcospaceScenarioAs">Save Ecospace Scenario As</see> command.
     ''' </summary>
     Private Sub OnUpdateSaveEcospaceScenarioAs(cmd As cCommand) Handles m_cmdSaveEcospaceScenarioAS.OnUpdate
@@ -4252,7 +4402,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command handler; deletes an Ecosim scenario 
+    ''' Command handler; deletes an Ecosim scenario
     ''' </summary>
     Private Sub OnInvokeDeleteEcospaceScenario(cmd As cCommand) _
          Handles m_cmdDeleteEcospaceScenario.OnInvoke
@@ -4644,7 +4794,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; enables and disables the 
+    ''' Command update handler; enables and disables the
     ''' <see cref="m_cmdImportLayerData">export layer data command</see>.
     ''' </summary>
     Private Sub OnUpdateExportLayerData(cmd As cCommand) _
@@ -4672,7 +4822,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; enables and disables the 
+    ''' Command update handler; enables and disables the
     ''' <see cref="m_cmdImportLayerData">export layer data command</see>.
     ''' </summary>
     Private Sub OnUpdateEditLayer(cmd As cCommand) _
@@ -4753,7 +4903,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; takes care of enabling and disabling the 
+    ''' Command update handler; takes care of enabling and disabling the
     ''' <see cref="m_cmdLoadEcotracerScenario">Load Ecotracer Scenario</see> command.
     ''' </summary>
     Private Sub OnUpdateLoadEcotracerScenario(cmd As cCommand) _
@@ -4772,7 +4922,7 @@ Public Class frmEwE6
     End Sub
 
     ''' <summary>
-    ''' Command update handler; takes care of enabling and disabling the 
+    ''' Command update handler; takes care of enabling and disabling the
     ''' <see cref="m_cmdCloseEcotracerScenario">Close Ecotracer Scenario</see> command.
     ''' </summary>
     Private Sub OnUpdateCloseEcotracerScenario(cmd As cCommand) _
@@ -4953,7 +5103,7 @@ Public Class frmEwE6
                         pgcmd.Form.Hide()
                     End If
 
-                    ' Is this a dockable form? 
+                    ' Is this a dockable form?
                     If (TypeOf pgcmd.Form Is DockContent) And (Me.m_DockPanel.DocumentStyle = DocumentStyle.DockingMdi) Then
                         ' #Yes
                         ' Fix dockstyle
@@ -5008,7 +5158,7 @@ Public Class frmEwE6
 
 #End Region ' License commands
 
-#End Region ' Command handlers 
+#End Region ' Command handlers
 
 #Region " Event handlers "
 
@@ -5017,11 +5167,139 @@ Public Class frmEwE6
             Dim mnuItem As ToolStripMenuItem = DirectCast(sender, ToolStripMenuItem)
             Dim strFileName As String = CStr(mnuItem.Tag)
             cApplicationStatusNotifier.StartProgress(Me.Core, My.Resources.STATUS_ECOPATH_LOADING)
-            Me.LoadEcopathModel(strFileName, eLoadSourceType.MRU)
+            Me.LoadEcopathModelHandlingConversion(strFileName, eLoadSourceType.MRU)
             cApplicationStatusNotifier.EndProgress(Me.Core)
         Catch ex As Exception
             ' Whoah!
         End Try
+    End Sub
+
+    ''' -----------------------------------------------------------------------
+    ''' <summary>
+    ''' Opens a model, converting an Access file to SQLite on first open. Non-Access files are left alone.
+    ''' If a same-named .ewesqlite exists it is loaded instead (DEBUG: optionally together with the Access file, for
+    ''' comparison). Otherwise the Access file is migrated and converted via a staged copy, and the result is loaded.
+    ''' </summary>
+    ''' <param name="strFileName">The file to open, as selected/dragged/passed by the caller.</param>
+    ''' <param name="loadsource">Where this load request came from.</param>
+    ''' -----------------------------------------------------------------------
+    Private Sub LoadEcopathModelHandlingConversion(strFileName As String, loadsource As eLoadSourceType)
+
+        Dim dataSourceType As eDataSourceTypes = cDataSourceFactory.GetSupportedType(strFileName)
+
+        Select Case dataSourceType
+
+            Case eDataSourceTypes.AccessVsSqlite
+
+                Dim strSqlitePath As String = Path.ChangeExtension(strFileName, ".ewesqlite")
+#If DEBUG
+                ' Todo: localize the message
+                Dim msg As New cFeedbackMessage("Open both Access and Sqlite databases with debug comparison features? Or cancel, to just open the Sqlite one", eCoreComponentType.External, eMessageType.Any, eMessageImportance.Question, eMessageReplyStyle.OK_CANCEL)
+                Me.Core.Messages.SendMessage(msg)
+                If msg.Reply = eMessageReply.Cancel Then
+                    Me.LoadEcopathModel(strSqlitePath, loadsource)
+                Else
+                    ' Comparison mode requested: only now is the Access file opened.
+                    Me.LoadEcopathModel(strFileName, loadsource)
+                End If
+#Else
+                ' A converted .ewesqlite exists: open it directly; the Access file is never opened.
+                Me.LoadEcopathModel(strSqlitePath, loadsource)
+#End If
+
+            Case eDataSourceTypes.Access2003, eDataSourceTypes.Access2007
+
+                Dim strSqlitePath As String = Path.ChangeExtension(strFileName, ".ewesqlite")
+
+                ' .mdb/.ewemdb never maps to AccessVsSqlite (no comparison prompt), so check for the .ewesqlite here.
+                If File.Exists(strSqlitePath) Then
+                    Me.LoadEcopathModel(strSqlitePath, loadsource)
+                    Return
+                End If
+
+                ' Migrate/convert a staged copy, never the original: the legacy update chain writes a lot, which risks
+                ' corruption on a cloud-synced file. The original is only read, once, to make this copy.
+                ' Two users converting the same file at once is not guarded against (last writer wins).
+                Dim strStagingFolder As String = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ecopath with Ecosim", "DBs")
+                Directory.CreateDirectory(strStagingFolder)
+                ' Keep the real extension: GetSupportedType detects the Access type from it.
+                Dim strStagedCopy As String = Path.Combine(strStagingFolder,
+                    "Temp" & Path.GetFileNameWithoutExtension(strFileName) & "." & Guid.NewGuid().ToString() & Path.GetExtension(strFileName))
+                File.Copy(strFileName, strStagedCopy, True)
+
+                ' Hold the marker for the whole migrate+convert, so the orphan sweep (which any other database open can
+                ' trigger) does not delete this staged copy.
+                Dim stagingMarker As New cEwEExclusivityLock()
+                stagingMarker.TryAcquire(strStagedCopy & ".marker")
+
+                Try
+                    ' Required: cSqliteMigrator.SeedBaseline assumes the source is at the latest version. LoadEcopathModel
+                    ' may briefly show the staged path in the UI (title bar, MRU) until the final load below.
+                    ' Staging is switched off for this one call: the model is already staged here, and a second inner
+                    ' copy would be deleted on CloseModel, discarding the migration results.
+                    ' Internal load source: this is a transient load, not a user-visible open.
+                    Dim bPreviousStagingFlag As Boolean = cEwEDatabase.EnableLocalStaging
+                    cEwEDatabase.EnableLocalStaging = False
+                    Try
+                        If Not Me.LoadEcopathModel(strStagedCopy, eLoadSourceType.Internal) Then Return
+                        Me.Core.CloseModel()
+                    Finally
+                        cEwEDatabase.EnableLocalStaging = bPreviousStagingFlag
+                    End Try
+
+                    Dim bConverted As Boolean = False
+                    Do
+                        Try
+                            ' Explicit output path: deriving it from the staged copy would write to the staging folder.
+                            cMdb2SqliteConverter.ConvertMdbToSqlite(strStagedCopy, strSqlitePath,
+                                Function(proc As Process) As Boolean
+                                    Using dlg As New Import.cImportProgressDialog(proc, "Converting to SQLite...", True)
+                                        dlg.ShowDialog(Me)
+                                        Return dlg.Aborted
+                                    End Using
+                                End Function)
+                            bConverted = True
+                        Catch ex As cMdb2SqliteAbortedException
+                            Return   ' User cancelled; nothing was converted and the partial output is already removed.                            
+                        Catch ex As cMdb2SqliteNetworkException
+                            ' Todo: localize the message
+                            If Me.AskFeedback("Converting this database to SQLite requires an internet connection (only needed once, to download the conversion tool). Please connect to the internet, then click OK to retry, or Cancel to stop.",
+                                              eMessageImportance.Warning, eCoreComponentType.External, eMessageReplyStyle.OK_CANCEL) = eMessageReply.Cancel Then
+                                Return
+                            End If
+                            ' Reply = OK: loop back and retry the conversion
+                        Catch ex As Exception
+                            ' Todo: localize the message
+                            Me.AskFeedback($"Failed to convert '{strFileName}' to SQLite: {ex.Message}",
+                                           eMessageImportance.Warning, eCoreComponentType.External, eMessageReplyStyle.OK)
+                            Return
+                        End Try
+                    Loop Until bConverted
+                    If bConverted Then
+                        ' Todo: localize the message
+                        Me.SendMessage($"Successfully converted '{strFileName}' to SQLite", eMessageImportance.Information)
+                    End If
+
+                Finally
+                    ' Guaranteed cleanup regardless of success, failure, or
+                    ' an early Return above.
+                    stagingMarker.Release()
+                    Try
+                        If File.Exists(strStagedCopy) Then File.Delete(strStagedCopy)
+                    Catch
+                    End Try
+                End Try
+
+                Me.LoadEcopathModel(strSqlitePath, loadsource)
+
+            Case Else
+                ' Not Access-related at all (already SQLite, EII, etc.) -
+                ' load as-is, no redirection needed.
+                Me.LoadEcopathModel(strFileName, loadsource)
+
+        End Select
+
     End Sub
 
     Private Sub OnSpatialTempMRUItemClicked(sender As Object, e As System.EventArgs)
@@ -5219,7 +5497,7 @@ Public Class frmEwE6
     ''' Update the directories in the Core to match any regular expressions.
     ''' </summary>
     ''' <remarks>
-    ''' Note that this will also reset the base directory for commands 
+    ''' Note that this will also reset the base directory for commands
     ''' <see cref="m_cmdFileOpen"/> and <see cref="m_cmdDirectoryOpen"/>.
     ''' </remarks>
     ''' -----------------------------------------------------------------------
