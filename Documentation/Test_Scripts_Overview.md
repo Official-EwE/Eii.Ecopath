@@ -62,7 +62,7 @@ Headless: no app and no UI automation. It builds ScientificInterface once per Po
 
 ## 2. Command-line arguments
 
-Not every script accepts every argument; the table covers the scripts as a group. Run the scripts from the repository root, for example `.\Scripts\Run-AllTests.ps1`.
+Not every script accepts every argument; the table covers the scripts as a group. Run the scripts from the repository root, for example `.\Tests\Run-AllTests.ps1`.
 
 | Argument | Values | Meaning |
 |---|---|---|
@@ -78,7 +78,7 @@ Not every script accepts every argument; the table covers the scripts as a group
 | `-Ui` | switch | Run-ConversionTests: drive the real app instead of the default headless conversion (slow, one app instance per model). |
 | `-SourceModelPath` | path | Sample model for the headless runners. Default: Database\Anchovy Bay Spatial.ewemdb. |
 | `-Configuration` | Debug \| Release (default Debug) | Build configuration for the headless runners. |
-| `-RepoRoot` | path | Repository root; defaults to the folder above Scripts. |
+| `-RepoRoot` | path | Repository root; defaults to the folder above Tests. |
 | `-ForceBuild` | switch | Run-SqliteTests: rebuild even if this PowerShell session already built the app. |
 
 **Also:** the scripts relaunch themselves elevated (a UAC prompt appears) because UI automation cannot drive an elevated app from a normal window. Set `$env:EWE_TEST_NO_ELEVATE=1` to skip this. `Run-StagingTests` also takes internal arguments (`-Proc`, `-ModelPath`, `-InitialModelTimestamp`, `-StagedCopyPath`) that `Run-AllTests` passes on; you normally never set them. The app is built once per PowerShell session; use a new window after changing source code.
@@ -90,31 +90,31 @@ Not every script accepts every argument; the table covers the scripts as a group
 Everything, both platforms (about as long as the sum above, twice, plus the x86 wizard tests):
 
 ```powershell
-.\Scripts\Run-AllTests.ps1
+.\Tests\Run-AllTests.ps1
 ```
 
 x64 only:
 
 ```powershell
-.\Scripts\Run-AllTests.ps1 -Platforms x64
+.\Tests\Run-AllTests.ps1 -Platforms x64
 ```
 
 x86 only:
 
 ```powershell
-.\Scripts\Run-AllTests.ps1 -Platforms x86
+.\Tests\Run-AllTests.ps1 -Platforms x86
 ```
 
 Resume from test 6.2 on x64, skipping everything before it:
 
 ```powershell
-.\Scripts\Run-AllTests.ps1 -Platforms x64 -From "6.2"
+.\Tests\Run-AllTests.ps1 -Platforms x64 -From "6.2"
 ```
 
 Stop and wait for Enter after each failure:
 
 ```powershell
-.\Scripts\Run-AllTests.ps1 -Platforms x64 -PauseOnFailure
+.\Tests\Run-AllTests.ps1 -Platforms x64 -PauseOnFailure
 ```
 
 \
@@ -128,19 +128,19 @@ Stop and wait for Enter after each failure:
 Show the plan for a folder of legacy models without running anything:
 
 ```powershell
-.\Scripts\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -PlanOnly
+.\Tests\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -PlanOnly
 ```
 
 Headless conversion of every model in the folder, including subfolders:
 
 ```powershell
-.\Scripts\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -Recurse
+.\Tests\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -Recurse
 ```
 
 Drive the real x86 app for one model only:
 
 ```powershell
-.\Scripts\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -Ui -Platform x86 -Only "Gironde"
+.\Tests\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -Ui -Platform x86 -Only "Gironde"
 ```
 
 ### A single group
@@ -148,5 +148,5 @@ Drive the real x86 app for one model only:
 Only the crash and cleanup tests whose name contains 4.3:
 
 ```powershell
-.\Scripts\Run-CrashRecoveryTests.ps1 -Platform x64 -Only "4.3"
+.\Tests\Run-CrashRecoveryTests.ps1 -Platform x64 -Only "4.3"
 ```
