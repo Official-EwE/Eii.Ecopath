@@ -46,7 +46,7 @@ The helper is never loaded in-process; the x64 app starts it as a child process 
 
 - `Deployment\EwE6_relpath.iss` (x64 installer only) and `Deployment\Build-Installer.ps1` take the helper
   from the app's build output (`EwEImportHelper\`).
-- `Scripts\ConversionTestHelpers.ps1` builds the helper itself (Debug|x86, once per PowerShell session)
+- `Tests\ConversionTestHelpers.ps1` builds the helper itself (Debug|x86, once per PowerShell session)
   for the headless tests and does not use the app's copy.
 
 ## Changing the helper

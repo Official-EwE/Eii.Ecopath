@@ -224,6 +224,7 @@ Namespace DataSources
                         comp = db.Compatibility
                         db.Close()
                     End If
+                    strDetectionPath = "Sqlite"
 
                 Case eDataSourceTypes.NotSet
 
