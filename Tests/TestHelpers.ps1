@@ -705,6 +705,14 @@ function Start-InstanceOnExistingModel {
     $proc
 }
 
+# Deletes the pre-publish test-hook flag files a killed or aborted run can leave in %TEMP%. cCore.vb's
+# DEBUG hook pauses EVERY Save, in any instance, for as long as the .flag exists (up to 5 minutes), so a
+# stale one freezes the first test that saves. Called at the start of each runner that saves; test 2.1
+# creates (and deletes) its own flag after that.
+function Clear-StaleTestHooks {
+    Remove-Item (Join-Path $env:TEMP "EwE_TestWaitBeforePublish.*") -Force -ErrorAction SilentlyContinue
+}
+
 # Removes the one shared %TEMP%\EwE-TestRun\ parent folder this toolkit's own scripts write
 # everything under (each run gets its own subfolder/file there - test-run folders, Save As targets,
 # lock-job ready flags) - meant to be called once at the end of each runner. One shared parent,

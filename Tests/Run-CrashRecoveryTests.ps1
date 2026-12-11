@@ -27,6 +27,7 @@ param(
 )
 
 . (Join-Path $PSScriptRoot "TestHelpers.ps1")
+Clear-StaleTestHooks
 # -ForceBuild: forget what this session already built, so the first launch below rebuilds once. Runners started
 # from Run-AllTests.ps1 never get the switch themselves, so they reuse the build made there.
 if ($ForceBuild) { $global:EwEBuiltProjects = @{} }

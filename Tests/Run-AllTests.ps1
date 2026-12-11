@@ -29,6 +29,7 @@ if ($From) { $env:EWE_TEST_FROM = $From }
 if ($From) { Write-Host "Skipping every test until one whose name contains '$From'." -ForegroundColor Yellow }
 
 . (Join-Path $PSScriptRoot "TestHelpers.ps1")
+Clear-StaleTestHooks
 # -ForceBuild here clears the build cache once; every runner below then builds each platform at most once.
 if ($ForceBuild) { $global:EwEBuiltProjects = @{} }
 # Named distinctly from $runStopwatch, which every dot-sourced runner below declares for itself -
