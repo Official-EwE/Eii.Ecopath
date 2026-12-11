@@ -27,6 +27,11 @@
     diffing/restoring against later if ever needed - the one actually passed to the app is a
     separate copy one level up, since tests are expected to modify it.
 
+.PARAMETER WatchdogMinutes
+    The instance is killed by a separate watchdog process after this long (see Watchdog.ps1), so a
+    frozen app cannot block the run forever. Default 5, 0 = off. Raise it for tests that legitimately
+    keep one instance open longer.
+
 .PARAMETER MainWindowTimeoutSeconds
     How long to wait for the main window to appear before giving up. Default 90 - raise this if a
     slower machine needs more time (confirmed to matter in practice: 30s wasn't always enough).
@@ -46,6 +51,7 @@ param(
     [string]$SourceModelPath,
     [string]$WorkFolder,
     [int]$MainWindowTimeoutSeconds = 90,
+    [int]$WatchdogMinutes = 5,
     # For flows where the first window to appear is not the main window (e.g. a console or wizard): those
     # launches never reliably populate
     # $proc.MainWindowHandle at all within any reasonable timeout - the window that actually
@@ -123,6 +129,7 @@ if (-not (Test-Path $exePath)) {
 
 Write-Host "Starting: $exePath `"$workingModelPath`""
 $proc = Start-Process -FilePath $exePath -ArgumentList "`"$workingModelPath`"" -PassThru
+Start-InstanceWatchdog -ProcessId $proc.Id -Minutes $WatchdogMinutes
 
 # A "your model database will be updated to a newer version" confirmation can appear BEFORE
 # MainWindowHandle is even populated - a loop that only waits on that handle would hang/time out

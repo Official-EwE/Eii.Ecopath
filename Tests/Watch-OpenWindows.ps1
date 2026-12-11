@@ -35,7 +35,7 @@ if ($ProcessId) {
     Write-Host "Attached to existing PID $ProcessId."
 } else {
     Write-Host "Starting a fresh instance:"
-    $instance = & (Join-Path $PSScriptRoot "Start-TestInstance.ps1") -Platform $Platform
+    $instance = & (Join-Path $PSScriptRoot "Start-TestInstance.ps1") -Platform $Platform -WatchdogMinutes ([int][math]::Ceiling($DurationSeconds / 60) + 2)
     $proc = $instance.Process
     $ownInstance = $true
 }
