@@ -5,16 +5,11 @@
 
 # Click-Once directory
 publish/
-# EwE: Tools/*/Publish/ holds committed, out-of-band-built tool binaries (e.g. EwEImportHelper.exe,
-# Eii.Ecopath.Storage.Migrator's own published output) - see each tool's own README for the
-# build/publish workflow. Re-included here despite the "publish/" rule just above (that one is for
-# ASP.NET Click-Once output, an unrelated, unfortunate name collision with this convention).
-!Tools/*/Publish/
-!Tools/*/Publish/**
-# ...but *.pdb and *.xml (XML doc-comment files, dev-time-only like pdb - no runtime significance)
-# stay ignored here too - these lines come after the negation above and so take precedence over it.
-Tools/*/Publish/**/*.pdb
-Tools/*/Publish/**/*.xml
+# EwE: the tools under Tools\ are built from source by the app build (see Documentation\CODE_COMMENTS.md).
+# Never commit a leftover Publish\ folder or the tools' own build output.
+Tools/*/Publish/
+Tools/*/Source/bin/
+Tools/*/Source/obj/
 
 # User-specific files
 *.rsuser
