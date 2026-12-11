@@ -30,12 +30,8 @@ foreach ($p in $proj, $iss) { if (-not (Test-Path $p)) { throw "Not found: $p" }
 
 if (-not $global:EwEBuiltProjects) { $global:EwEBuiltProjects = @{} }  # shared with Start-TestInstance.ps1
 
-# EwEImportHelper has its own release process (committed binaries, see Tools\EwEImportHelper\README.md);
-# it is never built here. x64 builds only copy it from Publish\win-x86, so just check it is there.
-$helperExe = Join-Path $RepoRoot 'Tools\EwEImportHelper\Publish\win-x86\EwEImportHelper.exe'
-if ($Platform -contains 'x64' -and -not (Test-Path $helperExe)) {
-    throw "Missing $helperExe. Publish it per Tools\EwEImportHelper\README.md (or pull the committed binaries)."
-}
+# EwEImportHelper is built from source by the app build (Sources\ScientificInterface\BuildTools.targets, x64 only)
+# and needs the .NET 10 SDK; the output check below catches a missing helper.
 
 # Locate Inno Setup
 $exe = if ($Ide) { 'Compil32.exe' } else { 'ISCC.exe' }
@@ -64,7 +60,7 @@ foreach ($plat in $Platform) {
     if (-not (Test-Path (Join-Path $out 'ScientificInterface.exe'))) { throw "ScientificInterface.exe missing in $out" }
     if (-not (Get-ChildItem $out -Filter *.dll -ErrorAction SilentlyContinue)) { throw "No DLLs in $out" }
     if ($plat -eq 'x64' -and -not (Test-Path (Join-Path $out 'EwEImportHelper\EwEImportHelper.exe'))) {
-        throw "EwEImportHelper\EwEImportHelper.exe not in $out. Re-run with -ForceBuild to recopy it."
+        throw "EwEImportHelper\EwEImportHelper.exe not in $out. Re-run with -ForceBuild (not built with -p:SkipToolBuild=true?)."
     }
     foreach ($t in 'mdb2sqlite', 'migrator') {
         if (-not (Test-Path (Join-Path $out $t))) { Write-Warning "[$plat] tool folder '$t' not in output (SQLite branch only)." }
