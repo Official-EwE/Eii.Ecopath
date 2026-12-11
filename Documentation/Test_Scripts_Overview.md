@@ -11,11 +11,31 @@ well, so it runs as part of the full suite. Feature branches add their own secti
 
 ## 2. Tests by script
 
-`Run-AllTests.ps1` runs every runner in its list, in order, once per platform. The list is empty
-here; the runners are added together with the tests they contain.
+`Run-AllTests.ps1` runs every runner in its list, in order, once per platform. Runners are added together with the tests they contain.
 
 | Test | What it checks | Script | Est. time (x64) |
 |---|---|---|---|
+
+### Conversion tests (`Run-ConversionHandlingTests.ps1`)
+
+`Run-AllTests.ps1` runs these first. Estimated times are from the last full x64 log and include app start-up and shutdown. `n/a` marks tests that were not in the log (x86-only wizard tests).
+
+| Test | What it checks | Script | Est. time (x64) |
+|---|---|---|---|
+| Conversion: Gironde estuary.MDB imports successfully (Import-x64Helper) | Jet3 file converted through the x86 helper's console menu (x64 app). | `Run-ConversionHandlingTests.ps1` | ~34s |
+| Conversion: gulfmexico.MDB imports successfully (Import-x64Helper) | Same route; currently fails on a known import bug (SalinityForcingShapeID). | `Run-ConversionHandlingTests.ps1` | ~28s |
+| Conversion: Gironde estuary.MDB imports successfully (Import-Wizard32bitJet3) | Jet3 file imported through the in-process import wizard (x86 app only). | `Run-ConversionHandlingTests.ps1` | n/a |
+| Conversion: gulfmexico.MDB imports successfully (Import-Wizard32bitJet3) | Wizard route, x86 only. | `Run-ConversionHandlingTests.ps1` | n/a |
+| Conversion: Kenya, Lake Nakuru - 1972.mdb refers to EwE5 (TooOld-Jet3x64-confirmed) | Too-old Jet3 file shows the referral to EwE5 dialog on 64-bit. | `Run-ConversionHandlingTests.ps1` | ~11s |
+| Conversion: EcopathMSY.MDB refers to EwE5 (TooOld-DirectOpen) | Too-old file opened directly shows the referral dialog. | `Run-ConversionHandlingTests.ps1` | ~11s |
+| Conversion: EcopathBass - Ecopath.MDB imports the first model via the wizard (Import-WizardNonJet3) | First model of a multi-model file through the wizard; currently fails on a known bug (null Target). | `Run-ConversionHandlingTests.ps1` | ~23s |
+| Conversion: EcopathBeam2000 - Ecopath.MDB imports the second model via the wizard (Import-WizardNonJet3) | Second model of the same file through the wizard. | `Run-ConversionHandlingTests.ps1` | ~18s |
+| Conversion: GBR_Linked_ecosystem.MDB - first submodel imports via the helper (Import-x64Helper) | Linked-ecosystem file via the helper; currently fails on a known bug (EatEffBad). | `Run-ConversionHandlingTests.ps1` | ~33s |
+| Conversion: GBR_Linked_ecosystem.MDB - first submodel imports via the wizard (Import-Wizard32bitJet3) | Wizard route, x86 only. | `Run-ConversionHandlingTests.ps1` | n/a |
+
+### Run-ConversionTests.ps1 (generic sweep)
+
+Not a fixed list: it classifies every legacy `.mdb` in a folder (Jet3 or not, Ecopath version, number of models) and runs one conversion test per model. By default it is headless and converts through the helper's import mode; with `-Ui` it drives the real app. It is separate from `Run-AllTests.ps1`. Run time depends on the folder and was not in the log.
 
 ## 3. Command-line arguments
 
@@ -29,6 +49,10 @@ Not every script accepts every argument; the table covers the scripts as a group
 | `-From "text"` | string | Skip every test until the first whose name contains the text, then run it and everything after. |
 | `-PauseOnFailure` | switch | After a failing test, wait for Enter before continuing, so you can inspect the screen. Also turns the watchdog off. |
 | `-MainWindowTimeoutSeconds` | number (default 90) | How long each app instance waits for its main window before giving up. |
+| `-ModelsFolder` | path | Run-ConversionTests: folder of legacy .mdb files (asked for, and remembered, if omitted). |
+| `-Recurse` | switch | Run-ConversionTests: also pick up .mdb files in subfolders. |
+| `-PlanOnly` | switch | Run-ConversionTests: classify the files and print the plan without running any test. |
+| `-Ui` | switch | Run-ConversionTests: drive the real app instead of the default headless conversion (slow, one app instance per model). |
 | `-RepoRoot` | path | Repository root; defaults to the folder above Tests. |
 | `-ForceBuild` | switch | Rebuild even if this PowerShell session already built the app. |
 
@@ -85,6 +109,26 @@ Stop and wait for Enter after each failure:
 
 ```powershell
 .\Tests\Run-AllTests.ps1 -Platforms x64 -PauseOnFailure
+```
+
+### Run-ConversionTests.ps1 (separate from Run-AllTests)
+
+Show the plan for a folder of legacy models without running anything:
+
+```powershell
+.\Tests\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -PlanOnly
+```
+
+Headless conversion of every model in the folder, including subfolders:
+
+```powershell
+.\Tests\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -Recurse
+```
+
+Drive the real x86 app for one model only:
+
+```powershell
+.\Tests\Run-ConversionTests.ps1 -ModelsFolder D:\Downloads\EwE5Databases -Ui -Platform x86 -Only "Gironde"
 ```
 
 ### A single runner
