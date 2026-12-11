@@ -253,6 +253,7 @@ function Invoke-Test {
     $script:PendingDialogChecks = [System.Collections.Generic.List[object]]::new()
     $script:PausedForCurrentFailure = $false
     $script:TestErrorBaseline = $Error.Count
+    $watchdogLinesBefore = (Get-WatchdogLogLines).Count
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     try {
         & $TestBody
@@ -271,9 +272,13 @@ function Invoke-Test {
         Write-Host "PASS ($($sw.ElapsedMilliseconds) ms)" -ForegroundColor Green
     } catch {
         $sw.Stop()
-        Add-TestResult -Name $Name -Result "FAIL" -DurationMs $sw.ElapsedMilliseconds -Reason $_.Exception.Message
-        Write-Host "FAIL ($($sw.ElapsedMilliseconds) ms): $($_.Exception.Message)" -ForegroundColor Red
-        Wait-OnTestFailure -Reason $_.Exception.Message
+        $failReason = $_.Exception.Message
+        # An instance the watchdog had to kill shows up in the test only as a generic error: say why.
+        $watchdogKills = @(Get-WatchdogLogLines | Select-Object -Skip $watchdogLinesBefore)
+        if ($watchdogKills.Count -gt 0) { $failReason = "$failReason [$($watchdogKills -join '; ')]" }
+        Add-TestResult -Name $Name -Result "FAIL" -DurationMs $sw.ElapsedMilliseconds -Reason $failReason
+        Write-Host "FAIL ($($sw.ElapsedMilliseconds) ms): $failReason" -ForegroundColor Red
+        Wait-OnTestFailure -Reason $failReason
         # Printed separately from the one-line summary above, and wrapped in its own try/catch:
         # for a genuine recursion bug (e.g. "call depth overflow") or any other real engine/COM
         # exception, ScriptStackTrace is exactly what pinpoints which function was calling which -
@@ -592,6 +597,33 @@ function Write-InstanceStarted {
     Write-Host "[PID $ProcessId] Started ($Label)" -ForegroundColor DarkCyan
 }
 
+# Watchdog log, appended to by Watchdog.ps1 when it has to kill an instance.
+function Get-WatchdogLogPath { Join-Path $env:TEMP "EwE-TestRun\watchdog.log" }
+
+function Get-WatchdogLogLines {
+    $log = Get-WatchdogLogPath
+    if (Test-Path $log) { @(Get-Content $log) } else { @() }
+}
+
+# Starts a hidden Watchdog.ps1 for an instance: kills it (and its children) after the time limit, so a
+# frozen app cannot leave the run blocked in a UI Automation call. Default 5 minutes per instance, a
+# runner with longer legitimate waits passes more (0 = off). EWE_TEST_WATCHDOG_MINUTES overrides the
+# default; -PauseOnFailure turns it off, since a paused app is left open on purpose.
+function Start-InstanceWatchdog {
+    param(
+        [Parameter(Mandatory = $true)][int]$ProcessId,
+        [int]$Minutes = 5
+    )
+    if ($env:EWE_TEST_WATCHDOG_MINUTES) { $Minutes = [int]$env:EWE_TEST_WATCHDOG_MINUTES }
+    if ($Minutes -le 0 -or $env:EWE_TEST_PAUSE_ON_FAIL -eq "1") { return }
+    $hostExe = (Get-Process -Id $PID).Path
+    $script = Join-Path $PSScriptRoot "Watchdog.ps1"
+    $log = Get-WatchdogLogPath
+    Start-Process -FilePath $hostExe -WindowStyle Hidden -ArgumentList @(
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$script`"",
+        "-ProcessId", $ProcessId, "-TimeoutSeconds", ($Minutes * 60), "-LogPath", "`"$log`"") | Out-Null
+}
+
 function Stop-TestInstance {
     param([Parameter(Mandatory = $true)][int]$ProcessId, [Parameter(Mandatory = $true)][string]$Label)
     # A failure is propagating (a test's own finally/cleanup is stopping the app): pause first, so the
@@ -662,11 +694,13 @@ function Start-InstanceOnExistingModel {
         [Parameter(Mandatory = $true)][string]$ModelPath,
         [string]$Platform = "x64",
         [string]$Configuration = "Debug",
-        [int]$MainWindowTimeoutSeconds = 90
+        [int]$MainWindowTimeoutSeconds = 90,
+        [int]$WatchdogMinutes = 5
     )
     $exePath = Join-Path $RepoRoot "Sources\ScientificInterface\bin\$Platform\$Configuration\net48\ScientificInterface.exe"
     if (-not (Test-Path $exePath)) { throw "Built exe not found: $exePath" }
     $proc = Start-Process -FilePath $exePath -ArgumentList "`"$ModelPath`"" -PassThru
+    Start-InstanceWatchdog -ProcessId $proc.Id -Minutes $WatchdogMinutes
     Wait-ForMainWindow -Proc $proc -TimeoutSeconds $MainWindowTimeoutSeconds
     $proc
 }
