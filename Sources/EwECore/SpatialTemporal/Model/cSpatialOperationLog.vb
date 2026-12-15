@@ -243,7 +243,9 @@ Namespace SpatialData
                 sb.AppendLine("Output" + sep + sep + Me.m_msgCurrent.Hyperlink)
             End If
 
-            'cLog.WriteTextToFile(Me.m_strLogFileName, sb, Me.m_bLogStarted)
+            Using writer As New StreamWriter(Me.m_strLogFileName, Me.m_bLogStarted)
+                writer.WriteLine(sb.ToString())
+            End Using
             Me.m_bLogStarted = True
 
         End Sub
