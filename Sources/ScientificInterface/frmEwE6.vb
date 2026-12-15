@@ -1471,8 +1471,8 @@ Public Class frmEwE6
         ' Get compatibility
         comp = cDataSourceFactory.GetCompatibility(strFileName, access)
 
-        ' Has access problems?
-        If (access <> eDatasourceAccessType.Opened) Then
+        ' Has access problems? A too-old file that could not be opened (64-bit Jet3) is reported below.
+        If (access <> eDatasourceAccessType.Opened) AndAlso (comp <> cEwEDatabase.eCompatibilityTypes.TooOld) Then
             ' #Yes: report access error
             Me.ReportFileAccessError(access, strFileName)
             Return cEwEDatabase.eCompatibilityTypes.Unknown

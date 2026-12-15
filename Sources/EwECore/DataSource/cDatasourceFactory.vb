@@ -113,11 +113,18 @@ Namespace DataSources
                 Case eDataSourceTypes.Access2007, eDataSourceTypes.Access2003, eDataSourceTypes.AccessVsSqlite
 
                     If File.Exists(strDatabase) Then
-                        Dim db As New cEwEAccessDatabase()
-                        access = db.Open(strDatabase)
-                        If (access = eDatasourceAccessType.Opened) Then
-                            comp = db.Compatibility
-                            db.Close()
+                        If cSystemUtils.Is64BitProcess() AndAlso cEwEAccessDatabase.IsLegacyJetFormat(strDatabase) Then
+                            ' Jet3 (Ecopath 5): there is no 64-bit Jet provider and ACE cannot open it. Report
+                            ' it as too old right away, instead of failing to open it.
+                            comp = cEwEDatabase.eCompatibilityTypes.TooOld
+                            access = eDatasourceAccessType.Failed_UnknownType
+                        Else
+                            Dim db As New cEwEAccessDatabase()
+                            access = db.Open(strDatabase)
+                            If (access = eDatasourceAccessType.Opened) Then
+                                comp = db.Compatibility
+                                db.Close()
+                            End If
                         End If
                     Else
                         access = eDatasourceAccessType.Failed_FileNotFound
