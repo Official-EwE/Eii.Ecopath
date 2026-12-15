@@ -247,7 +247,7 @@ function Convert-Fixture {
     $core = Open-Model -Path $AccessCopy
     try { $accessCounts = Get-TableCounts -Core $core } finally { Close-Model $core }
     $out = [IO.Path]::ChangeExtension($AccessCopy, ".ewesqlite")
-    Invoke-EwEStatic 'cMdb2SqliteConverter' 'ConvertMdbToSqlite' ($AccessCopy, $out)
+    Invoke-EwEStatic 'cMdb2SqliteConverter' 'ConvertMdbToSqlite' ($AccessCopy, $out, $null)
     [pscustomobject]@{ SqlitePath = $out; AccessCounts = $accessCounts }
 }
 
@@ -286,7 +286,7 @@ foreach ($fx in $fixtures) {
         Write-Host ("    Source '{0}' ({1}) -> '{2}'" -f $fx.Name, $fx.Extension, (Split-Path -Leaf $c.SqlitePath)) -ForegroundColor Cyan
     }
 
-    Invoke-Test "1.18 - '$($fx.Name)': the converted .ewesqlite is detected as Sqlite and opens (redirect itself is UI-only, see Run-ConversionHandlingTests)" {
+    Invoke-Test "1.18 - '$($fx.Name)': the converted .ewesqlite is detected as Sqlite and opens" {
         $c = Get-ConvertedFixture -Fixture $fx
         $accessCopy = [IO.Path]::ChangeExtension($c.SqlitePath, [IO.Path]::GetExtension($fx.Name))
         $type = (Invoke-EwEStatic 'cDataSourceFactory' 'GetSupportedType' @($c.SqlitePath)).ToString()
@@ -453,7 +453,7 @@ Invoke-Test "1.20 - Conversion with the mdb2sqlite folder missing gives a clear 
     Rename-Item $tool $hidden
     try {
         $msg = $null
-        try { Invoke-EwEStatic 'cMdb2SqliteConverter' 'ConvertMdbToSqlite' ($copy, ([IO.Path]::ChangeExtension($copy, ".ewesqlite"))) } catch { $msg = $_.Exception.ToString() }
+        try { Invoke-EwEStatic 'cMdb2SqliteConverter' 'ConvertMdbToSqlite' ($copy, ([IO.Path]::ChangeExtension($copy, ".ewesqlite")), $null) } catch { $msg = $_.Exception.ToString() }
         Assert-True ($null -ne $msg) "No error although mdb2sqlite.exe is missing."
         Assert-True ($msg -match "mdb2sqlite\.exe not found") "Unexpected error (expected a clear 'mdb2sqlite.exe not found'): $msg"
     } finally { Rename-Item $hidden $tool }
