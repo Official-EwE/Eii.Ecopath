@@ -37,6 +37,8 @@ Runners: `Run-StagingTests.ps1`, `Run-CrashRecoveryTests.ps1`, `Run-MultiInstanc
 | 6.2 - Save As onto a path another instance already has open | Save As onto a file another instance has open, including the Windows overwrite prompt and the lock-contention dialog. | `Run-MultiInstanceTests.ps1` | ~45s |
 | 1.3 - A caller that never sets EnableLocalStaging creates no working copy | Headless EwECore caller with staging off must not create any staged copy. | `Run-NoStagingCallerTests.ps1` | ~5s |
 
+**Sum of the timed tests: about 9 minutes 47 seconds on x64**; the 6.2 figure comes from a run that waited for a timeout, so a passing run is likely a bit faster.
+
 The DEBUG build of the app has a test hook: while `%TEMP%\EwE_TestWaitBeforePublish.flag` exists, every Save pauses for up to 5 minutes (test 2.1 uses it to kill the app mid-save). Each staging runner deletes stale flag files when it starts (`Clear-StaleTestHooks`), because a leftover flag from an aborted run would freeze the first Save of the next run.
 
 ### SQLite tests (`Run-SqliteTests.ps1`)

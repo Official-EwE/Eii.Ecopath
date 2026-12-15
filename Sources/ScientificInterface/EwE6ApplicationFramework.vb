@@ -427,7 +427,7 @@ Module EwE6ApplicationFramework
 #End If
 
         Dim credentials As New LokiCredentials With {
-            .Login = "1852914",
+            .Login = "ewe",
             .Password = My.Settings.GrafanaLokiToken
         }
 
@@ -448,22 +448,35 @@ Module EwE6ApplicationFramework
         ' Configure the remote logger.
         Dim remoteConfiguration As New LoggerConfiguration()
 
-        remoteConfiguration.MinimumLevel.Error()
+        remoteConfiguration.MinimumLevel.Information()
         remoteConfiguration.Enrich.WithProperty("InstallationId", installationId)
         remoteConfiguration.Enrich.WithProperty("SessionId", sessionId)
 
-        remoteConfiguration.WriteTo.GrafanaLoki("https://logs-prod-012.grafana.net", credentials:=credentials, labels:=labels)
+        remoteConfiguration.WriteTo.GrafanaLoki("https://logs.ecopath.org", credentials:=credentials, labels:=labels)
 
         m_lokiLogger = remoteConfiguration.CreateLogger()
 
-        ' Construct the sanitizing infrastructure.
-        Dim eventSanitizer As New LogEventSanitizer(Environment.UserName)
-        Dim sanitizingSink As New SanitizingSink(m_lokiLogger, eventSanitizer)
+        ConfigureRemoteForwarding(configuration, m_lokiLogger, New LogEventSanitizer(Environment.UserName),
+                                  Function() My.Settings.SendAnonymousDiagnostics)
 
-        ' Forward errors only when the user has enabled diagnostics.
+    End Sub
+
+    Friend Sub ConfigureRemoteForwarding(configuration As LoggerConfiguration, remoteLogger As Serilog.ILogger,
+                                         sanitizer As LogEventSanitizer, diagnosticsEnabled As Func(Of Boolean))
+
+        Dim sanitizingSink As New SanitizingSink(remoteLogger, sanitizer)
         configuration.WriteTo.Conditional(
-            Function(logEvent) My.Settings.SendAnonymousDiagnostics,
-                Sub(sink) sink.Sink(sanitizingSink, restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
+            Function(logEvent)
+                If Not diagnosticsEnabled() Then Return False
+                If logEvent.Level >= Serilog.Events.LogEventLevel.Error Then Return True
+
+                Dim usageValue As Serilog.Events.LogEventPropertyValue = Nothing
+                Return logEvent.Level >= Serilog.Events.LogEventLevel.Information AndAlso
+                    logEvent.Properties.TryGetValue("UsageEvent", usageValue) AndAlso
+                    TypeOf usageValue Is Serilog.Events.ScalarValue AndAlso
+                    Object.Equals(DirectCast(usageValue, Serilog.Events.ScalarValue).Value, True)
+            End Function,
+            Sub(sink) sink.Sink(sanitizingSink, restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Information))
 
     End Sub
 

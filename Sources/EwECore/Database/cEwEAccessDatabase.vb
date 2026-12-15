@@ -288,7 +288,7 @@ Namespace Database
                 ' working copy to protect the eventual Save from cloud-sync
                 ' interference. There is no lock of any kind here -
                 ' multi-user/multi-session protection was removed entirely
-                ' as a deliberate product decision;
+                ' as a deliberate product decision.
                 '
                 ' A caller-requested read-only open (the older/incompatible
                 ' DB version case - the only remaining use of bReadOnly),

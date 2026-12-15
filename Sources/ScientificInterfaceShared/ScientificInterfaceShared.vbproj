@@ -600,7 +600,7 @@
   <ItemGroup>
     <PackageReference Include="CsvHelper" Version="33.1.0" />
     <PackageReference Include="EPPlus" Version="8.7.1" />
-    <PackageReference Include="System.Resources.Extensions" Version="10.0.13" />
+    <PackageReference Include="System.Resources.Extensions" Version="11.0.1" />
   </ItemGroup>
   <Target Name="BeforeBuild"></Target>
   <Target Name="AfterBuild">
