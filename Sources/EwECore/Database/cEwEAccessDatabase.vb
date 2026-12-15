@@ -30,25 +30,29 @@ Namespace Database
 
         ''' <summary>A connection to an OleDb database, if any.</summary>
         Public m_conn As OleDbConnection = Nothing
-        ''' <summary>The connection string to connect to a MDB database.</summary>
-        Private m_strConnectionMDB As String = "Provider=Microsoft.Jet.OLEDB.4.0; Data Source={0};Mode=Share Exclusive;"
+        ''' <summary>
+        ''' The connection string to connect to a MDB database. No longer
+        ''' opened in exclusive mode - multi-user/multi-session protection
+        ''' was removed entirely as a deliberate product decision (a
+        ''' concurrent open by another session is now the user's own
+        ''' responsibility to avoid).
+        ''' </summary>
+        Private m_strConnectionMDB As String = "Provider=Microsoft.Jet.OLEDB.4.0; Data Source={0};"
         ' Download from http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=13255.
         ' only works if office is 64 bit too. To detect
-        ' To determine if office 2010 is 32 bit or 64 bit, we could check a registry key named 
+        ' To determine if office 2010 is 32 bit or 64 bit, we could check a registry key named
         ' bitness. For more information, please refer to this article: http://technet.microsoft.com/en-us/library/ee681792.aspx.
-        ' Also here is a resource with a same question you could refer to: 
+        ' Also here is a resource with a same question you could refer to:
         ' Detect whether Office 2010 is 32bit or 64bit via the registry (http://stackoverflow.com/questions/2203980/detect-whether-office-2010-is-32bit-or-64bit-via-the-registry).
-        ''' <summary>The connection string to connect to a ACCDB database.</summary>
-        Private m_strConnectionACCDB As String = "Provider=Microsoft.ACE.OLEDB.12.0;Mode=Share Exclusive;Data Source={0};"
-
-        '17-Jul-2025 Connection string without Exclusive opening mode
-        'This is needed for running the console on multiple instances of the same model with different data.
-        'Right now it has to be switched on in code(obviously).
-        'Private m_strConnectionACCDB As String = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source={0};"
+        ''' <summary>
+        ''' The connection string to connect to a ACCDB database. No longer
+        ''' opened in exclusive mode - see m_strConnectionMDB's own doc
+        ''' comment above.
+        ''' </summary>
+        Private m_strConnectionACCDB As String = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source={0};"
 
         ''' <summary>File name to access database.</summary>
         Private m_strFileName As String = ""
-        Private ReadOnly m_logger As ILogger = LoggingContext.CreateLogger(Of cEwEAccessDatabase)()
 
 #End Region ' Private vars
 
@@ -146,9 +150,7 @@ Namespace Database
                 Optional bOverwrite As Boolean = False,
                 Optional databaseType As eDataSourceTypes = eDataSourceTypes.NotSet) As eDatasourceAccessType
 
-            Dim datResult As eDatasourceAccessType = eDatasourceAccessType.Success
             Dim strDatabaseFrom As String = Me.Name
-            Dim bSucces As Boolean = True
 
             If databaseType = eDataSourceTypes.NotSet Then
                 databaseType = cDataSourceFactory.GetSupportedType(strDatabaseTo)
@@ -160,33 +162,44 @@ Namespace Database
                 Return eDatasourceAccessType.Failed_TransferTypes
             End If
 
-            Me.Close()
+            If File.Exists(strDatabaseTo) AndAlso Not bOverwrite Then Return eDatasourceAccessType.Failed_CannotSave
 
-            ' Test if we can create a new DB at the intended location
-            datResult = Me.Create(strDatabaseTo, strModelName, bOverwrite)
+            If Not String.IsNullOrEmpty(Me.m_strLocalWorkingCopyPath) Then
 
-            ' Success?
-            If (datResult = eDatasourceAccessType.Success) Then
-
-                ' #Yes: this is painful... File Copy the current DB on top of the newly created DB
-                Try
-                    ' Can copy database from old to new MDB?
-                    System.IO.File.Copy(strDatabaseFrom, strDatabaseTo, True)
-                Catch ex As Exception
-                    ' #Failure
-                    datResult = eDatasourceAccessType.Failed_CannotSave
-                End Try
-
-                datResult = Me.Open(strDatabaseTo, databaseType)
-                'Able to open?
-                If datResult = eDatasourceAccessType.Opened Then
-                    ' #Yes: Fix model name after copying
-                    Me.Execute(cStringUtils.Localize("UPDATE EcopathModel SET NAME='{0}' WHERE (ModelID=1)", strModelName))
-                Else
-                    ' #No: Open ye olde database
-                    Me.Open(strDatabaseFrom)
+                ' Staged: keep working on the same working copy and only re-target where it publishes to. Nothing is
+                ' closed or reopened, so a failure leaves this session exactly as it was (still targeting the
+                ' original, still modified), and the caller can simply retry.
+                Dim strOldTarget As String = Me.m_strRealFilePath
+                Me.m_strRealFilePath = strDatabaseTo
+                If Not Me.PublishLocalCopyToSource() Then
+                    Me.m_strRealFilePath = strOldTarget
+                    m_logger.LogError("SaveAs('{0}'): cannot publish the working copy there.", strDatabaseTo)
+                    Return eDatasourceAccessType.Failed_CannotSave
                 End If
+                Me.m_strFileName = strDatabaseTo
+                Me.Execute(cStringUtils.Localize("UPDATE EcopathModel SET NAME='{0}' WHERE (ModelID=1)", strModelName))
+                Return eDatasourceAccessType.Success
             End If
+
+            ' Not staged: the connection is bound to the file itself, so copy it and reconnect to the copy.
+            Try
+                If Not String.Equals(strDatabaseFrom, strDatabaseTo, StringComparison.OrdinalIgnoreCase) Then
+                    File.Copy(strDatabaseFrom, strDatabaseTo, True)
+                End If
+            Catch ex As Exception
+                m_logger.LogError(ex, "SaveAs('{0}'): cannot copy '{1}': {2}", strDatabaseTo, strDatabaseFrom, ex.Message)
+                Return eDatasourceAccessType.Failed_CannotSave
+            End Try
+
+            Me.Close()
+            Dim datResult As eDatasourceAccessType = Me.Open(strDatabaseTo, databaseType)
+            If datResult = eDatasourceAccessType.Opened Then
+                Me.Execute(cStringUtils.Localize("UPDATE EcopathModel SET NAME='{0}' WHERE (ModelID=1)", strModelName))
+            Else
+                m_logger.LogError("SaveAs('{0}'): cannot open the copy ({1}), reopening the original.", strDatabaseTo, datResult)
+                Me.Open(strDatabaseFrom)
+            End If
+
             Return datResult
 
         End Function
@@ -220,6 +233,30 @@ Namespace Database
                 ' Return eDatasourceAccessType.Failed_ReadOnly
             End If
 
+            Dim strEffectivePath As String = strDatabase
+
+            If Not bReadOnly AndAlso cEwEDatabase.EnableLocalStaging Then
+                ' Write-intent open, with staging enabled: stages a local
+                ' working copy to protect the eventual Save from cloud-sync
+                ' interference. There is no lock of any kind here -
+                ' multi-user/multi-session protection was removed entirely
+                ' as a deliberate product decision.
+                '
+                ' A caller-requested read-only open (the older/incompatible
+                ' DB version case - the only remaining use of bReadOnly),
+                ' OR any caller that hasn't opted into EnableLocalStaging
+                ' at all (e.g. EwERunConsole - see EnableLocalStaging's own
+                ' doc comment), needs none of this: connects directly to
+                ' the real file below, exactly as before this whole
+                ' feature existed.
+                Try
+                    strEffectivePath = Me.StageLocalWorkingCopy(strDatabase)
+                Catch ex As Exception
+                    m_logger.LogError(ex, "cEwEAccessDatabase.Open('{0}') failed to stage a local working copy: {1}", strDatabase, ex.Message)
+                    Return eDatasourceAccessType.Failed_Unknown
+                End Try
+            End If
+
             ' Need to auto-detect database type?
             If databaseType = eDataSourceTypes.NotSet Then
                 ' #Yes: auto-detect
@@ -229,12 +266,14 @@ Namespace Database
             Me.m_conn = New OleDbConnection()
 
             Do
-                ' Assemble connection string
+                ' Assemble connection string - against the local working
+                ' copy for a write-intent open, or the real file directly
+                ' for a read-only open (see above).
                 Select Case databaseType
                     Case eDataSourceTypes.Access2003
-                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionMDB, strDatabase)
+                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionMDB, strEffectivePath)
                     Case eDataSourceTypes.Access2007
-                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionACCDB, strDatabase)
+                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionACCDB, strEffectivePath)
                     Case eDataSourceTypes.NotSet
                         Me.m_conn.ConnectionString = ""
                         datResult = eDatasourceAccessType.Failed_UnknownType
@@ -253,7 +292,7 @@ Namespace Database
                         Me.m_conn.Open()
                         ' Set status
                         datResult = eDatasourceAccessType.Opened
-                        ' All well: store file name
+                        ' All well: store file name - the REAL path, not the working copy
                         Me.m_strFileName = strDatabase
 
                     Catch ex As OleDbException
@@ -286,6 +325,10 @@ Namespace Database
 
             Loop Until bTryAgain = False
 
+            If datResult <> eDatasourceAccessType.Opened Then
+                Me.CleanUpLocalWorkingCopy()
+            End If
+
             Return datResult
 
         End Function
@@ -312,6 +355,8 @@ Namespace Database
                 Me.m_conn.Dispose()
                 Me.m_conn = Nothing
             End If
+
+            Me.CleanUpLocalWorkingCopy() ' no-op if this session never staged one (a genuine read-only open)
 
             ' Clear file name
             Me.m_strFileName = ""
@@ -495,7 +540,14 @@ Namespace Database
             ' Cannot compact when connected
             Debug.Assert(Me.IsConnected = False)
 
+            ' With staging on, compact a local working copy and publish it back, so DAO never writes to the real
+            ' (possibly cloud-synced) file; the same copy, publish and retry path as Save.
+            Dim bStaged As Boolean = bCompactToOriginal AndAlso cEwEDatabase.EnableLocalStaging
+            Dim strCompactSource As String = strFileFrom
+
             Try
+
+                If bStaged Then strCompactSource = Me.StageLocalWorkingCopy(strFileFrom)
 
                 ' #Yes: try to compact
                 Dim strDBToOrg As String = strFileTo
@@ -514,11 +566,11 @@ Namespace Database
                 End If
 
                 ' Set up connections
-                strConnectionFrom = cStringUtils.Localize(strConnection, strFileFrom)
+                strConnectionFrom = cStringUtils.Localize(strConnection, strCompactSource)
                 strConnectionTo = cStringUtils.Localize(strConnection, strFileTo)
 
                 ' Attempt to Compact
-                result = comp.Compact(strFileFrom, strConnectionFrom, strFileTo, strConnectionTo)
+                result = comp.Compact(strCompactSource, strConnectionFrom, strFileTo, strConnectionTo)
                 ' Is successful?
                 If (result <> eDatasourceAccessType.Success) Then
                     ' #No: report compact failure
@@ -529,16 +581,21 @@ Namespace Database
                 If File.Exists(strFileTo) Then
                     ' #Yes: Need to copy from temp location?
                     If (bCompactToOriginal) Then
-                        ' #Yes: Overwrite original db with compacted db
-                        File.Copy(strFileTo, strDBToOrg, True)
+                        ' #Yes: Overwrite original db (or its working copy, then publish) with compacted db
+                        File.Copy(strFileTo, If(bStaged, strCompactSource, strDBToOrg), True)
                         ' Delete temp location compacted database
                         File.Delete(strFileTo)
+                        If bStaged AndAlso Not Me.PublishLocalCopyToSource() Then
+                            Return eDatasourceAccessType.Failed_CannotSave
+                        End If
                     End If
                 End If
                 Return eDatasourceAccessType.Success
 
             Catch ex As Exception
-                ' Wow
+                m_logger.LogError(ex, "Compact('{0}') failed: {1}", strFileFrom, ex.Message)
+            Finally
+                If bStaged Then Me.CleanUpLocalWorkingCopy()
             End Try
 
             Return eDatasourceAccessType.Failed_Unknown
