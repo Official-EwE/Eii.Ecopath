@@ -116,6 +116,11 @@ Stop and wait for Enter after each failure:
 
 ### A single runner
 
+Only the tests of one runner whose name contains 4.3:
+
+```powershell
+.\Tests\Run-<Name>Tests.ps1 -Platform x64 -Only "4.3"
+```
 Only the crash and cleanup tests whose name contains 4.3:
 
 ```powershell
