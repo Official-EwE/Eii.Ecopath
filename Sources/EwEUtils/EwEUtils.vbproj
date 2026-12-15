@@ -8,6 +8,9 @@
         <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
         <AssemblyName>EwEUtils</AssemblyName>
         <RootNamespace>EwEUtils</RootNamespace>
+        <AssemblyTitle>EwEUtils</AssemblyTitle>
+        <Product>EwEUtils</Product>
+        <Copyright>Copyright © 2005</Copyright>
         <RuntimeIdentifiers>win-x86;win-x64;linux-x64</RuntimeIdentifiers>
         <DebugType>portable</DebugType>
         <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
@@ -134,8 +137,8 @@
         </None>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.13" />
-        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.13" />
-        <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.13" />
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Windows.Compatibility" Version="11.0.1" />
     </ItemGroup>
 </Project>

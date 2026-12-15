@@ -517,6 +517,16 @@ function Set-SafeRestorableEdit {
     Start-Sleep -Milliseconds 300
 }
 
+# Polls the staging folder for Temp*-prefixed working copies (any extension - CONFIRMED this
+# session that the staged copy keeps the source file's own extension, not normalized to .eweaccdb).
+# Files only (-File): the legacy-import launcher's own "TempImport.<guid>" work FOLDERS live in the same
+# folder and are a different mechanism (cLegacyImportLauncher), not staged model working copies.
+function Get-StagedCopies {
+    $stagingDir = Join-Path $env:LocalAppData "Ecopath with Ecosim\DBs"
+    if (-not (Test-Path $stagingDir)) { return @() }
+    Get-ChildItem -Path $stagingDir -Filter "Temp*" -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -ne ".ldb" }
+}
+
 # Waits for a just-started process's main window, handling the "your model database will be
 # updated to a newer version" confirmation along the way if it appears - it can show up BEFORE
 # MainWindowHandle is even populated, so a caller that only waits on that handle would hang with
@@ -695,13 +705,26 @@ function Start-InstanceOnExistingModel {
     $proc
 }
 
+# Deletes the pre-publish test-hook flag files a killed or aborted run can leave in %TEMP%. cCore.vb's
+# DEBUG hook pauses EVERY Save, in any instance, for as long as the .flag exists (up to 5 minutes), so a
+# stale one freezes the first test that saves. Called at the start of each runner that saves; test 2.1
+# creates (and deletes) its own flag after that.
+function Clear-StaleTestHooks {
+    Remove-Item (Join-Path $env:TEMP "EwE_TestWaitBeforePublish.*") -Force -ErrorAction SilentlyContinue
+}
+
 # Removes the one shared %TEMP%\EwE-TestRun\ parent folder this toolkit's own scripts write
 # everything under (each run gets its own subfolder/file there - test-run folders, Save As targets,
 # lock-job ready flags) - meant to be called once at the end of each runner. One shared parent,
 # deleted whole, rather than a wildcard match against several separately-named top-level items - any
 # artifact this toolkit creates lives under this one root, so nothing else needs listing here. The
-# Files the app itself looks for in %TEMP% (test hooks) are not under this root and are the tests' to delete.
-# -ErrorAction SilentlyContinue: a folder still locked by a lingering process is skipped quietly, not an error.
+# one exception is EwE_TestWaitBeforePublish.flag/.ack, which is hardcoded into cCore.vb's own DEBUG
+# hook (production code, not ours to rename or relocate for a cleanup convention) - its own test
+# already deletes it explicitly in a finally block, so it was never relying on this cleanup anyway.
+# Deliberately does NOT touch %LocalAppData%\Ecopath with Ecosim\DBs\ - that's the real app's own
+# shared staging folder, not scratch space these tests own, and a genuinely active session elsewhere
+# on the machine could have a legitimate file there. -ErrorAction SilentlyContinue: a folder still
+# locked by a lingering process is skipped quietly, not an error.
 function Clear-TestArtifacts {
     $root = Join-Path $env:TEMP "EwE-TestRun"
     if (Test-Path $root) {
@@ -1039,6 +1062,18 @@ function Assert-NoNewDialogs {
         }) -join "; "
         throw "Unexpected NEW window(s) appeared since the baseline: $details"
     }
+}
+
+function Wait-ForStagedCopy {
+    param([int]$TimeoutSeconds = 30)
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    $copies = @()
+    while ((Get-Date) -lt $deadline) {
+        $copies = Get-StagedCopies
+        if ($copies.Count -gt 0) { break }
+        Start-Sleep -Milliseconds 300
+    }
+    $copies
 }
 
 # ===========================================================================

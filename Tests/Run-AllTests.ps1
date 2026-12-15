@@ -29,6 +29,7 @@ if ($From) { $env:EWE_TEST_FROM = $From }
 if ($From) { Write-Host "Skipping every test until one whose name contains '$From'." -ForegroundColor Yellow }
 
 . (Join-Path $PSScriptRoot "TestHelpers.ps1")
+Clear-StaleTestHooks
 # -ForceBuild here clears the build cache once; every runner below then builds each platform at most once.
 if ($ForceBuild) { $global:EwEBuiltProjects = @{} }
 # Named distinctly from $runStopwatch, which every dot-sourced runner below declares for itself -
@@ -39,8 +40,14 @@ $overallStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 # Runners, in run order. Feature branches add their own Run-*.ps1 under their marker line.
 $runners = @(
     # conversion runners (first: Run-ConversionHandlingTests asks once for the models folder, so the run is unattended after)
-    "Run-ConversionHandlingTests.ps1"
+    "Run-ConversionHandlingTests.ps1",
     # staging runners
+    "Run-StagingTests.ps1",
+    "Run-CrashRecoveryTests.ps1",
+    "Run-MultiInstanceTests.ps1",
+    "Run-NoStagingCallerTests.ps1",
+    # SQLite storage runner
+    "Run-SqliteTests.ps1"
 )
 
 foreach ($platform in $Platforms) {

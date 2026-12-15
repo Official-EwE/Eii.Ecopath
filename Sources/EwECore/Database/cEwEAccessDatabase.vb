@@ -1,6 +1,6 @@
 ' SPDX-License-Identifier: EUPL-1.2
 ' This file is part of Ecopath with Ecosim (EwE).
-' Copyright © 1991– Ecopath International Initiative (EII)
+' Copyright Â© 1991â€“ Ecopath International Initiative (EII)
 
 Imports System.Data.OleDb
 Imports System.Globalization
@@ -15,12 +15,12 @@ Namespace Database
 
     ''' =======================================================================
     ''' <summary>
-    ''' Database class specialized for storing and writing EwE data to Microsoft 
+    ''' Database class specialized for storing and writing EwE data to Microsoft
     ''' Access databases.
     ''' </summary>
     ''' <remarks>
     ''' This class wraps Microsoft Access specifics such as connection
-    ''' strings, deals with deficiencies in the SQL implementation of Bill's 
+    ''' strings, deals with deficiencies in the SQL implementation of Bill's
     ''' beast, and provides default field values from the Access DB schema.
     ''' </remarks>
     ''' =======================================================================
@@ -31,68 +31,33 @@ Namespace Database
 
         ''' <summary>A connection to an OleDb database, if any.</summary>
         Public m_conn As OleDbConnection = Nothing
-        ''' <summary>The connection string to connect to a MDB database.</summary>
-        Private m_strConnectionMDB As String = "Provider=Microsoft.Jet.OLEDB.4.0; Data Source={0};Mode=Share Exclusive;"
+        ''' <summary>
+        ''' The connection string to connect to a MDB database. No longer
+        ''' opened in exclusive mode - multi-user/multi-session protection
+        ''' was removed entirely as a deliberate product decision (a
+        ''' concurrent open by another session is now the user's own
+        ''' responsibility to avoid).
+        ''' </summary>
+        Private m_strConnectionMDB As String = "Provider=Microsoft.Jet.OLEDB.4.0; Data Source={0};"
         ' Download from http://www.microsoft.com/download/en/details.aspx?displaylang=en&id=13255.
         ' only works if office is 64 bit too. To detect
-        ' To determine if office 2010 is 32 bit or 64 bit, we could check a registry key named 
+        ' To determine if office 2010 is 32 bit or 64 bit, we could check a registry key named
         ' bitness. For more information, please refer to this article: http://technet.microsoft.com/en-us/library/ee681792.aspx.
-        ' Also here is a resource with a same question you could refer to: 
+        ' Also here is a resource with a same question you could refer to:
         ' Detect whether Office 2010 is 32bit or 64bit via the registry (http://stackoverflow.com/questions/2203980/detect-whether-office-2010-is-32bit-or-64bit-via-the-registry).
-        ''' <summary>The connection string to connect to a ACCDB database.</summary>
-        Private m_strConnectionACCDB As String = "Provider=Microsoft.ACE.OLEDB.12.0;Mode=Share Exclusive;Data Source={0};"
-
-        '17-Jul-2025 Connection string without Exclusive opening mode
-        'This is needed for running the console on multiple instances of the same model with different data.
-        'Right now it has to be switched on in code(obviously).
-        'Private m_strConnectionACCDB As String = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source={0};"
+        ''' <summary>
+        ''' The connection string to connect to a ACCDB database. No longer
+        ''' opened in exclusive mode - see m_strConnectionMDB's own doc
+        ''' comment above.
+        ''' </summary>
+        Private m_strConnectionACCDB As String = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source={0};"
 
         ''' <summary>File name to access database.</summary>
         Private m_strFileName As String = ""
-        Private ReadOnly m_logger As ILogger = LoggingContext.CreateLogger(Of cEwEAccessDatabase)()
 
 #End Region ' Private vars
 
 #Region " Generic "
-
-        ''' <summary>
-        ''' Accumulates messages logged by Open()/Create() on a failure path - Shared (process-wide),
-        ''' so a caller like Create() below, which opens its own internal cEwEAccessDatabase instance,
-        ''' can still have the real reason read back by someone who never held that instance (e.g.
-        ''' EwEImportHelper's Program.vb, which only has its own dbTarget).
-        ''' </summary>
-        ''' <remarks>
-        ''' Appends, never overwrites - a failed Create() call can log more than one message before
-        ''' giving up, and only the full sequence is reliably useful. Does not auto-clear on every
-        ''' Open() call (called constantly, for unrelated reasons) - a caller wanting a clean trace for
-        ''' one operation calls ClearOpenFailureLog() before it and GetOpenFailureLog() after.
-        ''' Not safe for concurrent capture from multiple threads at once (each would see a mix of the
-        ''' other's messages) - fine for EwEImportHelper's single-threaded usage.
-        ''' </remarks>
-        Private Shared ReadOnly s_openFailureLog As New List(Of String)
-        Private Shared ReadOnly s_openFailureLogLock As New Object()
-
-        ''' <summary>Clears the accumulated failure log - call before the operation to capture.</summary>
-        Public Shared Sub ClearOpenFailureLog()
-            SyncLock s_openFailureLogLock
-                s_openFailureLog.Clear()
-            End SyncLock
-        End Sub
-
-        ''' <summary>Appends one message; blank/whitespace-only messages are ignored.</summary>
-        Public Shared Sub AppendOpenFailureLog(strMessage As String)
-            If String.IsNullOrWhiteSpace(strMessage) Then Return
-            SyncLock s_openFailureLogLock
-                s_openFailureLog.Add(strMessage)
-            End SyncLock
-        End Sub
-
-        ''' <summary>Everything accumulated since the last ClearOpenFailureLog(), one message per line.</summary>
-        Public Shared Function GetOpenFailureLog() As String
-            SyncLock s_openFailureLogLock
-                Return String.Join(Environment.NewLine, s_openFailureLog)
-            End SyncLock
-        End Function
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -102,7 +67,7 @@ Namespace Database
         ''' <param name="strAuthor">Name of the author to assign.</param>
         ''' <param name="strModelName">Name of the model to use.</param>
         ''' <param name="bOverwrite">States whether an existing database may be overwritten.</param>
-        ''' <param name="format">Database format type to use. If not set, the 
+        ''' <param name="format">Database format type to use. If not set, the
         ''' database type is deducted from the <paramref name="strDatabase">database</paramref>.</param>
         ''' <returns>A <see cref="eDatasourceAccessType">eDatasourceAccessType</see> value</returns>
         ''' <remarks>Note that this will NOT open the newly created database.</remarks>
@@ -154,18 +119,15 @@ Namespace Database
                             End Try
                             db.Close()
                         Else
-                            cEwEAccessDatabase.AppendOpenFailureLog("Create DB: Unable to open DB using required drivers, check driver installation.")
                             m_logger.LogError("Create DB: Unable to open DB using required drivers, check driver installation.")
                         End If
                         db = Nothing
                     Catch ex As Exception
-                        cEwEAccessDatabase.AppendOpenFailureLog(ex.Message)
                         m_logger.LogError(ex, "Create DB: Exception when updating model name: " & ex.Message)
                         datResult = eDatasourceAccessType.Failed_Unknown
                     End Try
                 Else
                     'Unable to write to target location
-                    cEwEAccessDatabase.AppendOpenFailureLog("Create DB: Unable to save to target location " & strDatabase)
                     m_logger.LogError("Create DB: Unable to save to target location " & strDatabase)
                     datResult = eDatasourceAccessType.Failed_CannotSave
                 End If
@@ -176,7 +138,7 @@ Namespace Database
 
         ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Save a given Access database to a new destination, and open this 
+        ''' Save a given Access database to a new destination, and open this
         ''' new database.
         ''' </summary>
         ''' <param name="strDatabaseTo">Target database name.</param>
@@ -189,9 +151,7 @@ Namespace Database
                 Optional bOverwrite As Boolean = False,
                 Optional databaseType As eDataSourceTypes = eDataSourceTypes.NotSet) As eDatasourceAccessType
 
-            Dim datResult As eDatasourceAccessType = eDatasourceAccessType.Success
             Dim strDatabaseFrom As String = Me.Name
-            Dim bSucces As Boolean = True
 
             If databaseType = eDataSourceTypes.NotSet Then
                 databaseType = cDataSourceFactory.GetSupportedType(strDatabaseTo)
@@ -203,179 +163,47 @@ Namespace Database
                 Return eDatasourceAccessType.Failed_TransferTypes
             End If
 
+            If File.Exists(strDatabaseTo) AndAlso Not bOverwrite Then Return eDatasourceAccessType.Failed_CannotSave
+
+            If Not String.IsNullOrEmpty(Me.m_strLocalWorkingCopyPath) Then
+
+                ' Staged: keep working on the same working copy and only re-target where it publishes to. Nothing is
+                ' closed or reopened, so a failure leaves this session exactly as it was (still targeting the
+                ' original, still modified), and the caller can simply retry.
+                Dim strOldTarget As String = Me.m_strRealFilePath
+                Me.m_strRealFilePath = strDatabaseTo
+                If Not Me.PublishLocalCopyToSource() Then
+                    Me.m_strRealFilePath = strOldTarget
+                    m_logger.LogError("SaveAs('{0}'): cannot publish the working copy there.", strDatabaseTo)
+                    Return eDatasourceAccessType.Failed_CannotSave
+                End If
+                Me.m_strFileName = strDatabaseTo
+                Me.Execute(cStringUtils.Localize("UPDATE EcopathModel SET NAME='{0}' WHERE (ModelID=1)", strModelName))
+                Return eDatasourceAccessType.Success
+            End If
+
+            ' Not staged: the connection is bound to the file itself, so copy it and reconnect to the copy.
+            Try
+                If Not String.Equals(strDatabaseFrom, strDatabaseTo, StringComparison.OrdinalIgnoreCase) Then
+                    File.Copy(strDatabaseFrom, strDatabaseTo, True)
+                End If
+            Catch ex As Exception
+                m_logger.LogError(ex, "SaveAs('{0}'): cannot copy '{1}': {2}", strDatabaseTo, strDatabaseFrom, ex.Message)
+                Return eDatasourceAccessType.Failed_CannotSave
+            End Try
+
             Me.Close()
-
-            ' Test if we can create a new DB at the intended location
-            datResult = Me.Create(strDatabaseTo, strModelName, bOverwrite)
-
-            ' Success?
-            If (datResult = eDatasourceAccessType.Success) Then
-
-                ' #Yes: this is painful... File Copy the current DB on top of the newly created DB
-                Try
-                    ' Can copy database from old to new MDB?
-                    System.IO.File.Copy(strDatabaseFrom, strDatabaseTo, True)
-                Catch ex As Exception
-                    ' #Failure
-                    datResult = eDatasourceAccessType.Failed_CannotSave
-                End Try
-
-                datResult = Me.Open(strDatabaseTo, databaseType)
-                'Able to open?
-                If datResult = eDatasourceAccessType.Opened Then
-                    ' #Yes: Fix model name after copying
-                    Me.Execute(cStringUtils.Localize("UPDATE EcopathModel SET NAME='{0}' WHERE (ModelID=1)", strModelName))
-                Else
-                    ' #No: Open ye olde database
-                    Me.Open(strDatabaseFrom)
-                End If
+            Dim datResult As eDatasourceAccessType = Me.Open(strDatabaseTo, databaseType)
+            If datResult = eDatasourceAccessType.Opened Then
+                Me.Execute(cStringUtils.Localize("UPDATE EcopathModel SET NAME='{0}' WHERE (ModelID=1)", strModelName))
+            Else
+                m_logger.LogError("SaveAs('{0}'): cannot open the copy ({1}), reopening the original.", strDatabaseTo, datResult)
+                Me.Open(strDatabaseFrom)
             End If
-            Return datResult
-
-        End Function
-
-        ''' -------------------------------------------------------------------
-        ''' <summary>
-        ''' Open a connection to a M$ Access database.
-        ''' </summary>
-        ''' <param name="strDatabase">The database to open.</param>
-        ''' <param name="databaseType">Type to use to open the database. Set this
-        ''' to 'NotSet' to auto-detect the database type.</param>
-        ''' <returns>True if connected successfully.</returns>
-        ''' -------------------------------------------------------------------
-        Public Overrides Function Open(strDatabase As String,
-                                       Optional databaseType As eDataSourceTypes = eDataSourceTypes.NotSet,
-                                       Optional bReadOnly As Boolean = False) As eDatasourceAccessType
-
-            ' Preconditions
-            Debug.Assert(Not String.IsNullOrEmpty(strDatabase), "Invalid data source specified")
-            Debug.Assert(Not Me.IsConnected(), "Connection already open, close first")
-
-            Dim datResult As eDatasourceAccessType = eDatasourceAccessType.Failed_Unknown
-            Dim bTryAgain As Boolean = False
-
-            ' Does file exist?
-            If Not File.Exists(strDatabase) Then Return eDatasourceAccessType.Failed_FileNotFound
-
-            ' Test read-only file attributes
-            If (File.GetAttributes(strDatabase) And FileAttributes.ReadOnly) = FileAttributes.ReadOnly Then
-                bReadOnly = True
-                ' Return eDatasourceAccessType.Failed_ReadOnly
-            End If
-
-            ' Need to auto-detect database type?
-            If databaseType = eDataSourceTypes.NotSet Then
-                ' #Yes: auto-detect
-                databaseType = cDataSourceFactory.GetSupportedType(strDatabase)
-            End If
-
-            Me.m_conn = New OleDbConnection()
-
-            Do
-                ' Assemble connection string
-                Select Case databaseType
-                    Case eDataSourceTypes.Access2003
-                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionMDB, strDatabase)
-                    Case eDataSourceTypes.Access2007
-                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionACCDB, strDatabase)
-                    Case eDataSourceTypes.NotSet
-                        Me.m_conn.ConnectionString = ""
-                        datResult = eDatasourceAccessType.Failed_UnknownType
-                End Select
-
-                If Not String.IsNullOrEmpty(Me.m_conn.ConnectionString) Then
-
-                    ' Whoah!
-                    If bReadOnly Then Me.m_conn.ConnectionString &= "Mode=Read;"
-                    ' Remember read-only state
-                    Me.IsReadOnly = bReadOnly
-
-                    Try
-
-                        ' Try to open the connection
-                        Me.m_conn.Open()
-                        ' Set status
-                        datResult = eDatasourceAccessType.Opened
-                        ' All well: store file name
-                        Me.m_strFileName = strDatabase
-
-                    Catch ex As OleDbException
-                        If ex.HResult = -2147467259 Then
-                            datResult = eDatasourceAccessType.Failed_AlreadyInUse
-                        Else
-                            datResult = eDatasourceAccessType.Failed_Unknown
-                        End If
-                        ' OleDb got into trouble
-                        cEwEAccessDatabase.AppendOpenFailureLog(ex.Message)
-                        m_logger.LogError(ex, cStringUtils.Localize("Open DB: OleDbException {0}, {1} when opening '{2}'", ex.Message, ex.ErrorCode, Me.m_conn.ConnectionString))
-
-                    Catch ex As InvalidOperationException
-                        datResult = eDatasourceAccessType.Failed_OSUnsupported
-                        cEwEAccessDatabase.AppendOpenFailureLog(ex.Message)
-                        m_logger.LogError(ex, cStringUtils.Localize("Open DB: InvalidOperationException {0} when opening {1}", ex.Message, strDatabase))
-
-                    Catch ex As Exception
-                        datResult = eDatasourceAccessType.Failed_Unknown
-                        cEwEAccessDatabase.AppendOpenFailureLog(ex.Message)
-                        m_logger.LogError(ex, cStringUtils.Localize("Open DB: Exception {0} when opening {1}", ex.Message, strDatabase))
-
-                    End Try
-
-                    If (datResult <> eDatasourceAccessType.Opened) And (databaseType = eDataSourceTypes.Access2003) Then
-                        databaseType = eDataSourceTypes.Access2007
-                        bTryAgain = True
-                    Else
-                        bTryAgain = False
-                    End If
-
-                End If
-
-            Loop Until bTryAgain = False
 
             Return datResult
 
         End Function
-
-        ''' -------------------------------------------------------------------
-        ''' <summary>
-        ''' Close the current M$ Access connection.
-        ''' </summary>
-        ''' -------------------------------------------------------------------
-        Public Overrides Sub Close()
-
-            ' Preconditions
-            Debug.Assert(Me.IsConnected(), "Cannot close a connection that is not open")
-
-            If Me.IsConnected Then
-                Try
-                    Me.m_conn.Close()
-                Catch ex As Exception
-
-                End Try
-            End If
-
-            If (Me.m_conn IsNot Nothing) Then
-                Me.m_conn.Dispose()
-                Me.m_conn = Nothing
-            End If
-
-            ' Clear file name
-            Me.m_strFileName = ""
-
-            MyBase.Close()
-
-        End Sub
-
-        ''' -------------------------------------------------------------------
-        ''' <summary>
-        ''' Get the name of the connected database.
-        ''' </summary>
-        ''' -------------------------------------------------------------------
-        Public Overrides ReadOnly Property Name() As String
-            Get
-                Return Me.m_strFileName
-            End Get
-        End Property
 
         ''' -------------------------------------------------------------------
         ''' <summary>
@@ -424,114 +252,177 @@ Namespace Database
             End Try
         End Function
 
+        ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Quotes a single argument for a ProcessStartInfo.Arguments string, per CommandLineToArgvW.
+        ''' Open a connection to a M$ Access database.
         ''' </summary>
-        ''' <remarks>
-        ''' ProcessStartInfo.ArgumentList would avoid manual quoting entirely but needs .NET Core
-        ''' 2.0+/.NET 5+; this file targets net48 (one of EwECore's two TargetFrameworks) too.
-        ''' </remarks>
-        Private Shared Function QuoteArgument(strArg As String) As String
-            Dim sb As New Text.StringBuilder()
-            Dim chQuote As Char = Convert.ToChar(34)
-            Dim chBackslash As Char = "\"c
-            sb.Append(chQuote)
-            Dim i As Integer = 0
-            While i < strArg.Length
-                Dim nBackslashes As Integer = 0
-                While i < strArg.Length AndAlso strArg(i) = chBackslash
-                    nBackslashes += 1
-                    i += 1
-                End While
-                If i = strArg.Length Then
-                    ' Trailing backslashes, right before the closing
-                    ' quote: double them so they stay literal.
-                    sb.Append(New String(chBackslash, nBackslashes * 2))
-                ElseIf strArg(i) = chQuote Then
-                    ' Backslashes immediately followed by a literal
-                    ' quote: double them, then escape the quote itself.
-                    sb.Append(New String(chBackslash, nBackslashes * 2 + 1))
-                    sb.Append(chQuote)
-                    i += 1
-                Else
-                    ' Backslashes followed by anything else: literal,
-                    ' no doubling needed.
-                    sb.Append(New String(chBackslash, nBackslashes))
-                    sb.Append(strArg(i))
-                    i += 1
+        ''' <param name="strDatabase">The database to open.</param>
+        ''' <param name="databaseType">Type to use to open the database. Set this
+        ''' to 'NotSet' to auto-detect the database type.</param>
+        ''' <returns>True if connected successfully.</returns>
+        ''' -------------------------------------------------------------------
+        Public Overrides Function Open(strDatabase As String,
+                                       Optional databaseType As eDataSourceTypes = eDataSourceTypes.NotSet,
+                                       Optional bReadOnly As Boolean = False) As eDatasourceAccessType
+
+            ' Preconditions
+            Debug.Assert(Not String.IsNullOrEmpty(strDatabase), "Invalid data source specified")
+            Debug.Assert(Not Me.IsConnected(), "Connection already open, close first")
+
+            Dim datResult As eDatasourceAccessType = eDatasourceAccessType.Failed_Unknown
+            Dim bTryAgain As Boolean = False
+
+            ' Does file exist?
+            If Not File.Exists(strDatabase) Then Return eDatasourceAccessType.Failed_FileNotFound
+
+            ' Test read-only file attributes
+            If (File.GetAttributes(strDatabase) And FileAttributes.ReadOnly) = FileAttributes.ReadOnly Then
+                bReadOnly = True
+                ' Return eDatasourceAccessType.Failed_ReadOnly
+            End If
+
+            Dim strEffectivePath As String = strDatabase
+
+            If Not bReadOnly AndAlso cEwEDatabase.EnableLocalStaging Then
+                ' Write-intent open, with staging enabled: stages a local
+                ' working copy to protect the eventual Save from cloud-sync
+                ' interference. There is no lock of any kind here -
+                ' multi-user/multi-session protection was removed entirely
+                ' as a deliberate product decision.
+                '
+                ' A caller-requested read-only open (the older/incompatible
+                ' DB version case - the only remaining use of bReadOnly),
+                ' OR any caller that hasn't opted into EnableLocalStaging
+                ' at all (e.g. EwERunConsole - see EnableLocalStaging's own
+                ' doc comment), needs none of this: connects directly to
+                ' the real file below, exactly as before this whole
+                ' feature existed.
+                Try
+                    strEffectivePath = Me.StageLocalWorkingCopy(strDatabase)
+                Catch ex As Exception
+                    m_logger.LogError(ex, "cEwEAccessDatabase.Open('{0}') failed to stage a local working copy: {1}", strDatabase, ex.Message)
+                    Return eDatasourceAccessType.Failed_Unknown
+                End Try
+            End If
+
+            ' Need to auto-detect database type?
+            If databaseType = eDataSourceTypes.NotSet Then
+                ' #Yes: auto-detect
+                databaseType = cDataSourceFactory.GetSupportedType(strDatabase)
+            End If
+
+            Me.m_conn = New OleDbConnection()
+
+            Do
+                ' Assemble connection string - against the local working
+                ' copy for a write-intent open, or the real file directly
+                ' for a read-only open (see above).
+                Select Case databaseType
+                    Case eDataSourceTypes.Access2003
+                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionMDB, strEffectivePath)
+                    Case eDataSourceTypes.Access2007, eDataSourceTypes.AccessVsSqlite
+                        Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionACCDB, strEffectivePath)
+                    Case eDataSourceTypes.NotSet
+                        Me.m_conn.ConnectionString = ""
+                        datResult = eDatasourceAccessType.Failed_UnknownType
+                End Select
+
+                If Not String.IsNullOrEmpty(Me.m_conn.ConnectionString) Then
+
+                    ' Whoah!
+                    If bReadOnly Then Me.m_conn.ConnectionString &= "Mode=Read;"
+                    ' Remember read-only state
+                    Me.IsReadOnly = bReadOnly
+
+                    Try
+
+                        ' Try to open the connection
+                        Me.m_conn.Open()
+                        ' Set status
+                        datResult = eDatasourceAccessType.Opened
+                        ' All well: store file name - the REAL path, not the working copy
+                        Me.m_strFileName = strDatabase
+
+                    Catch ex As OleDbException
+                        If ex.HResult = -2147467259 Then
+                            datResult = eDatasourceAccessType.Failed_AlreadyInUse
+                        Else
+                            datResult = eDatasourceAccessType.Failed_Unknown
+                        End If
+                        ' OleDb got into trouble
+                        m_logger.LogError(ex, cStringUtils.Localize("Open DB: OleDbException {0}, {1} when opening '{2}'", ex.Message, ex.ErrorCode, Me.m_conn.ConnectionString))
+
+                    Catch ex As InvalidOperationException
+                        datResult = eDatasourceAccessType.Failed_OSUnsupported
+                        m_logger.LogError(ex, cStringUtils.Localize("Open DB: InvalidOperationException {0} when opening {1}", ex.Message, strDatabase))
+
+                    Catch ex As Exception
+                        datResult = eDatasourceAccessType.Failed_Unknown
+                        m_logger.LogError(ex, cStringUtils.Localize("Open DB: Exception {0} when opening {1}", ex.Message, strDatabase))
+
+                    End Try
+
+                    If (datResult <> eDatasourceAccessType.Opened) And (databaseType = eDataSourceTypes.Access2003) Then
+                        databaseType = eDataSourceTypes.Access2007
+                        bTryAgain = True
+                    Else
+                        bTryAgain = False
+                    End If
+
                 End If
-            End While
-            sb.Append(chQuote)
-            Return sb.ToString()
+
+            Loop Until bTryAgain = False
+
+            If datResult <> eDatasourceAccessType.Opened Then
+                Me.CleanUpLocalWorkingCopy()
+            End If
+
+            Return datResult
+
         End Function
 
+        ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Reads a legacy Jet3 file's real Ecopath version number by spawning EwEImportHelper.exe, a
-        ''' separate x86 process - the classic Microsoft.Jet.OLEDB.4.0 provider it uses has no 64-bit
-        ''' build, so this is the one way to read this value for a file ACE cannot open.
+        ''' Close the current M$ Access connection.
         ''' </summary>
-        ''' <param name="strPath">The database file to read.</param>
-        ''' <param name="sVersion">Set to the version number found, if this returns True.</param>
-        ''' <returns>True only if the helper ran, exited 0, and printed a parseable number - any other
-        ''' outcome (missing, timeout, non-zero exit, bad output) returns False; callers fall back to
-        ''' their own conservative default either way.</returns>
-        ''' <remarks>
-        ''' Looks for EwEImportHelper.exe in an "EwEImportHelper" subfolder of the current process's own
-        ''' base directory - built and published out of band from Tools\EwEImportHelper (same pattern as
-        ''' Tools\mdb2sqlite and Tools\Eii.Ecopath.Storage.Migrator); the host app copies its published
-        ''' output there via a None/Link item in its own .vbproj.
-        ''' Only called on 64-bit (see cDataSourceFactory.GetCompatibility) - on 32-bit the classic
-        ''' provider already opens Jet3 files directly.
-        ''' </remarks>
-        Public Shared Function TryGetLegacyVersionViaX86Helper(strPath As String, ByRef sVersion As Single) As Boolean
+        ''' -------------------------------------------------------------------
+        Public Overrides Sub Close()
 
-            Const iTimeoutMs As Integer = 15000
+            ' Preconditions
+            Debug.Assert(Me.IsConnected(), "Cannot close a connection that is not open")
 
-            Dim strHelperPath As String = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "EwEImportHelper", "EwEImportHelper.exe")
-            If Not File.Exists(strHelperPath) Then Return False
+            If Me.IsConnected Then
+                Try
+                    Me.m_conn.Close()
+                Catch ex As Exception
 
-            Try
-                Dim psi As New Diagnostics.ProcessStartInfo() With {
-                    .FileName = strHelperPath,
-                    .UseShellExecute = False,
-                    .CreateNoWindow = True,
-                    .RedirectStandardOutput = True,
-                    .RedirectStandardError = True
-                }
-                psi.Arguments = QuoteArgument("version") & " " & QuoteArgument(strPath)
+                End Try
+            End If
 
-                Using proc As Diagnostics.Process = Diagnostics.Process.Start(psi)
-                    ' WaitForExit before reading output: output here is guaranteed tiny (a single short
-                    ' number), so no deadlock risk - reading first would block on ReadToEnd() (only
-                    ' returns at EOF) before this timeout ever applied, defeating its purpose.
-                    If Not proc.WaitForExit(iTimeoutMs) Then
-                        Try
-                            proc.Kill()
-                        Catch
-                        End Try
-                        Return False
-                    End If
+            If (Me.m_conn IsNot Nothing) Then
+                Me.m_conn.Dispose()
+                Me.m_conn = Nothing
+            End If
 
-                    If proc.ExitCode <> 0 Then
-                        ' Debug.WriteLine, not m_logger: this is an expected-to-sometimes-fail path
-                        ' (caller already falls back to its own default), not worth the app's log file.
-                        Dim strError As String = proc.StandardError.ReadToEnd()
-                        System.Diagnostics.Debug.WriteLine($"TryGetLegacyVersionViaX86Helper: helper exited with code {proc.ExitCode} for '{strPath}': {strError.Trim()}")
-                        Return False
-                    End If
+            Me.CleanUpLocalWorkingCopy() ' no-op if this session never staged one (a genuine read-only open)
 
-                    Dim strOutput As String = proc.StandardOutput.ReadToEnd()
-                    Return Single.TryParse(strOutput.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, sVersion)
-                End Using
+            ' Clear file name
+            Me.m_strFileName = ""
 
-            Catch ex As Exception
-                ' Helper could not be started, or anything else went wrong -
-                ' either way, no real version number to go on.
-                System.Diagnostics.Debug.WriteLine($"TryGetLegacyVersionViaX86Helper: exception for '{strPath}': {ex.Message}")
-                Return False
-            End Try
+            MyBase.Close()
 
-        End Function
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Get the name of the connected database.
+        ''' </summary>
+        ''' -------------------------------------------------------------------
+        Public Overrides ReadOnly Property Name() As String
+            Get
+                Return Me.m_strFileName
+            End Get
+        End Property
 
 #End Region ' Generic
 
@@ -584,6 +475,16 @@ Namespace Database
 
             Return adapter
 
+        End Function
+
+        Protected Overrides Function ReadVersion() As Single
+            ' Try EwE6 version first
+            ' Because of a historical bug, versions above 10 are read with the decimal point restored after the first digit; stored values are unchanged.
+            Dim sVersion As Single = CSng(Me.GetValue("SELECT MAX(IIf([Version]>10,[Version]/(10^(Len(CStr([Version]))-1)),[Version])) FROM [UpdateLog]"))
+            If (sVersion = 0.0) Then
+                sVersion = CSng(Me.GetValue("Select Max(Version) FROM [Database specifications]"))
+            End If
+            Return sVersion
         End Function
 
         ''' -------------------------------------------------------------------
@@ -697,7 +598,14 @@ Namespace Database
             ' Cannot compact when connected
             Debug.Assert(Me.IsConnected = False)
 
+            ' With staging on, compact a local working copy and publish it back, so DAO never writes to the real
+            ' (possibly cloud-synced) file; the same copy, publish and retry path as Save.
+            Dim bStaged As Boolean = bCompactToOriginal AndAlso cEwEDatabase.EnableLocalStaging
+            Dim strCompactSource As String = strFileFrom
+
             Try
+
+                If bStaged Then strCompactSource = Me.StageLocalWorkingCopy(strFileFrom)
 
                 ' #Yes: try to compact
                 Dim strDBToOrg As String = strFileTo
@@ -716,11 +624,11 @@ Namespace Database
                 End If
 
                 ' Set up connections
-                strConnectionFrom = cStringUtils.Localize(strConnection, strFileFrom)
+                strConnectionFrom = cStringUtils.Localize(strConnection, strCompactSource)
                 strConnectionTo = cStringUtils.Localize(strConnection, strFileTo)
 
                 ' Attempt to Compact
-                result = comp.Compact(strFileFrom, strConnectionFrom, strFileTo, strConnectionTo)
+                result = comp.Compact(strCompactSource, strConnectionFrom, strFileTo, strConnectionTo)
                 ' Is successful?
                 If (result <> eDatasourceAccessType.Success) Then
                     ' #No: report compact failure
@@ -731,16 +639,21 @@ Namespace Database
                 If File.Exists(strFileTo) Then
                     ' #Yes: Need to copy from temp location?
                     If (bCompactToOriginal) Then
-                        ' #Yes: Overwrite original db with compacted db
-                        File.Copy(strFileTo, strDBToOrg, True)
+                        ' #Yes: Overwrite original db (or its working copy, then publish) with compacted db
+                        File.Copy(strFileTo, If(bStaged, strCompactSource, strDBToOrg), True)
                         ' Delete temp location compacted database
                         File.Delete(strFileTo)
+                        If bStaged AndAlso Not Me.PublishLocalCopyToSource() Then
+                            Return eDatasourceAccessType.Failed_CannotSave
+                        End If
                     End If
                 End If
                 Return eDatasourceAccessType.Success
 
             Catch ex As Exception
-                ' Wow
+                m_logger.LogError(ex, "Compact('{0}') failed: {1}", strFileFrom, ex.Message)
+            Finally
+                If bStaged Then Me.CleanUpLocalWorkingCopy()
             End Try
 
             Return eDatasourceAccessType.Failed_Unknown

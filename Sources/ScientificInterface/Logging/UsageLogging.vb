@@ -62,10 +62,6 @@ Public Class UsageLogging
 
     Private Sub SendMetricsEvent(category As String, eventName As String, identifier As String, runstate As eCoreExecutionState)
 
-        ' JS 02dec26: this is now conditionally filetered out in the AppFramework
-        'If Not My.Settings.SendAnonymousDiagnostics Then Return
-        Debug.Assert(My.Settings.SendAnonymousDiagnostics, "Configuration error!!")
-
         Try
             Me.m_logger.LogInformation(
                 "Usage event {EventName}: category {Category}; " &

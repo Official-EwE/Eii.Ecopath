@@ -1,9 +1,13 @@
 ' SPDX-License-Identifier: EUPL-1.2
 ' This file is part of Ecopath with Ecosim (EwE).
-' Copyright © 1991– Ecopath International Initiative (EII)
+' Copyright Â© 1991â€“ Ecopath International Initiative (EII)
 
 Imports System.Data.OleDb
 Imports System.Data.SqlClient
+Imports System.Diagnostics
+Imports System.IO
+Imports System.Reflection
+Imports System.Runtime.InteropServices
 Imports EwEUtils.Utilities
 Imports Microsoft.Extensions.Logging
 Imports Debug = System.Diagnostics.Debug
@@ -32,7 +36,17 @@ Namespace Database
         ''' </summary>
         ''' -------------------------------------------------------------------
         Public Class cEwEDbWriter
-            Implements IDisposable
+            Implements IDisposable, IEwEDbWriter
+
+            ''' <summary>Reference count, used by GetWriter/ReleaseWriter bookkeeping.</summary>
+            Public Property RefCount As Integer Implements IEwEDbWriter.RefCount
+                Get
+                    Return Me.m_refcount
+                End Get
+                Set(value As Integer)
+                    Me.m_refcount = value
+                End Set
+            End Property
 
             ''' <summary>Database to write to</summary>
             Private m_db As cEwEDatabase = Nothing
@@ -152,7 +166,7 @@ Namespace Database
             ''' the writer; the writer is left open for further database operations.
             ''' </summary>
             ''' ---------------------------------------------------------------
-            Public Function Commit() As Boolean
+            Public Function Commit() As Boolean Implements IEwEDbWriter.Commit
 
                 ' Optimizations
                 If Not Me.IsConnected Then Return False
@@ -178,7 +192,7 @@ Namespace Database
             ''' <param name="bSaveChanges">States whether changes need to be saved (true)
             ''' or discarded (false).</param>
             ''' ---------------------------------------------------------------
-            Public Function Disconnect(Optional bSaveChanges As Boolean = True) As Boolean
+            Public Function Disconnect(Optional bSaveChanges As Boolean = True) As Boolean Implements IEwEDbWriter.Disconnect
 
                 Dim bSucces As Boolean = False
                 If Not Me.IsConnected Then Return bSucces
@@ -208,7 +222,7 @@ Namespace Database
             ''' </summary>
             ''' <returns>True if connected.</returns>
             ''' ---------------------------------------------------------------
-            Public Function IsConnected() As Boolean
+            Public Function IsConnected() As Boolean Implements IEwEDbWriter.IsConnected
                 Return Me.m_apt IsNot Nothing
             End Function
 
@@ -218,7 +232,7 @@ Namespace Database
             ''' ''' </summary>
             ''' <returns>True if disposed.</returns>
             ''' ---------------------------------------------------------------
-            Public Function IsDisposed() As Boolean
+            Public Function IsDisposed() As Boolean Implements IEwEDbWriter.IsDisposed
                 Return Me.m_bDisposed
             End Function
 
@@ -227,11 +241,11 @@ Namespace Database
             ''' Returns an empty row for the given table to populate values into.
             ''' </summary>
             ''' <returns>An empty row</returns>
-            ''' <remarks>Note that this empty row is not yet added to the table. 
+            ''' <remarks>Note that this empty row is not yet added to the table.
             ''' If the row is populated to satisfaction, call <see cref="AddRow">AddRow</see>
             ''' to add it to the the list of rows waiting to be added to the database.</remarks>
             ''' ---------------------------------------------------------------
-            Public Function NewRow() As DataRow
+            Public Function NewRow() As DataRow Implements IEwEDbWriter.NewRow
                 Try
                     Return Me.m_dt.NewRow()
                 Catch ex As Exception
@@ -252,7 +266,7 @@ Namespace Database
             ''' row sequence during deletes.</para>
             ''' </remarks>
             ''' ---------------------------------------------------------------
-            Public Sub AddRow(drow As DataRow)
+            Public Sub AddRow(drow As DataRow) Implements IEwEDbWriter.AddRow
                 'Me.FixStringLengths(drow)
                 Me.m_dt.Rows.Add(drow)
             End Sub
@@ -270,7 +284,7 @@ Namespace Database
             ''' row sequence during additions.</para>
             ''' </remarks>
             ''' ---------------------------------------------------------------
-            Public Function RemoveRow(drow As DataRow) As Boolean
+            Public Function RemoveRow(drow As DataRow) As Boolean Implements IEwEDbWriter.RemoveRow
                 Me.m_dt.Rows.Remove(drow)
                 Return True
             End Function
@@ -283,7 +297,7 @@ Namespace Database
             ''' <returns>The row</returns>
             ''' <remarks>This method might not be necessary?</remarks>
             ''' ---------------------------------------------------------------
-            Public Function GetRow(nRow As Integer) As DataRow
+            Public Function GetRow(nRow As Integer) As DataRow Implements IEwEDbWriter.GetRow
                 Return Me.m_dt.Rows(nRow)
             End Function
 
@@ -315,7 +329,7 @@ Namespace Database
             ''' </summary>
             ''' <returns></returns>
             ''' ---------------------------------------------------------------
-            Public Function GetDataTable() As DataTable
+            Public Function GetDataTable() As DataTable Implements IEwEDbWriter.GetDataTable
                 Return Me.m_dt
             End Function
 
@@ -325,14 +339,14 @@ Namespace Database
             ''' </summary>
             ''' <returns></returns>
             ''' ---------------------------------------------------------------
-            Public Function GetTableName() As String
+            Public Function GetTableName() As String Implements IEwEDbWriter.GetTableName
                 Return Me.m_strTable
             End Function
 
             ''' ---------------------------------------------------------------
             ''' <summary>
-            ''' Helper method; replaces DBNull values that are specified as not 
-            ''' Nullable in the underlying Access database schema with the default 
+            ''' Helper method; replaces DBNull values that are specified as not
+            ''' Nullable in the underlying Access database schema with the default
             ''' value in the schema.
             ''' </summary>
             ''' <param name="drow">The row to fix.</param>
@@ -441,8 +455,8 @@ Namespace Database
 
             ''' ---------------------------------------------------------------
             ''' <summary>
-            ''' Helper method; replaces DBNull values that are specified as not 
-            ''' nullable in the underlying Access database schema with the default 
+            ''' Helper method; replaces DBNull values that are specified as not
+            ''' nullable in the underlying Access database schema with the default
             ''' value in the schema.
             ''' </summary>
             ''' <param name="drow">The row to fix.</param>
@@ -494,7 +508,7 @@ Namespace Database
         Private Const cDBVERSION_EWE5_MIN As Single = 1.6!
         ''' <summary>Newest EwE5 version number supported</summary>
         Private Const cDBVERSION_EWE5_MAX As Single = 1.73!
-        Private ReadOnly m_logger As ILogger = LoggingContext.CreateLogger(Of cEwEDatabase)()
+        Protected ReadOnly m_logger As ILogger = LoggingContext.CreateLogger(Of cEwEDatabase)()
 
 #End Region ' Private vars and constants
 
@@ -575,6 +589,305 @@ Namespace Database
             End Set
         End Property
 
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Opt-in switch for local working-copy staging (see below). Default False: other EwECore consumers (e.g.
+        ''' EwERunConsole) never save, so staging would only cost a File.Copy per open.
+        ''' </summary>
+        ''' <remarks>
+        ''' One application-level flag, set once at startup by the interactive host (EwE6ApplicationFramework.Main),
+        ''' rather than a parameter on every Open() call. Other EwECore consumers keep the default: no staging.
+        ''' </remarks>
+        ''' -------------------------------------------------------------------
+        Public Shared Property EnableLocalStaging As Boolean = False
+
+        ''' =======================================================================
+        ''' <summary>
+        ''' Local working-copy staging, shared by every concrete database type.
+        ''' </summary>
+        ''' <remarks>
+        ''' <para>Cloud-sync clients (OneDrive, Dropbox) can rewrite an open file and corrupt a database mid-save. When
+        ''' EnableLocalStaging is True, every Open() for writing connects to a private copy under
+        ''' "%LocalAppData%\Ecopath with Ecosim\DBs\" instead of the real file. When False, Open() uses the real file.</para>
+        ''' <para>Save publishes the copy back over the real file (PublishLocalCopyToSource).</para>
+        ''' <para>There is no multi-session protection, by design: no lock on the real file, no conflict check.
+        ''' If two sessions open the same file, the last save wins.</para>
+        ''' </remarks>
+        ''' =======================================================================
+        Protected m_strRealFilePath As String = ""
+        Protected m_strLocalWorkingCopyPath As String = ""
+        Private ReadOnly m_workingCopyMarker As New cEwEExclusivityLock()
+
+        Private Const cWorkingCopySubfolder As String = "Ecopath with Ecosim\DBs"
+
+        Private Shared ReadOnly s_processExitHookLock As New Object()
+        Private Shared s_processExitHookRegistered As Boolean = False
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Stages a local, disposable working copy of strRealPath. Only the file name is used, so the working folder
+        ''' stays flat.
+        ''' </summary>
+        ''' <param name="strRealPath">The real (possibly cloud-synced) file to copy.</param>
+        ''' <returns>The working copy's full path; open the connection against this, not strRealPath.</returns>
+        ''' -------------------------------------------------------------------
+        Protected Function StageLocalWorkingCopy(strRealPath As String) As String
+            cEwEDatabase.CleanUpOrphanedWorkingCopies()
+
+            Dim strFolder As String = cEwEDatabase.GetWorkingCopyFolder()
+            ' Keep the real extension (not ".tmp"): cDataSourceFactory.GetSupportedType detects the type from it.
+            Dim strTempName As String = "Temp" & Path.GetFileNameWithoutExtension(strRealPath) & "." & Guid.NewGuid().ToString() & Path.GetExtension(strRealPath)
+            Dim strTempPath As String = Path.Combine(strFolder, strTempName)
+
+            ' No retry: unlike Save, no unsaved work is at risk on Open.
+            File.Copy(strRealPath, strTempPath, True)
+            Me.m_workingCopyMarker.TryAcquire(strTempPath & ".marker")
+            cEwEDatabase.EnsureProcessExitHookRegistered()
+
+            Me.m_strRealFilePath = strRealPath
+            Me.m_strLocalWorkingCopyPath = strTempPath
+            Return strTempPath
+        End Function
+
+        ' Only sharing/lock violations are retried (e.g. a sync client briefly holding the real file);
+        ' other IO errors (disk full, path too long) fail at once.
+        ''' <summary>HRESULT for ERROR_SHARING_VIOLATION (0x80070020), as the signed Integer .NET exceptions actually report.</summary>
+        Private Const HR_ERROR_SHARING_VIOLATION As Integer = -2147024864
+        ''' <summary>HRESULT for ERROR_LOCK_VIOLATION (0x80070021), as .NET reports it (signed).</summary>
+        Private Const HR_ERROR_LOCK_VIOLATION As Integer = -2147024863
+        Private Const cPublishRetryAttempts As Integer = 6
+        Private Const cPublishRetryDelayMs As Integer = 500
+
+        ''' <summary>Suffix of the temporary file written next to the real file during publish.</summary>
+        Private Const cPublishSidecarSuffix As String = ".publishing"
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Copies the working copy back over the real file, unconditionally. Called once per user Save (cCore.Save).
+        ''' </summary>
+        ''' <returns>True on success or when nothing was staged; False if the real file stayed locked after all
+        ''' retries, or on a non-retryable IO error.</returns>
+        ''' <remarks>
+        ''' <para>Pending writes must be committed to the working copy first; this only copies bytes.</para>
+        ''' <para>Sequence: copy to "&lt;name&gt;.publishing", delete the real file, rename the sidecar over it. A crash
+        ''' before the rename never corrupts the real file; a crash between delete and rename leaves the complete new
+        ''' content in the ".publishing" file for manual recovery.</para>
+        ''' <para>Retries the whole sequence on a sharing violation. No UI: the caller decides on a user retry.</para>
+        ''' </remarks>
+        ''' -------------------------------------------------------------------
+        Public Overridable Function PublishLocalCopyToSource() As Boolean
+            If String.IsNullOrEmpty(Me.m_strLocalWorkingCopyPath) OrElse String.IsNullOrEmpty(Me.m_strRealFilePath) Then Return True
+
+            Dim strSidecar As String = Me.m_strRealFilePath & cPublishSidecarSuffix
+
+            For iAttempt As Integer = 1 To cPublishRetryAttempts
+                Try
+                    ' 1. Write the new content next to the real file; the real file stays untouched.
+                    File.Copy(Me.m_strLocalWorkingCopyPath, strSidecar, True)
+
+                    ' 2. Remove the real file (net48 File.Move has no overwrite overload). No-op on a first publish.
+                    If File.Exists(Me.m_strRealFilePath) Then File.Delete(Me.m_strRealFilePath)
+
+                    ' 3. Atomic rename on the same volume.
+                    File.Move(strSidecar, Me.m_strRealFilePath)
+
+                    Return True
+
+                Catch ex As IOException When ex.HResult = HR_ERROR_SHARING_VIOLATION OrElse ex.HResult = HR_ERROR_LOCK_VIOLATION
+                    If iAttempt = cPublishRetryAttempts Then
+                        m_logger.LogWarning(ex, "cEwEDatabase.PublishLocalCopyToSource('{0}'): still locked after {1} attempts.", Me.m_strRealFilePath, cPublishRetryAttempts)
+                        Return False
+                    End If
+                    System.Threading.Thread.Sleep(cPublishRetryDelayMs)
+
+                Catch ex As Exception
+                    ' Non-retryable: fail at once. If this fires after the delete, the sidecar may be the only copy
+                    ' of the latest changes, so it is deliberately not cleaned up.
+                    m_logger.LogError(ex, "cEwEDatabase.PublishLocalCopyToSource('{0}'): {1}", Me.m_strRealFilePath, ex.Message)
+                    Return False
+                End Try
+            Next
+
+            Return False
+        End Function
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Releases the marker and deletes the working copy. Call from Close() after the connection is closed.
+        ''' </summary>
+        ''' <remarks>
+        ''' No delete retry: the connection's file handle can stay open until the process exits, so a retry would not
+        ''' help. A leftover copy is harmless: its marker is released, so the orphan sweep or exit sweep removes it.
+        ''' </remarks>
+        ''' -------------------------------------------------------------------
+        Protected Sub CleanUpLocalWorkingCopy()
+            Me.m_workingCopyMarker.Release()
+            If String.IsNullOrEmpty(Me.m_strLocalWorkingCopyPath) Then Return
+            cEwEDatabase.TryDeleteFileOnce(Me.m_strLocalWorkingCopyPath)
+            Me.m_strLocalWorkingCopyPath = ""
+            Me.m_strRealFilePath = ""
+        End Sub
+
+        Private Shared Function GetWorkingCopyFolder() As String
+            Dim strFolder As String = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                cWorkingCopySubfolder)
+            System.IO.Directory.CreateDirectory(strFolder) ' no-op if it already exists
+            Return strFolder
+        End Function
+
+        Private Shared Function TryDeleteFileOnce(strPath As String) As Boolean
+            Try
+                If Not File.Exists(strPath) Then Return True
+                File.Delete(strPath)
+                Return True
+            Catch
+                Return False
+            End Try
+        End Function
+
+        Private Shared Sub TryDeleteFile(strPath As String)
+            Try
+                If File.Exists(strPath) Then File.Delete(strPath)
+            Catch
+            End Try
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Deletes working copies left by crashed sessions (no live ".marker"). Runs before every staging operation.
+        ''' </summary>
+        ''' -------------------------------------------------------------------
+        Private Shared Sub CleanUpOrphanedWorkingCopies()
+            Try
+                For Each strFile As String In System.IO.Directory.GetFiles(cEwEDatabase.GetWorkingCopyFolder())
+                    If Not Path.GetFileName(strFile).StartsWith("Temp", StringComparison.OrdinalIgnoreCase) Then Continue For
+                    If strFile.EndsWith(".marker", StringComparison.OrdinalIgnoreCase) Then
+                        ' A marker whose copy is gone (e.g. removed by hand) is litter; drop it unless a live session holds it.
+                        If Not File.Exists(strFile.Substring(0, strFile.Length - ".marker".Length)) Then
+                            Using probe As New cEwEExclusivityLock()
+                                If probe.TryAcquire(strFile) Then probe.Release() ' Release deletes the marker
+                            End Using
+                        End If
+                        Continue For
+                    End If
+
+                    ' SQLite side files ("...ewesqlite-journal") have no marker: judge them by their base copy's marker.
+                    Dim strBaseFile As String = strFile
+                    For Each strSuffix As String In New String() {"-journal", "-wal", "-shm"}
+                        If strFile.EndsWith(strSuffix, StringComparison.OrdinalIgnoreCase) Then
+                            strBaseFile = strFile.Substring(0, strFile.Length - strSuffix.Length)
+                            Exit For
+                        End If
+                    Next
+
+                    Dim strMarkerFile As String = strBaseFile & ".marker"
+                    Using probe As New cEwEExclusivityLock()
+                        If probe.TryAcquire(strMarkerFile) Then
+                            ' Marker was free - nobody's using this copy; it's an orphan from a crash.
+                            probe.Release()
+                            cEwEDatabase.TryDeleteFile(strFile)
+                            cEwEDatabase.TryDeleteFile(strMarkerFile)
+                        End If
+                        ' TryAcquire returned False: a live session still holds this copy - leave it alone.
+                    End Using
+                Next
+            Catch
+                ' Folder access issue - non-fatal, just skip cleanup this pass
+            End Try
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Registers the ProcessExit cleanup hook, once, when this process first stages a copy.
+        ''' </summary>
+        ''' <remarks>
+        ''' Does not fire on a hard kill; the orphan sweep on the next staging operation covers that.
+        ''' </remarks>
+        ''' -------------------------------------------------------------------
+        Private Shared Sub EnsureProcessExitHookRegistered()
+            If s_processExitHookRegistered Then Return
+            SyncLock s_processExitHookLock
+                If s_processExitHookRegistered Then Return
+                AddHandler AppDomain.CurrentDomain.ProcessExit, AddressOf cEwEDatabase.OnProcessExit
+                s_processExitHookRegistered = True
+            End SyncLock
+        End Sub
+
+        Private Shared Sub OnProcessExit(sender As Object, e As EventArgs)
+            cEwEDatabase.ScheduleDetachedFolderSweep()
+        End Sub
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Starts a detached script that, once this process has exited, deletes every working-copy file that has no
+        ''' ".marker" (connection handles may stay open until process exit). SQLite side files are skipped: they are
+        ''' cleaned by the orphan sweep, judged by their base copy's marker.
+        ''' </summary>
+        ''' -------------------------------------------------------------------
+        Private Shared Sub ScheduleDetachedFolderSweep()
+            Try
+                Dim iPid As Integer = Process.GetCurrentProcess().Id
+                Dim strFolder As String = cEwEDatabase.GetWorkingCopyFolder()
+                Dim psi As New ProcessStartInfo() With {
+                    .UseShellExecute = False,
+                    .CreateNoWindow = True,
+                    .WindowStyle = ProcessWindowStyle.Hidden
+                }
+
+                If RuntimeInformation.IsOSPlatform(OSPlatform.Windows) Then
+                    Dim strScriptPath As String = Path.Combine(Path.GetTempPath(), "EwECleanup_" & Guid.NewGuid().ToString("N") & ".bat")
+                    Dim strScript As String =
+                        "@echo off" & vbCrLf &
+                        "for /L %%i in (1,1,180) do (" & vbCrLf & ' ~1/sec, so ~3 minutes cap
+                        "    tasklist /FI ""PID eq " & iPid & """ 2>NUL | find """ & iPid & """ >NUL" & vbCrLf &
+                        "    if errorlevel 1 (" & vbCrLf & ' PID no longer found - process has exited
+                        "        for %%f in (""" & strFolder & "\*"") do (" & vbCrLf &
+                        "            echo %%~xf | findstr /I /X "".marker"" >NUL" & vbCrLf &
+                        "            if errorlevel 1 echo %%f| findstr /I /R ""\-journal$ \-wal$ \-shm$"" >NUL" & vbCrLf &
+                        "            if errorlevel 1 if not exist ""%%f.marker"" del /F /Q ""%%f""" & vbCrLf &
+                        "        )" & vbCrLf &
+                        "        del /F /Q ""%~f0""" & vbCrLf &
+                        "        exit /b 0" & vbCrLf &
+                        "    )" & vbCrLf &
+                        "    ping -n 2 127.0.0.1 >nul" & vbCrLf &
+                        ")" & vbCrLf &
+                        "del /F /Q ""%~f0""" & vbCrLf
+                    File.WriteAllText(strScriptPath, strScript)
+                    psi.FileName = strScriptPath
+
+                Else
+                    Dim strScriptPath As String = Path.Combine(Path.GetTempPath(), "ewe_cleanup_" & Guid.NewGuid().ToString("N") & ".sh")
+                    Dim strScript As String =
+                        "#!/bin/sh" & vbLf &
+                        "for i in $(seq 1 180); do" & vbLf & ' ~1/sec, so ~3 minutes cap
+                        "    if ! kill -0 " & iPid & " 2>/dev/null; then" & vbLf & ' PID no longer exists - process has exited
+                        "        for f in """ & strFolder & """/*; do" & vbLf &
+                        "            case ""$f"" in" & vbLf &
+                        "                *.marker|*-journal|*-wal|*-shm) continue ;;" & vbLf &
+                        "            esac" & vbLf &
+                        "            [ -f ""$f.marker"" ] || rm -f ""$f""" & vbLf &
+                        "        done" & vbLf &
+                        "        rm -f ""$0""" & vbLf &
+                        "        exit 0" & vbLf &
+                        "    fi" & vbLf &
+                        "    sleep 1" & vbLf &
+                        "done" & vbLf &
+                        "rm -f ""$0""" & vbLf
+                    File.WriteAllText(strScriptPath, strScript)
+                    Try
+                        Process.Start(New ProcessStartInfo("chmod", "+x """ & strScriptPath & """") With {.UseShellExecute = False})?.WaitForExit()
+                    Catch
+                    End Try
+                    psi.FileName = strScriptPath
+                End If
+
+                Process.Start(psi)
+            Catch
+                ' Best-effort only - CleanUpOrphanedWorkingCopies() is the guaranteed eventual cleanup path regardless.
+            End Try
+        End Sub
+
 #End Region ' Open and close
 
 #Region " Compatibility "
@@ -629,6 +942,25 @@ Namespace Database
 
         Public MustOverride Function MaxDBVersion() As Single
 
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' States whether this database supports being driven through the
+        ''' legacy cDBUpdate update chain (see cDatabaseUpdater.RunAllUpdates).
+        ''' </summary>
+        ''' <remarks>
+        ''' The legacy update chain was written for, and is only guaranteed to
+        ''' be compatible with, Access/OleDb SQL syntax - several historical
+        ''' updates use statements SQLite does not support (ALTER COLUMN, ADD/
+        ''' DROP CONSTRAINT, ADD PRIMARY KEY/FOREIGN KEY via ALTER TABLE). This
+        ''' defaults to True here so existing (Access) behavior is unchanged;
+        ''' override to return False for any database type that should never
+        ''' have this update chain run against it.
+        ''' </remarks>
+        ''' -------------------------------------------------------------------
+        Public Overridable Function SupportsLegacyDatabaseUpdates() As Boolean
+            Return True
+        End Function
+
 #End Region ' Compatibility
 
 #Region " Maintenance "
@@ -638,7 +970,7 @@ Namespace Database
         ''' Compact an EwE database.
         ''' </summary>
         ''' <param name="strFileFrom">Source database to compact.</param>
-        ''' <param name="strFileTo">Target database to compact to. If left 
+        ''' <param name="strFileTo">Target database to compact to. If left
         ''' blank, the source database is replaced with a compacted version.</param>
         ''' <returns>True if successful.</returns>
         ''' -------------------------------------------------------------------
@@ -651,7 +983,7 @@ Namespace Database
         ''' </summary>
         ''' <param name="strConnectionFrom">Compact source.</param>
         ''' <param name="strConnectionTo">Compact target.</param>
-        ''' <returns>True if a compact engine is available for the underlying 
+        ''' <returns>True if a compact engine is available for the underlying
         ''' database.</returns>
         ''' -------------------------------------------------------------------
         Public MustOverride Function CanCompact(strConnectionFrom As String,
@@ -758,6 +1090,7 @@ Namespace Database
             Try
                 'Me.ReleaseCachedWriters(True)
                 Me.m_transaction.Commit()
+                Me.m_transaction.Dispose()
                 Me.m_transaction = Nothing
                 Return True
             Catch ex As Exception
@@ -784,6 +1117,7 @@ Namespace Database
             Try
                 'Me.ReleaseCachedWriters(False)
                 Me.m_transaction.Rollback()
+                Me.m_transaction.Dispose()
                 Me.m_transaction = Nothing
                 Return True
             Catch ex As Exception
@@ -815,7 +1149,7 @@ Namespace Database
         ''' <param name="strSQL">Query to create the IDbCommand with.</param>
         ''' <returns>Nothing if an error occurred.</returns>
         ''' -------------------------------------------------------------------
-        Public Overridable Function CreateDBCommand(strSQL As String) As IDbCommand
+        Protected Overridable Function CreateDBCommand(strSQL As String) As IDbCommand
 
             Dim conn As IDbConnection = Me.GetConnection()
             Dim cmd As IDbCommand = Nothing
@@ -890,10 +1224,10 @@ Namespace Database
         ''' </summary>
         ''' <param name="strTable">The table to connect the EwEDbWriter to.</param>
         ''' -------------------------------------------------------------------
-        Public Overridable Function GetWriter(strTable As String) As cEwEDbWriter
+        Public Overridable Function GetWriter(strTable As String) As IEwEDbWriter
 
             Dim key As String = strTable.ToLower()
-            Dim writer As cEwEDbWriter = Nothing
+            Dim writer As IEwEDbWriter = Nothing
             Dim bIsValid As Boolean = False
 
             ' The writer may have perished due to a rollback 
@@ -907,7 +1241,7 @@ Namespace Database
                 writer = New cEwEDbWriter(Me, strTable)
             End If
 
-            writer.m_refcount += 1
+            writer.RefCount += 1
             Return writer
 
         End Function
@@ -921,11 +1255,11 @@ Namespace Database
         ''' <param name="bSaveChanges">States whether changes should be written (true) or discarded (false).</param>
         ''' <returns>True if successful.</returns>
         ''' -------------------------------------------------------------------
-        Public Overridable Function ReleaseWriter(writer As cEwEDbWriter, Optional bSaveChanges As Boolean = True) As Boolean
+        Public Overridable Function ReleaseWriter(writer As IEwEDbWriter, Optional bSaveChanges As Boolean = True) As Boolean
 
             Dim bSuccess As Boolean = False
 
-            writer.m_refcount -= 1
+            writer.RefCount -= 1
             bSuccess = writer.Disconnect(bSaveChanges)
             writer.Dispose()
 
@@ -1005,14 +1339,32 @@ Namespace Database
         ''' <summary>
         ''' Executes a SQL command that does not return any information.
         ''' </summary>
-        ''' <param name="strSQL">The query to execute.</param>
+        ''' <param name="strSQL">The query to execute. When SQLParams is provided,
+        ''' this should contain the provider-appropriate positional placeholder
+        ''' syntax for the target connection (e.g. "?" for OleDb) in place of any
+        ''' parameter values.</param>
+        ''' <param name="SQLParams">Optional array of values to bind as real,
+        ''' typed command parameters, in the same order as the placeholders in
+        ''' strSQL. Use this instead of formatting values directly into the SQL
+        ''' text - embedding numbers or dates as string literals leaves them open
+        ''' to being misinterpreted by the database engine's own locale-sensitive
+        ''' text-to-value conversion (e.g. a decimal point being read as a
+        ''' thousands separator on a non-US-formatted machine). A Nothing element
+        ''' is bound as DBNull.</param>
         ''' <returns>True if successful.</returns>
         ''' -------------------------------------------------------------------
-        Public Overridable Function Execute(strSQL As String) As Boolean
+        Public Overridable Function Execute(strSQL As String, Optional SQLParams As Object() = Nothing) As Boolean
 
             Dim bSucces As Boolean = True
             Try
                 Using command As IDbCommand = Me.CreateDBCommand(strSQL)
+                    If SQLParams IsNot Nothing Then
+                        For Each objParam In SQLParams
+                            Dim param As IDbDataParameter = command.CreateParameter()
+                            param.Value = If(objParam, DBNull.Value)
+                            command.Parameters.Add(param)
+                        Next
+                    End If
                     command.ExecuteNonQuery()
                 End Using
             Catch ex As Exception
@@ -1237,7 +1589,7 @@ Namespace Database
         ''' <param name="strColumn">The name of the column to remove.</param>
         ''' <returns>True if successful.</returns>
         ''' -------------------------------------------------------------------
-        Public Function DropColumn(strTable As String, strColumn As String) As Boolean
+        Public Overridable Function DropColumn(strTable As String, strColumn As String) As Boolean
 
             Dim bSuccess As Boolean = True
 
@@ -1334,7 +1686,7 @@ Namespace Database
         ''' <param name="strTableName">The table to check.</param>
         ''' <returns>True if the table exists in the open connection.</returns>
         ''' -------------------------------------------------------------------
-        Public Function HasTable(strTableName As String) As Boolean
+        Public Overridable Function HasTable(strTableName As String) As Boolean
 
             If (Me.GetConnection() Is Nothing) Then Return False
 
@@ -1365,13 +1717,7 @@ Namespace Database
 
             If Me.m_sVersion = 0.0 Then
                 Try
-                    ' Try EwE6 version first
-                    ' Because of a historical bug, versions above 10 are read with the decimal point restored after the first digit; stored values are unchanged.
-                    Me.m_sVersion = CSng(Me.GetValue("SELECT MAX(IIf([Version]>10,[Version]/(10^(Len(CStr([Version]))-1)),[Version])) FROM [UpdateLog]"))
-                    If (Me.m_sVersion = 0.0) Then
-                        ' Try EwE5 version
-                        Me.m_sVersion = CSng(Me.GetValue("Select Max(Version) FROM [Database specifications]"))
-                    End If
+                    Me.m_sVersion = Me.ReadVersion()
                 Catch ex As Exception
                     Me.m_sVersion = 0.0
                 End Try
@@ -1380,6 +1726,9 @@ Namespace Database
 
         End Function
 
+        ''' <summary>Reads the raw database version using this database's own SQL dialect; 0 when unknown.</summary>
+        Protected MustOverride Function ReadVersion() As Single
+        
         ''' -------------------------------------------------------------------
         ''' <summary>
         ''' Returns the current version of the connected EwE database.
@@ -1394,10 +1743,11 @@ Namespace Database
                 Dim sVersion As Single = GetVersion()
                 Try
                     ' Try EwE6 version first
-                    Dim reader As IDataReader = Me.GetReader("SELECT EwEVersion FROM UpdateLog WHERE Version=" & cStringUtils.FormatSingle(sVersion))
-                    While reader.Read()
-                        Me.m_strEwEversion = cStringUtils.Localize(My.Resources.CoreDefaults.GENERIC_VERSION, CStr(Me.ReadSafe(reader, "EwEVersion", "")))
-                    End While
+                    Using reader As IDataReader = Me.GetReader("SELECT EwEVersion FROM UpdateLog WHERE Version=" & cStringUtils.FormatSingle(sVersion))
+                        While reader.Read()
+                            Me.m_strEwEversion = cStringUtils.Localize(My.Resources.CoreDefaults.GENERIC_VERSION, CStr(Me.ReadSafe(reader, "EwEVersion", "")))
+                        End While
+                    End Using
 
                     ' If that didn't work
                     If String.IsNullOrWhiteSpace(Me.m_strEwEversion) Then
@@ -1430,17 +1780,18 @@ Namespace Database
             Dim version As Version = cAssemblyUtils.GetVersion()
             Dim dtNow As Date = Date.Now()
             Dim strSQL As String = ""
+            Dim SQLParams As Object()
 
             If (sVersion < 6.120003!) Then
-                strSQL = String.Format("INSERT INTO UpdateLog ([Version], [Remark], [Date]) VALUES({0}, '{1}', '{2}')",
-                                                 cStringUtils.FormatSingle(sVersion), strRemark, dtNow.ToShortDateString())
+                strSQL = "INSERT INTO UpdateLog ([Version], [Remark], [Date]) VALUES (?, ?, ?)"
+                SQLParams = New Object() {sVersion, strRemark, dtNow.Date}
             Else
-                strSQL = String.Format("INSERT INTO UpdateLog ([Version], [Remark], [Date], [EwEVersion]) VALUES({0}, '{1}', '{2}', '{3}')",
-                                                 cStringUtils.FormatSingle(sVersion), strRemark, dtNow.ToShortDateString(), version.ToString())
+                strSQL = "INSERT INTO UpdateLog ([Version], [Remark], [Date], [EwEVersion]) VALUES (?, ?, ?, ?)"
+                SQLParams = New Object() {sVersion, strRemark, dtNow.Date, version.ToString()}
             End If
             Dim bSucces As Boolean = True
             Try
-                bSucces = Me.Execute(strSQL)
+                bSucces = Me.Execute(strSQL, SQLParams)
                 Me.m_sVersion = sVersion
             Catch ex As Exception
                 bSucces = False
@@ -1549,15 +1900,16 @@ Namespace Database
         Public Function GetHistory() As cHistoryItem()
             Dim lHistory As New List(Of cHistoryItem)
             Dim item As cHistoryItem = Nothing
-            Dim r As IDataReader = Me.GetReader("SELECT * FROM UpdateLog ORDER BY Date ASC, Version ASC")
-            While r.Read
-                Try
-                    item = New cHistoryItem(CStr(r("Version")), CStr(r("Remark")), CStr(r("Date")))
-                    lHistory.Add(item)
-                Catch ex As Exception
-                    ' Whoah! Unable to parse the date?!
-                End Try
-            End While
+            Using r As IDataReader = Me.GetReader("SELECT * FROM UpdateLog ORDER BY Date ASC, Version ASC")
+                While r.Read
+                    Try
+                        item = New cHistoryItem(CStr(r("Version")), CStr(r("Remark")), CStr(r("Date")))
+                        lHistory.Add(item)
+                    Catch ex As Exception
+                        ' Whoah! Unable to parse the date?!
+                    End Try
+                End While
+            End Using
             Return lHistory.ToArray
         End Function
 
