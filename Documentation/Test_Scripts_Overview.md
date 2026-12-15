@@ -15,6 +15,8 @@ well, so it runs as part of the full suite. Feature branches add their own secti
 
 ### Conversion tests (`Run-ConversionHandlingTests.ps1`)
 
+`Run-AllTests.ps1` runs these first. Estimated times are from the last full x64 log and include app start-up and shutdown. `n/a` marks tests that were not in the log (x86-only wizard tests).
+
 | Test | What it checks | Script | Est. time (x64) |
 |---|---|---|---|
 | Conversion: Gironde estuary.MDB imports successfully (Import-x64Helper) | Jet3 file converted through the x86 helper's console menu (x64 app). | `Run-ConversionHandlingTests.ps1` | ~34s |
@@ -35,11 +37,9 @@ Not a fixed list: it classifies every legacy `.mdb` in a folder (Jet3 or not, Ec
 ### Local staging tests
 
 Runners: `Run-StagingTests.ps1`, `Run-CrashRecoveryTests.ps1`, `Run-MultiInstanceTests.ps1` and `Run-NoStagingCallerTests.ps1`. Estimated times are from the last full x64 log and include app start-up and shutdown. x86 times were not in that log.
-`Run-AllTests.ps1` runs every runner in its list, in order, once per platform. Runners are added together with the tests they contain.
 
 | Test | What it checks | Script | Est. time (x64) |
 |---|---|---|---|
-
 | 1.1 - A staged working copy is created on open | Opening a model for editing creates a Temp... working copy plus marker in the staging folder. | `Run-StagingTests.ps1` | ~8s |
 | 7.1 - Opening a file needing legacy updates never touches its own timestamp | The legacy update chain runs on the staged copy; the real file's timestamp stays unchanged. | `Run-StagingTests.ps1` | ~7s |
 | 1.1 (rename-while-open) - Renaming the original while open has zero effect until Save | Renaming the original file while the model is open changes nothing until Save. | `Run-StagingTests.ps1` | ~12s |
@@ -93,10 +93,9 @@ Not every script accepts every argument; the table covers the scripts as a group
 | `-From "text"` | string | Skip every test until the first whose name contains the text, then run it and everything after. |
 | `-PauseOnFailure` | switch | After a failing test, wait for Enter before continuing, so you can inspect the screen. Also turns the watchdog off. |
 | `-MainWindowTimeoutSeconds` | number (default 90) | How long each app instance waits for its main window before giving up. |
-| `-ModelsFolder` | path | Run-SqliteTests: run every Access model in the folder. |
 | `-SourceModelPath` | path | Sample model for the headless runners. Default: Database\Anchovy Bay Spatial.ewemdb. |
 | `-Configuration` | Debug \| Release (default Debug) | Build configuration for the headless runners. |
-| `-ModelsFolder` | path | Run-ConversionTests: folder of legacy .mdb files (asked for, and remembered, if omitted). |
+| `-ModelsFolder` | path | Run-ConversionTests: folder of legacy .mdb files (asked for, and remembered, if omitted). Run-SqliteTests: run every Access model in the folder. |
 | `-Recurse` | switch | Run-ConversionTests: also pick up .mdb files in subfolders. |
 | `-PlanOnly` | switch | Run-ConversionTests: classify the files and print the plan without running any test. |
 | `-Ui` | switch | Run-ConversionTests: drive the real app instead of the default headless conversion (slow, one app instance per model). |
