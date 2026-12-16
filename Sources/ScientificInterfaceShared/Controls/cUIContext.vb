@@ -18,6 +18,9 @@ Namespace Controls
     ''' =======================================================================
     Public Class cUIContext
 
+        ''' <summary>Provides the current grid CSV format; defaults to the user's regional settings.</summary>
+        Public Property CsvFormatProvider As Func(Of EwEGrid.cCsvFormat) = AddressOf EwEGrid.cCsvFormat.FromCurrentCulture
+
         ''' -------------------------------------------------------------------
         ''' <summary>
         ''' Constructor.
@@ -39,7 +42,7 @@ Namespace Controls
                        Optional formpos As cFormSettings = Nothing,
                        Optional help As cHelp = Nothing,
                        Optional syncObj As SynchronizationContext = Nothing,
-                       Optional metrics As IUsageMetrics = Nothing)
+                       Optional metrics As IUsageLogging = Nothing)
 
             Debug.Assert(core IsNot Nothing)
             Debug.Assert(sg IsNot Nothing)
@@ -52,7 +55,7 @@ Namespace Controls
             Me.FormSettings = formpos
             Me.Help = help
             Me.SyncObject = syncObj
-            Me.Metrics = metrics
+            Me.Logging = metrics
         End Sub
 
         ''' -------------------------------------------------------------------
@@ -144,11 +147,11 @@ Namespace Controls
 
         ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Get the <see cref="IUsageMetrics">usage metrics</see> that a UI can 
+        ''' Get the <see cref="IUsageLogging">usage metrics</see> that a UI can 
         ''' interact with.
         ''' </summary>
         ''' -------------------------------------------------------------------
-        Public ReadOnly Property Metrics As IUsageMetrics
+        Public ReadOnly Property Logging As IUsageLogging
 
     End Class
 

@@ -1,6 +1,6 @@
 ' SPDX-License-Identifier: EUPL-1.2
 ' This file is part of Ecopath with Ecosim (EwE).
-' Copyright © 1991– Ecopath International Initiative (EII)
+' Copyright Â© 1991â€“ Ecopath International Initiative (EII)
 
 Imports System.ComponentModel
 Imports System.Drawing.Printing
@@ -269,6 +269,7 @@ Namespace Forms
                     Me.Icon = My.Resources.Ecopath0
             End Select
 
+            Me.UIContext.Logging?.FormActivated(Me.Text, Me.CoreExecutionState)
 
         End Sub
 
@@ -288,7 +289,7 @@ Namespace Forms
                 End If
 
                 RemoveHandler Me.StyleGuide.StyleGuideChanged, AddressOf Me.OnStyleGuideChanged
-                Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
+                Me.UIContext.Logging?.FormDeactivated(Me.Text, Me.CoreExecutionState)
                 Me.UIContext = Nothing
             End If
 
@@ -446,8 +447,8 @@ Namespace Forms
 
         Protected Sub LogMetricsEvent(eventName As String, eventData As String)
             If (Me.UIContext IsNot Nothing) Then
-                'If (Me.UIContext.Metrics IsNot Nothing) Then
-                '    Me.UIContext.Metrics.LogEvent(eventName, eventData)
+                'If (Me.UIContext.Logging IsNot Nothing) Then
+                '    Me.UIContext.Logging.LogEvent(eventName, eventData)
                 'End If
             End If
         End Sub

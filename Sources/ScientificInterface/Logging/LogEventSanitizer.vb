@@ -1,5 +1,4 @@
-﻿Imports EwEUtils.Logging
-Imports Serilog.Events
+﻿Imports Serilog.Events
 Imports Serilog.Parsing
 
 ''' <summary>

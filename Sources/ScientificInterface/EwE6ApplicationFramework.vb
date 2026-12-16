@@ -4,6 +4,7 @@
 
 Imports System.IO
 Imports System.Reflection
+Imports EwECore.Database
 Imports EwELicense
 Imports EwEUtils.Logging
 Imports EwEUtils.SystemUtilities
@@ -31,7 +32,7 @@ Module EwE6ApplicationFramework
     Private m_logger As Microsoft.Extensions.Logging.ILogger = Nothing
     Private m_lokiLogger As Serilog.Core.Logger
 
-    Private m_metrics As IUsageMetrics = Nothing
+    Private m_metrics As IUsageLogging = Nothing
 
     Private ReadOnly m_installationId As New Lazy(Of Guid?)(Function() My.Settings.GetInstallationId())
     Private ReadOnly m_sessionID As Guid = Guid.NewGuid()
@@ -93,9 +94,18 @@ Module EwE6ApplicationFramework
         m_logger = LoggingContext.LoggerFactory.CreateLogger("EwE6ApplicationFramework")
 
         ' Initaize usage metrics logging
-        m_metrics = New cUsageMetrics(m_logger)
+        m_metrics = New UsageLogging(m_logger)
 
         AddHandler AppDomain.CurrentDomain.AssemblyResolve, AddressOf OnResolveAssembly
+
+        ' Opt in to EwECore's local-working-copy staging (OneDrive/cloud-
+        ' sync save-safety) for THIS interactive application specifically.
+        ' Off by default in EwECore.dll itself, since it's also used by
+        ' non-interactive consumers (e.g. EwERunConsole, via cCoreService)
+        ' that never call Save() and would only pay staging's cost for no
+        ' possible benefit. See cEwEDatabase.EnableLocalStaging's own doc
+        ' comment.
+        cEwEDatabase.EnableLocalStaging = True
 
         Application.EnableVisualStyles()
         Application.SetCompatibleTextRenderingDefault(False)
@@ -417,7 +427,7 @@ Module EwE6ApplicationFramework
 #End If
 
         Dim credentials As New LokiCredentials With {
-            .Login = "1852914",
+            .Login = "ewe",
             .Password = My.Settings.GrafanaLokiToken
         }
 
@@ -438,22 +448,35 @@ Module EwE6ApplicationFramework
         ' Configure the remote logger.
         Dim remoteConfiguration As New LoggerConfiguration()
 
-        remoteConfiguration.MinimumLevel.Error()
+        remoteConfiguration.MinimumLevel.Information()
         remoteConfiguration.Enrich.WithProperty("InstallationId", installationId)
         remoteConfiguration.Enrich.WithProperty("SessionId", sessionId)
 
-        remoteConfiguration.WriteTo.GrafanaLoki("https://logs-prod-012.grafana.net", credentials:=credentials, labels:=labels)
+        remoteConfiguration.WriteTo.GrafanaLoki("https://logs.ecopath.org", credentials:=credentials, labels:=labels)
 
         m_lokiLogger = remoteConfiguration.CreateLogger()
 
-        ' Construct the sanitizing infrastructure.
-        Dim eventSanitizer As New LogEventSanitizer(Environment.UserName)
-        Dim sanitizingSink As New SanitizingSink(m_lokiLogger, eventSanitizer)
+        ConfigureRemoteForwarding(configuration, m_lokiLogger, New LogEventSanitizer(Environment.UserName),
+                                  Function() My.Settings.SendAnonymousDiagnostics)
 
-        ' Forward errors only when the user has enabled diagnostics.
+    End Sub
+
+    Friend Sub ConfigureRemoteForwarding(configuration As LoggerConfiguration, remoteLogger As Serilog.ILogger,
+                                         sanitizer As LogEventSanitizer, diagnosticsEnabled As Func(Of Boolean))
+
+        Dim sanitizingSink As New SanitizingSink(remoteLogger, sanitizer)
         configuration.WriteTo.Conditional(
-            Function(logEvent) My.Settings.SendAnonymousDiagnostics,
-                Sub(sink) sink.Sink(sanitizingSink, restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Error))
+            Function(logEvent)
+                If Not diagnosticsEnabled() Then Return False
+                If logEvent.Level >= Serilog.Events.LogEventLevel.Error Then Return True
+
+                Dim usageValue As Serilog.Events.LogEventPropertyValue = Nothing
+                Return logEvent.Level >= Serilog.Events.LogEventLevel.Information AndAlso
+                    logEvent.Properties.TryGetValue("UsageEvent", usageValue) AndAlso
+                    TypeOf usageValue Is Serilog.Events.ScalarValue AndAlso
+                    Object.Equals(DirectCast(usageValue, Serilog.Events.ScalarValue).Value, True)
+            End Function,
+            Sub(sink) sink.Sink(sanitizingSink, restrictedToMinimumLevel:=Serilog.Events.LogEventLevel.Information))
 
     End Sub
 
@@ -473,12 +496,12 @@ Module EwE6ApplicationFramework
 #End Region ' Logging
 
 #Region " Metrics"
-    Public ReadOnly Property Metrics As IUsageMetrics
+    Public ReadOnly Property Metrics As IUsageLogging
         Get
             Return m_metrics
         End Get
     End Property
 
-#End Region ' Metrics
+#End Region ' Logging
 
 End Module

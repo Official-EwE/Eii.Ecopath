@@ -522,42 +522,35 @@ Namespace Utilities
 
         End Function
 
-        ''' -------------------------------------------------------------------
-        ''' <summary>
-        ''' Convert a DOS path to a UNIX path.
-        ''' </summary>
-        ''' <param name="strUnixPath"></param>
-        ''' <returns></returns>
-        ''' -------------------------------------------------------------------
-        Public Shared Function UnixToDos(strUnixPath As String) As String
+        ''' <summary>Converts Windows separators to Unix separators in relative paths.</summary>
+        ''' <param name="strPath">The path to normalize.</param>
+        ''' <returns>The normalized relative path, or the original path when it should not be converted.</returns>
+        ''' <remarks>Absolute paths are left unchanged because their path syntax belongs to their originating platform.</remarks>
+        Public Shared Function NormalizeRelativePath(strPath As String) As String
+            ' Backslashes are already native path separators on Windows.
+            If Path.DirectorySeparatorChar <> "/"c Then Return strPath
 
-            If String.IsNullOrWhiteSpace(strUnixPath) Then Return String.Empty
-            Dim chunks As String() = strUnixPath.Split(New Char() {"/"c}, StringSplitOptions.RemoveEmptyEntries)
-            If (chunks.Length > 0) Then
-                If chunks(0).Length = 1 Then 'Single character root, assume drive letter.
-                    Return String.Join("\", chunks).Insert(1, ":")
-                Else
-                    Return "\\" & String.Join("\", chunks)
+            ' Empty input has no separators to normalize.
+            If String.IsNullOrEmpty(strPath) Then Return strPath
+
+            ' Preserve paths rooted according to the current OS.
+            If Path.IsPathRooted(strPath) Then Return strPath
+
+            ' A leading backslash denotes a UNC or root-relative Windows path, not a relative path.
+            If strPath.StartsWith("\", StringComparison.Ordinal) Then Return strPath
+
+            ' Unix does not consider a Windows drive prefix to be rooted, so detect it explicitly.
+            If strPath.Length >= 2 Then
+                ' A drive prefix must begin with a letter.
+                If Char.IsLetter(strPath(0)) Then
+                    ' A colon after the drive letter identifies an absolute Windows path.
+                    If strPath(1) = ":"c Then Return strPath
                 End If
-            Else
-                Return IO.Path.DirectorySeparatorChar
             End If
 
+            Return strPath.Replace("\"c, "/"c)
         End Function
 
-        ''' -------------------------------------------------------------------
-        ''' <summary>
-        ''' Convert a DOS path to a UNIX path.
-        ''' </summary>
-        ''' <param name="strDosPath"></param>
-        ''' <returns></returns>
-        ''' -------------------------------------------------------------------
-        Public Shared Function DosToUnix(strDosPath As String) As String
-
-            If String.IsNullOrWhiteSpace(strDosPath) Then Return String.Empty
-            Return strDosPath.Replace("\\", "/").Replace("\", "/")
-
-        End Function
 
         ''' -------------------------------------------------------------------
         ''' <summary>
