@@ -56,7 +56,7 @@ Namespace My.Resources
                 Return resourceCulture
             End Get
             Set
-                resourceCulture = value
+                resourceCulture = Value
             End Set
         End Property
 
