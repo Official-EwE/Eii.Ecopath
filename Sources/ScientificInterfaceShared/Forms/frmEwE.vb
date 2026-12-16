@@ -269,7 +269,7 @@ Namespace Forms
                     Me.Icon = My.Resources.Ecopath0
             End Select
 
-            Me.UIContext.Logging?.FormActivated(Me.Text, Me.CoreExecutionState)
+            Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
 
         End Sub
 
@@ -289,7 +289,7 @@ Namespace Forms
                 End If
 
                 RemoveHandler Me.StyleGuide.StyleGuideChanged, AddressOf Me.OnStyleGuideChanged
-                Me.UIContext.Logging?.FormDeactivated(Me.Text, Me.CoreExecutionState)
+                Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
                 Me.UIContext = Nothing
             End If
 

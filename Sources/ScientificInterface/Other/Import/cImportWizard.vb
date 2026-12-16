@@ -320,7 +320,7 @@ Namespace Import
             ' Only import models selected for import
             If (Not setting.SelectedForImport) Then Return bSucces
 
-            Me.UIContext.Logging.FormActivated("ImportWizard.ImportEwE5", eCoreExecutionState.Idle)
+            Me.UIContext.Metrics.FormActivated("ImportWizard.ImportEwE5", eCoreExecutionState.Idle)
 
             ' Request a database to import into
             db = appl.CreateEcopathModel(strModel, setting.ModelInfo.ID, Me.OutputFormat)
@@ -344,7 +344,7 @@ Namespace Import
             End If
 
             ' Report succes
-            Me.UIContext.Logging.FormDeactivated("ImportWizard.ImportEwE5", eCoreExecutionState.Idle)
+            Me.UIContext.Metrics.FormDeactivated("ImportWizard.ImportEwE5", eCoreExecutionState.Idle)
             Return bSucces
 
         End Function

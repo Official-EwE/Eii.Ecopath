@@ -32,7 +32,7 @@ Module EwE6ApplicationFramework
     Private m_logger As Microsoft.Extensions.Logging.ILogger = Nothing
     Private m_lokiLogger As Serilog.Core.Logger
 
-    Private m_metrics As IUsageLogging = Nothing
+    Private m_metrics As IUsageMetrics = Nothing
 
     Private ReadOnly m_installationId As New Lazy(Of Guid?)(Function() My.Settings.GetInstallationId())
     Private ReadOnly m_sessionID As Guid = Guid.NewGuid()
@@ -496,7 +496,7 @@ Module EwE6ApplicationFramework
 #End Region ' Logging
 
 #Region " Metrics"
-    Public ReadOnly Property Metrics As IUsageLogging
+    Public ReadOnly Property Metrics As IUsageMetrics
         Get
             Return m_metrics
         End Get
