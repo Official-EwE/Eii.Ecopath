@@ -1,8 +1,9 @@
 ' SPDX-License-Identifier: EUPL-1.2
 ' This file is part of Ecopath with Ecosim (EwE).
-' Copyright © 1991– Ecopath International Initiative (EII)
+' Copyright Â© 1991â€“ Ecopath International Initiative (EII)
 
 Imports System.Data.OleDb
+Imports System.Globalization
 Imports System.IO
 Imports System.Reflection
 Imports EwECore.DataSources
@@ -14,12 +15,12 @@ Namespace Database
 
     ''' =======================================================================
     ''' <summary>
-    ''' Database class specialized for storing and writing EwE data to Microsoft 
+    ''' Database class specialized for storing and writing EwE data to Microsoft
     ''' Access databases.
     ''' </summary>
     ''' <remarks>
     ''' This class wraps Microsoft Access specifics such as connection
-    ''' strings, deals with deficiencies in the SQL implementation of Bill's 
+    ''' strings, deals with deficiencies in the SQL implementation of Bill's
     ''' beast, and provides default field values from the Access DB schema.
     ''' </remarks>
     ''' =======================================================================
@@ -66,7 +67,7 @@ Namespace Database
         ''' <param name="strAuthor">Name of the author to assign.</param>
         ''' <param name="strModelName">Name of the model to use.</param>
         ''' <param name="bOverwrite">States whether an existing database may be overwritten.</param>
-        ''' <param name="format">Database format type to use. If not set, the 
+        ''' <param name="format">Database format type to use. If not set, the
         ''' database type is deducted from the <paramref name="strDatabase">database</paramref>.</param>
         ''' <returns>A <see cref="eDatasourceAccessType">eDatasourceAccessType</see> value</returns>
         ''' <remarks>Note that this will NOT open the newly created database.</remarks>
@@ -137,7 +138,7 @@ Namespace Database
 
         ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Save a given Access database to a new destination, and open this 
+        ''' Save a given Access database to a new destination, and open this
         ''' new database.
         ''' </summary>
         ''' <param name="strDatabaseTo">Target database name.</param>
@@ -202,6 +203,53 @@ Namespace Database
 
             Return datResult
 
+        End Function
+
+        ''' -------------------------------------------------------------------
+        ''' <summary>
+        ''' Reads the Jet engine version byte directly from the MDB file
+        ''' header (a single byte at a fixed offset near the start of the
+        ''' file - the same byte Jet/ACE itself reads internally to decide
+        ''' how to parse the file) and reports whether it indicates a
+        ''' genuinely too-old (legacy Jet3, pre-Access-2000) format.
+        ''' </summary>
+        ''' <remarks>
+        ''' Used by cDataSourceFactory.GetCompatibility to identify a
+        ''' pre-EwE6, pre-Access-2000 Ecopath 5 database (as TooOld) even
+        ''' when it cannot actually be opened: on a 64-bit process there is
+        ''' no 64-bit build of the classic Microsoft.Jet.OLEDB.4.0 provider
+        ''' at all, so a genuine Jet3 file - which only the classic
+        ''' provider can reliably open - gets routed through ACE instead
+        ''' (see cDataSourceFactory.GetSupportedType), and ACE cannot open
+        ''' it. On 32-bit, the classic provider opens it fine, and
+        ''' cEwEDatabase.Compatibility (which does need a working
+        ''' connection) reaches the same TooOld conclusion by reading the
+        ''' actual Ecopath 5 version number stored inside the file.
+        ''' Byte-value mapping confirmed directly against mdbtools' own
+        ''' source (include/mdbtools.h.in, MDB_VER_* constants): 0 =
+        ''' MDB_VER_JET3 (genuinely too old - the only case this reports
+        ''' True for), 1 = MDB_VER_JET4 (Access 2000-2003 - ACE opens this
+        ''' fine), 2/3 = ACCDB 2007/2010+.
+        ''' </remarks>
+        ''' -------------------------------------------------------------------
+        Public Shared Function IsLegacyJetFormat(strPath As String) As Boolean
+            Const iVersionByteOffset As Integer = &H14 ' 20 decimal
+            Const bJet3VersionByte As Byte = 0 ' MDB_VER_JET3 - see remarks above
+
+            Try
+                Using fs As New FileStream(strPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
+                    If fs.Length <= iVersionByteOffset Then Return False ' not a real/parseable Jet file at all - let the normal Open() path report that
+                    fs.Seek(iVersionByteOffset, SeekOrigin.Begin)
+                    Return fs.ReadByte() = bJet3VersionByte
+                End Using
+
+            Catch ex As Exception
+                ' Purely a pre-check - if this itself fails for any reason
+                ' (permissions, a genuinely unreadable file, etc.), fall
+                ' through to the normal Open() path and let IT report the
+                ' real error, rather than this diagnostic masking it.
+                Return False
+            End Try
         End Function
 
         ''' -------------------------------------------------------------------
@@ -272,7 +320,7 @@ Namespace Database
                 Select Case databaseType
                     Case eDataSourceTypes.Access2003
                         Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionMDB, strEffectivePath)
-                    Case eDataSourceTypes.Access2007
+                    Case eDataSourceTypes.Access2007, eDataSourceTypes.AccessVsSqlite
                         Me.m_conn.ConnectionString = cStringUtils.Localize(Me.m_strConnectionACCDB, strEffectivePath)
                     Case eDataSourceTypes.NotSet
                         Me.m_conn.ConnectionString = ""
@@ -427,6 +475,16 @@ Namespace Database
 
             Return adapter
 
+        End Function
+
+        Protected Overrides Function ReadVersion() As Single
+            ' Try EwE6 version first
+            ' Because of a historical bug, versions above 10 are read with the decimal point restored after the first digit; stored values are unchanged.
+            Dim sVersion As Single = CSng(Me.GetValue("SELECT MAX(IIf([Version]>10,[Version]/(10^(Len(CStr([Version]))-1)),[Version])) FROM [UpdateLog]"))
+            If (sVersion = 0.0) Then
+                sVersion = CSng(Me.GetValue("Select Max(Version) FROM [Database specifications]"))
+            End If
+            Return sVersion
         End Function
 
         ''' -------------------------------------------------------------------

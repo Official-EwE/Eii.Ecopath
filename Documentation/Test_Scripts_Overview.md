@@ -13,9 +13,6 @@ well, so it runs as part of the full suite. Feature branches add their own secti
 
 `Run-AllTests.ps1` runs every runner in its list, in order, once per platform. Runners are added together with the tests they contain.
 
-| Test | What it checks | Script | Est. time (x64) |
-|---|---|---|---|
-
 ### Local staging tests
 
 Runners: `Run-StagingTests.ps1`, `Run-CrashRecoveryTests.ps1`, `Run-MultiInstanceTests.ps1` and `Run-NoStagingCallerTests.ps1`. Estimated times are from the last full x64 log and include app start-up and shutdown. x86 times were not in that log.
@@ -44,6 +41,25 @@ Runners: `Run-StagingTests.ps1`, `Run-CrashRecoveryTests.ps1`, `Run-MultiInstanc
 
 The DEBUG build of the app has a test hook: while `%TEMP%\EwE_TestWaitBeforePublish.flag` exists, every Save pauses for up to 5 minutes (test 2.1 uses it to kill the app mid-save). Each staging runner deletes stale flag files when it starts (`Clear-StaleTestHooks`), because a leftover flag from an aborted run would freeze the first Save of the next run.
 
+### SQLite tests (`Run-SqliteTests.ps1`)
+
+Headless: no app and no UI automation. It builds ScientificInterface once per PowerShell session, then loads a private copy of the build output. Times from the last run (x64).
+
+| Test | What it checks | Script | Est. time |
+|---|---|---|---|
+| 1.18a - Conversion of 'Anchovy Bay Spatial.ewemdb' produces a .ewesqlite | Converts a copy of the sample model; output must use the .ewesqlite extension. | `Run-SqliteTests.ps1` | ~5s |
+| 1.18 - the converted .ewesqlite is detected as Sqlite and opens | The converted file maps to the Sqlite type and loads. | `Run-SqliteTests.ps1` | ~6s |
+| 4.1/4.2 - every Access table exists in the .ewesqlite with the same row count | Compares every table's row count, Access source against SQLite result. | `Run-SqliteTests.ps1` | ~4s |
+| 2.1 - Save round-trip of a .ewesqlite keeps every table's row count | Load, save, reload; row counts unchanged. | `Run-SqliteTests.ps1` | ~8s |
+| 2.2 - Save As to an Access extension is refused | Save As to .ewemdb must be refused and write no file. | `Run-SqliteTests.ps1` | ~4s |
+| 2.3 - Save As to a .ewesqlite keeps the data and re-targets the working copy | Save As to a new .ewesqlite keeps every row count and leaves the original unchanged. | `Run-SqliteTests.ps1` | ~8s |
+| 9.3 - CanCompact is False for SQLite | SQLite data sources report that compacting is not possible. | `Run-SqliteTests.ps1` | ~4s |
+| 4.4 - GetSupportedType per extension | Extension to data-source type mapping, including a sibling .ewesqlite. | `Run-SqliteTests.ps1` | <1s |
+| 1.19 - Garbage .ewesqlite next to an Access file | Characterisation: a 0-byte .ewesqlite is treated as converted and fails to open. | `Run-SqliteTests.ps1` | ~2s |
+| 1.20 - Conversion with the mdb2sqlite folder missing gives a clear error | Hides the converter tool and expects a clear error. | `Run-SqliteTests.ps1` | <1s |
+| 3.4 - Legacy updates under nl-NL give the same data as under en-US | Compares UpdateLog, EcopathModel and EcopathGroup between cultures. | `Run-SqliteTests.ps1` | <1s |
+| 6.6 / 6.8 / 6.7 - Tool folders, installer association, localization TODO report | Static checks on build output and installer; 6.7 only reports a count. | `Run-SqliteTests.ps1` | <1s |
+
 ## 3. Command-line arguments
 
 Not every script accepts every argument; the table covers the scripts as a group. Run the scripts from the repository root, for example `.\Tests\Run-AllTests.ps1`.
@@ -56,8 +72,11 @@ Not every script accepts every argument; the table covers the scripts as a group
 | `-From "text"` | string | Skip every test until the first whose name contains the text, then run it and everything after. |
 | `-PauseOnFailure` | switch | After a failing test, wait for Enter before continuing, so you can inspect the screen. Also turns the watchdog off. |
 | `-MainWindowTimeoutSeconds` | number (default 90) | How long each app instance waits for its main window before giving up. |
+| `-ModelsFolder` | path | Run-SqliteTests: run every Access model in the folder. |
+| `-SourceModelPath` | path | Sample model for the headless runners. Default: Database\Anchovy Bay Spatial.ewemdb. |
+| `-Configuration` | Debug \| Release (default Debug) | Build configuration for the headless runners. |
 | `-RepoRoot` | path | Repository root; defaults to the folder above Tests. |
-| `-ForceBuild` | switch | Rebuild even if this PowerShell session already built the app. |
+| `-ForceBuild` | switch | Rebuild even if this PowerShell session already built the app (Run-SqliteTests rebuilds only with this switch). |
 
 **Also:** the scripts relaunch themselves elevated (a UAC prompt appears) because UI automation cannot drive an elevated app from a normal window. Set `$env:EWE_TEST_NO_ELEVATE=1` to skip this. `Run-StagingTests` also takes internal arguments (`-Proc`, `-ModelPath`, `-InitialModelTimestamp`, `-StagedCopyPath`) that `Run-AllTests` passes on; you normally never set them. The app is built once per PowerShell session; use a new window or `-ForceBuild` after changing source code or switching branches.
 
@@ -112,6 +131,20 @@ Stop and wait for Enter after each failure:
 
 ```powershell
 .\Tests\Run-AllTests.ps1 -Platforms x64 -PauseOnFailure
+```
+
+### Run-SqliteTests.ps1
+
+Headless run on the default sample model:
+
+```powershell
+.\Tests\Run-SqliteTests.ps1
+```
+
+Every Access model in a folder:
+
+```powershell
+.\Tests\Run-SqliteTests.ps1 -ModelsFolder D:\Downloads\EwE6Databases
 ```
 
 ### A single runner
