@@ -5,10 +5,10 @@
 ''' </summary>
 Public Class LoggingActivityMonitor
 
-    Private ReadOnly Property Metrics As IUsageLogging
+    Private ReadOnly Property Metrics As IUsageMetrics
     Private m_strLastComponent As String = ""
 
-    Public Sub New(core As cCore, metrics As IUsageLogging)
+    Public Sub New(core As cCore, metrics As IUsageMetrics)
         Me.Metrics = metrics
         AddHandler core.StateMonitor.CoreExecutionStateEvent, AddressOf Me.OnCoreExecutionStateEvent
     End Sub

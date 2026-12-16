@@ -805,15 +805,16 @@ Public Class frmEwE6
         End If
 
         Dim core As New cCore()
+        Dim links As New cWebLinks(core)
         Dim sg As New cStyleGuide(core, EwE6ApplicationFramework.ReleaseMode)
         Dim cmdh As New cCommandHandler()
         Dim pm As New cPropertyManager(core, so)
         Dim fps As New cFormSettings()
-        Dim help As New cHelp(Me, "UserGuide\EwE6_userguide.chm", "User Interface.htm", "EWE_UsersGuide")
+        Dim help As New cHelp(Me, links.GetURL(cWebLinks.eLinkType.EwEUserGuide))
 
         Me.UIContext = New cUIContext(core, sg, pm, cmdh, Me, fps, help, so, EwE6ApplicationFramework.Metrics)
         Me.UIContext.CsvFormatProvider = AddressOf My.Settings.GetCsvFormat
-        Me.UIContext.Logging.Monitor(core)
+        Me.UIContext.Metrics.Monitor(core)
 
         ' Configure state monitor
         Me.Core.StateMonitor.SyncObject = Me
@@ -1097,7 +1098,7 @@ Public Class frmEwE6
 
         Me.m_cmdHelpAbout.AddControl(Me.m_tsbnLicense)
 
-        Me.UIContext.Logging?.ApplicationStart()
+        Me.UIContext.Metrics?.ApplicationStart()
 
         AddHandler Me.Core.StateMonitor.CoreExecutionStateEvent, AddressOf Me.OnCoreExecutionStateChanged
 
@@ -1166,7 +1167,7 @@ Public Class frmEwE6
                 RemoveHandler My.Settings.SettingsSaving, AddressOf Me.OnSettingsSaving
                 RemoveHandler My.Settings.PropertyChanged, AddressOf Me.OnSettingsChanged
 
-                Me.UIContext.Logging?.ApplicationEnd()
+                Me.UIContext.Metrics?.ApplicationEnd()
 
                 Me.m_formstatemanager.Dispose()
                 Me.m_formstatemanager = Nothing
@@ -3620,18 +3621,6 @@ Public Class frmEwE6
         Dim dlgAbout As New frmAboutEwE(Me.UIContext)
         Me.Help.HelpTopic(dlgAbout) = ""
         dlgAbout.ShowDialog(Me)
-    End Sub
-
-    Private Sub OnHelpTOC(sender As System.Object, e As System.EventArgs)
-        Me.Help.ShowHelp(HelpNavigator.TableOfContents)
-    End Sub
-
-    Private Sub OnHelpIndex(sender As System.Object, e As System.EventArgs)
-        Me.Help.ShowHelp(HelpNavigator.KeywordIndex)
-    End Sub
-
-    Private Sub OnHelpSearch(sender As System.Object, e As System.EventArgs)
-        Me.Help.ShowHelp(HelpNavigator.Find)
     End Sub
 
     Private Sub OnReportBug(cmd As cCommand) Handles m_cmdHelpReportIssue.OnInvoke

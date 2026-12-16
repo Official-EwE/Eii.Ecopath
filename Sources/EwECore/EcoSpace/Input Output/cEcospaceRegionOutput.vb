@@ -217,6 +217,39 @@ Public Class cEcospaceRegionOutput
         End Get
     End Property
 
+    Public ReadOnly Property LandingsFleetGroupTime(iFleet As Integer, iGroup As Integer, iTimeStep As Integer) As Single
+        Get
+            Try
+                Return DirectCast(Me.GetVariable(eVarNameFlags.EcospaceRegionLandings, iFleet, iGroup, iTimeStep), Single)
+            Catch ex As Exception
+                Debug.Assert(False, ex.Message)
+                Return cCore.NULL_VALUE
+            End Try
+        End Get
+    End Property
+
+    Public ReadOnly Property ValueFleetGroupTime(iFleet As Integer, iGroup As Integer, iTimeStep As Integer) As Single
+        Get
+            Try
+                Return DirectCast(Me.GetVariable(eVarNameFlags.EcospaceRegionValue, iFleet, iGroup, iTimeStep), Single)
+            Catch ex As Exception
+                Debug.Assert(False, ex.Message)
+                Return cCore.NULL_VALUE
+            End Try
+        End Get
+    End Property
+
+    Public ReadOnly Property ConsumptionPredPreyTime(iPred As Integer, iPrey As Integer, iTimeStep As Integer) As Single
+        Get
+            Try
+                Return DirectCast(Me.GetVariable(eVarNameFlags.EcospaceRegionConsumption, iPred, iPrey, iTimeStep), Single)
+            Catch ex As Exception
+                Debug.Assert(False, ex.Message)
+                Return cCore.NULL_VALUE
+            End Try
+        End Get
+    End Property
+
 #End Region
 
 #Region "Status Flags via dot '.' operator"

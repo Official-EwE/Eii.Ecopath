@@ -3,7 +3,6 @@
 ' Copyright © 1991– Ecopath International Initiative (EII)
 
 Option Explicit On
-Imports System.Runtime.Caching
 Imports System.Threading
 Imports EwECore.MSE
 Imports EwEUtils.Utilities
@@ -1070,7 +1069,7 @@ Namespace Ecosim
             '*
             'Search--Search--Search--Search--Search--Search--Search--Search--Search--Search--Search----------
 
-            Me.PlotDataInfo(False, Me.m_Data.SS, Me.m_Data.SSGroup)
+            Me.CalculateTimeSeriesStats(False, Me.m_Data.SS, Me.m_Data.SSGroup)
             ' System.Console.WriteLine("Ecosim SS = " & m_Data.SS.ToString)
 
             If (Me.m_pluginManager IsNot Nothing) Then Me.m_pluginManager.EcosimRunCompleted(Me.m_Data)
@@ -3846,14 +3845,20 @@ Namespace Ecosim
 
         End Sub
 
-        Public Sub PlotDataInfo(ByVal PlotOn As Boolean, ByRef Ss As Single, Optional ByRef SSgroup() As Single = Nothing)
+        <Obsolete("Use CalculateTimeSeriesStats instead")>
+        Public Sub PlotDataInfo(PlotOn As Boolean, Ss As Single, Optional SSgroup() As Single = Nothing)
             'called at end of runmodel to calculate catchabilities and plot
             'relative abundance index data
+
+            CalculateTimeSeriesStats(PlotOn, Ss, SSgroup)
+        End Sub
+
+        Public Sub CalculateTimeSeriesStats(PlotOn As Boolean, Ss As Single, Optional SSgroup() As Single = Nothing)
 
             ' VC+JB June20 2008: we're adding a calculation of SS by group to the SS calculations,
             ' We're only doing it from Ecosim now, that's what the optional SSgroup is doing
 
-            ' Set a flag to populte SSGroup 
+            ' Set a flag to populate SSGroup 
             Dim bSSgrp As Boolean = (SSgroup IsNot Nothing)
 
             'ToDo_jb PlotDataInfo AverageBodyWeight
@@ -3966,13 +3971,6 @@ Namespace Ecosim
 
                 Next
             Next
-
-            ' JS 02Aug10: LogL is not used anymore
-            'Dim LogL As Single
-            'For j = 1 To m_RefData.NdatType
-            '    If m_RefData.DatSS(j) > 0 Then LogL = LogL + m_RefData.WtType(j) * (DatNobs(j) - 1) * Math.Log(m_RefData.DatSS(j))
-            'Next
-            'LogL = LogL / 2
 
             'vc sep 2008, adding an option for increasing SS with a fishing mortality penalty
             'if doing a fit to time series, and there are any fmax in the fishing policy screen,
