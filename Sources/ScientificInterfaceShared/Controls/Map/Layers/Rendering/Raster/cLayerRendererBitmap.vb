@@ -26,11 +26,7 @@ Namespace Controls.Map.Layers
                                             rc As RectangleF,
                                             Optional iSymbol As Integer = 0)
             If (Me.IsStyleValid) Then
-                Dim img As Image = ConvertFromImageString(Me.VisualStyle.ImageString)
-                If img IsNot Nothing Then
-                    Me.DrawImageAlpha(g, rc, img, 1.0!)
-                    img.Dispose()
-                End If
+                Me.DrawImageAlpha(g, rc, Me.VisualStyle.Image, 1.0!)
             Else
                 Me.RenderError(g, rc)
             End If
@@ -42,18 +38,14 @@ Namespace Controls.Map.Layers
                                         value As Object,
                                         style As cStyleGuide.eStyleFlags)
             If (Me.IsStyleValid) Then
-                Dim img As Image = ConvertFromImageString(Me.VisualStyle.ImageString)
-                If img IsNot Nothing Then
-                    Me.DrawImageAlpha(g, rc, img, Math.Min(1, Math.Max(0, CSng(value))))
-                    img.Dispose()
-                End If
+                Me.DrawImageAlpha(g, rc, Me.VisualStyle.Image, Math.Min(1, Math.Max(0, CSng(value))))
             Else
                 Me.RenderError(g, rc)
             End If
         End Sub
 
         Protected Overrides Function IsStyleValid() As Boolean
-            Return Not String.IsNullOrEmpty(Me.VisualStyle.ImageString)
+            Return (Me.VisualStyle.Image IsNot Nothing)
         End Function
 
         Public Overrides Function Clone() As cRasterLayerRenderer
@@ -94,23 +86,6 @@ Namespace Controls.Map.Layers
 
         Public Overrides Function GetDisplayText(value As Object) As String
             Return Convert.ToString(value)
-        End Function
-
-        ''' -----------------------------------------------------------------------
-        ''' <summary>
-        ''' Convert Base64 PNG string to System.Drawing.Image.
-        ''' </summary>
-        ''' -----------------------------------------------------------------------
-        Private Shared Function ConvertFromImageString(base64Png As String) As Image
-            If String.IsNullOrEmpty(base64Png) Then Return Nothing
-            Try
-                Dim imageBytes As Byte() = Convert.FromBase64String(base64Png)
-                Using ms As New System.IO.MemoryStream(imageBytes)
-                    Return New Bitmap(ms)
-                End Using
-            Catch
-                Return Nothing
-            End Try
         End Function
 
     End Class

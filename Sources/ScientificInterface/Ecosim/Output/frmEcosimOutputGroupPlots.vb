@@ -394,6 +394,7 @@ Namespace Ecosim
             Dim iFleetSel As Integer = Me.m_lbFleets.SelectedFleetIndex
             Dim groupSimOut As cEcosimGroupOutput = Me.Core.EcosimGroupOutputs(iGroupSel)
             Dim group As cEcoPathGroupInput = Me.Core.EcopathGroupInputs(iGroupSel)
+            Dim stats As cEcosimStats = Me.Core.EcosimStats
 
             Dim pplB As New PointPairList()
             Dim pplConsB As New PointPairList()
@@ -407,7 +408,12 @@ Namespace Ecosim
             Dim pplMortFishing As New PointPairList()
 
             'Set the master pane title
-            Me.m_zgh.Configure(groupSimOut.Name)
+            Dim lbl As String = groupSimOut.Name
+            If (stats.SSGroup(iGroupSel) > 0) Then
+                lbl = cStringUtils.Localize(SharedResources.GENERIC_LABEL_DETAILED, lbl, stats.SSGroup(iGroupSel).ToString("0.00"))
+            End If
+
+            Me.m_zgh.Configure(lbl)
             Me.m_bIsCatchAggregated = groupSimOut.isCatchAggregated()
 
             ' Clear all panes

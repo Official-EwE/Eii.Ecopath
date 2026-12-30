@@ -2,7 +2,6 @@
 ' This file is part of Ecopath with Ecosim (EwE).
 ' Copyright © 1991– Ecopath International Initiative (EII)
 
-Imports System.IO
 
 ''' ---------------------------------------------------------------------------
 ''' <summary>
@@ -19,7 +18,7 @@ Public Class cHelp
         Private m_strTopic As String = ""
         Private m_strAltURL As String = ""
 
-        Public Sub New(strTopic As String, strAltURL As String)
+        Public Sub New(strTopic As String, Optional strAltURL As String = "")
             Me.m_strTopic = strTopic
             Me.m_strAltURL = strAltURL
         End Sub
@@ -58,22 +57,14 @@ Public Class cHelp
     ''' Private constructor to enforce Singleton
     ''' </summary>
     ''' <param name="strHelpFile">Path to the help file to use.</param>
-    ''' <param name="strDefaultHelpURL">Default help page URL.</param>
-    ''' <param name="strHelpRoot">In-help subdirectory for help content pages.</param>
     ''' -----------------------------------------------------------------------
     Public Sub New(ctlOwner As Control,
-                   strHelpFile As String,
-                   Optional strDefaultHelpURL As String = "",
-                   Optional strHelpRoot As String = "")
+                   strHelpFile As String)
 
         ' Remember owner
         Me.m_ctlOwner = ctlOwner
         ' Set help file
         Me.m_strHelpFile = strHelpFile
-        ' Set default help url
-        Me.m_strDefaultHelpURL = strDefaultHelpURL
-        ' Set help root
-        Me.m_strHelpRoot = strHelpRoot
 
         ' Start listening for 'F1' key presses
         Application.AddMessageFilter(Me)
@@ -88,8 +79,7 @@ Public Class cHelp
     ''' <param name="strAltURL">Alternate master help file URL, if any.</param>
     ''' <remarks>Note that this method does NOT capture the help focus.</remarks>
     ''' -----------------------------------------------------------------------
-    Public WriteOnly Property HelpTopic(ctl As Control,
-                                        Optional strAltURL As String = "") As String
+    Public WriteOnly Property HelpTopic(ctl As Control, Optional strAltURL As String = "") As String
         Set(strURL As String)
             ' Safety check
             If (ctl Is Nothing) Then Return
@@ -119,43 +109,24 @@ Public Class cHelp
     ''' <summary>
     ''' Show help!
     ''' </summary>
-    ''' <param name="navType"></param>
     ''' -----------------------------------------------------------------------
-    Public Sub ShowHelp(navType As HelpNavigator)
+    Public Sub ShowHelp()
 
         Dim ctl As Control = Me.m_ctlContext
         Dim topic As cHelpTopic = Nothing
 
         If ctl Is Nothing Then ctl = Me.m_ctlOwner
 
-        Select Case navType
+        If ctl Is Nothing Then Return
+        If Me.m_dtHelpTopics.ContainsKey(ctl) Then
 
-            Case HelpNavigator.Topic
-                If ctl Is Nothing Then Return
-                If Me.m_dtHelpTopics.ContainsKey(ctl) Then
-                    topic = Me.m_dtHelpTopics(ctl)
-                    If String.IsNullOrWhiteSpace(topic.AltURL) Then
-                        Help.ShowHelp(ctl, Me.m_strHelpFile, Path.Combine(Me.m_strHelpRoot, topic.Topic))
-                    Else
-                        Help.ShowHelp(ctl, topic.AltURL, topic.Topic)
-                    End If
-                Else
-                    Help.ShowHelp(ctl, Me.m_strHelpFile, Path.Combine(Me.m_strHelpRoot, Me.m_strDefaultHelpURL))
-                End If
-
-            Case HelpNavigator.Find
-                Help.ShowHelp(ctl, Me.m_strHelpFile, HelpNavigator.Find, ctl.Text)
-
-            Case HelpNavigator.KeywordIndex
-                Help.ShowHelpIndex(ctl, Me.m_strHelpFile)
-
-            Case HelpNavigator.TableOfContents
-                Help.ShowHelp(ctl, Me.m_strHelpFile, HelpNavigator.TableOfContents, ctl.Text)
-
-            Case Else
-                Debug.Assert(False, String.Format("Help mode {0} not supported", navType))
-
-        End Select
+            topic = Me.m_dtHelpTopics(ctl)
+            Dim baseURL As String = If(String.IsNullOrEmpty(topic.AltURL), Me.m_strHelpFile, topic.AltURL)
+            Dim url As String = baseURL.TrimEnd("/"c) & "/" & topic.Topic.TrimStart("/"c)
+            Help.ShowHelp(ctl, url)
+        Else
+            Help.ShowHelp(ctl, Me.m_strHelpFile)
+        End If
 
     End Sub
 
@@ -183,7 +154,7 @@ Public Class cHelp
 
             Case &H100 ' Key down
                 If CInt(message.WParam) = CInt(Keys.F1) Then
-                    Me.ShowHelp(HelpNavigator.Topic)
+                    Me.ShowHelp()
                 End If
 
         End Select

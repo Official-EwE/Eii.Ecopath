@@ -1509,15 +1509,12 @@ Namespace Ecospace
 
             Dim parms As cEcospaceModelParameters = Me.Core.EcospaceModelParameters
 
-            For i As Integer = 1 To Me.Core.nGroups - 1
-                For j As Integer = 1 To Me.Core.nEcospaceTimeSteps - 1
-                    Me.m_RelBiomassResults(i, j) = 0
-                Next j
-                Me.m_BaseBiomassResults(i) = 0
-            Next i
-
             'clear the arrays in the graph data dictionary
             'this will leave them dimensioned but clear of the old data
+
+            Array.Clear(m_RelBiomassResults, 0, m_RelBiomassResults.Length)
+            Array.Clear(m_BaseBiomassResults, 0, m_BaseBiomassResults.Length)
+
             For Each dataarray As Single(,) In Me.m_graphData.Values
                 Array.Clear(dataarray, 0, dataarray.Length)
             Next
@@ -1527,8 +1524,10 @@ Namespace Ecospace
             Else
                 Me.m_zgh.Overlay(Me.Core.nGroups)
             End If
+
             Me.RefreshPlot()
             Me.RefreshMap()
+
         End Sub
 
         Private Sub ResetGraph()

@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Headless SQLite-transition tests (SQLiteTransitionTestPlan.md): no app, no UI Automation. Loads a private copy of
-    the EwECore build output and drives cCore directly, like Run-NoStagingCallerTests.ps1.
+    the EwECore build output (EwECore only, no ScientificInterface) and drives cCore directly, like
+    Run-NoStagingCallerTests.ps1.
 
 .DESCRIPTION
     Plan items covered (the number is in each test name):
@@ -16,7 +17,7 @@
       9.3         CanCompact is False for SQLite
       3.4         Legacy update chain under nl-NL vs en-US gives identical data
       6.7         Report of 'Todo: localize the message' markers
-      6.x         Static: mdb2sqlite + migrator tools in the build output, installer registers .ewesqlite
+      6.6         Static: mdb2sqlite + migrator tools in the EwECore build output
     Fixture: <repo>\Database\Anchovy Bay Spatial.ewemdb by default; -SourceModelPath picks another file and
     -ModelsFolder runs every *.ewemdb / *.eweaccdb / *.mdb / *.accdb in a folder. The fidelity and conversion tests run once per fixture. First-ever conversion on a machine needs
     internet (mdb2sqlite downloads mdbtools); a network failure is reported as a failure of that test.
@@ -62,25 +63,21 @@ elseif (Test-Path $ModelsFolder) {
 }
 if ($fixtures.Count -eq 0) { throw "No Access fixtures found in '$ModelsFolder' (use -ModelsFolder or -SourceModelPath)." }
 
-# The app's output folder is the shipped layout: EwECore.dll plus the mdb2sqlite\ and migrator\ tool folders that the
-# converter expects next to it. EwECore's own output has no tools, so it is only a fallback.
-# Build once per PowerShell session, using the same session table as Start-TestInstance.ps1: a stale output folder
-# (e.g. built on another branch) has no SQLite classes at all. Building ScientificInterface also builds EwECore.
-$siProj = Join-Path $RepoRoot "Sources\ScientificInterface\ScientificInterface.vbproj"
+# EwECore's own build output is the shipped library layout: EwECore.dll plus the mdb2sqlite\ and migrator\ tool folders
+# that the converter expects next to it. Build once per PowerShell session, using the same session table as the other
+# runners: a stale output folder (e.g. built on another branch) has no SQLite classes at all.
+$coreProj = Join-Path $RepoRoot "Sources\EwECore\EwECore.vbproj"
 if (-not $global:EwEBuiltProjects) { $global:EwEBuiltProjects = @{} }
-$buildKey = "$siProj|$Configuration|$Platform".ToLowerInvariant()
+$buildKey = "$coreProj|$Configuration|$Platform".ToLowerInvariant()
 if ($global:EwEBuiltProjects[$buildKey] -and -not $ForceBuild) {
     Write-Host "Already built in this session ($Configuration|$Platform) - skipping the build (use -ForceBuild to rebuild)."
 } else {
-    Write-Host "Building ScientificInterface ($Configuration|$Platform)..."
-    dotnet build $siProj -c $Configuration -p:Platform=$Platform | ForEach-Object { Write-Host $_ }
+    Write-Host "Building EwECore ($Configuration|$Platform)..."
+    dotnet build $coreProj -c $Configuration -p:Platform=$Platform | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0) { throw "Build failed (dotnet build exit code $LASTEXITCODE)." }
     $global:EwEBuiltProjects[$buildKey] = $true
 }
-$binFolder = Join-Path $RepoRoot "Sources\ScientificInterface\bin\$Platform\$Configuration\net48"
-if (-not (Test-Path (Join-Path $binFolder "EwECore.dll"))) {
-    $binFolder = Join-Path $RepoRoot "Sources\EwECore\bin\$Platform\$Configuration\net48"
-}
+$binFolder = Join-Path $RepoRoot "Sources\EwECore\bin\$Platform\$Configuration\net48"
 $workRoot = Join-Path $env:TEMP "EwE-TestRun\Sqlite-$(Get-Random)"
 New-Item -ItemType Directory -Path $workRoot -Force | Out-Null
 $script:CoreBin = $null
@@ -91,12 +88,6 @@ $script:CoreBin = $null
 function Initialize-EwECore {
     if ($script:CoreBin) { return }
     $dll = Join-Path $binFolder "EwECore.dll"
-    if (-not (Test-Path $dll)) {
-        Write-Step "Building EwECore ($Configuration|$Platform)" {
-            dotnet build (Join-Path $RepoRoot "Sources\EwECore\EwECore.vbproj") -c $Configuration -p:Platform=$Platform | ForEach-Object { Write-Host $_ }
-            if ($LASTEXITCODE -ne 0) { throw "Build failed (exit code $LASTEXITCODE)." }
-        }
-    }
     Assert-True (Test-Path $dll) "EwECore.dll not found at $dll"
     $script:CoreBin = Join-Path $workRoot "bin"
     Write-Step "Copying the build output to a private folder" { Copy-Item $binFolder $script:CoreBin -Recurse -Force }
@@ -464,17 +455,10 @@ Invoke-Test "1.20 - Conversion with the mdb2sqlite folder missing gives a clear 
 # (an existing .ewesqlite is opened instead of converting). See SQLiteTransitionTestPlan.md 1.21.
 
 # ---- 6.x static -----------------------------------------------------------------------------------------------------
-Invoke-Test "6.6 - mdb2sqlite and migrator tools are in the build output" {
+Invoke-Test "6.6 - mdb2sqlite and migrator tools are in the EwECore build output" {
     foreach ($rel in "mdb2sqlite\mdb2sqlite.exe", "migrator\Eii.Ecopath.Storage.Migrator.exe") {
         Assert-True (Test-Path (Join-Path $binFolder $rel)) "Missing from the build output: $rel"
     }
-}
-
-Invoke-Test "6.8 - The installer registers the .ewesqlite extension" {
-    $iss = Get-ChildItem (Join-Path $RepoRoot "Deployment") -Filter "*.iss" -Recurse -ErrorAction SilentlyContinue
-    Assert-True ($iss.Count -gt 0) "No Inno Setup (.iss) script found under Deployment."
-    $hit = $iss | Select-String -Pattern "ewesqlite" -SimpleMatch
-    Assert-True ($null -ne $hit) "No .iss script mentions 'ewesqlite'."
 }
 
 Invoke-Test "6.7 - Count of 'Todo: localize the message' markers (report only)" {

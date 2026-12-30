@@ -43,7 +43,7 @@ The DEBUG build of the app has a test hook: while `%TEMP%\EwE_TestWaitBeforePubl
 
 ### SQLite tests (`Run-SqliteTests.ps1`)
 
-Headless: no app and no UI automation. It builds ScientificInterface once per PowerShell session, then loads a private copy of the build output. Times from the last run (x64).
+Headless: no app and no UI automation. It builds EwECore once per PowerShell session (no ScientificInterface needed), then loads a private copy of the build output. Times from the last run (x64).
 
 | Test | What it checks | Script | Est. time |
 |---|---|---|---|
@@ -58,7 +58,15 @@ Headless: no app and no UI automation. It builds ScientificInterface once per Po
 | 1.19 - Garbage .ewesqlite next to an Access file | Characterisation: a 0-byte .ewesqlite is treated as converted and fails to open. | `Run-SqliteTests.ps1` | ~2s |
 | 1.20 - Conversion with the mdb2sqlite folder missing gives a clear error | Hides the converter tool and expects a clear error. | `Run-SqliteTests.ps1` | <1s |
 | 3.4 - Legacy updates under nl-NL give the same data as under en-US | Compares UpdateLog, EcopathModel and EcopathGroup between cultures. | `Run-SqliteTests.ps1` | <1s |
-| 6.6 / 6.8 / 6.7 - Tool folders, installer association, localization TODO report | Static checks on build output and installer; 6.7 only reports a count. | `Run-SqliteTests.ps1` | <1s |
+| 6.6 / 6.7 - Tool folders in the EwECore output, localization TODO report | Static check that mdb2sqlite and migrator sit next to EwECore.dll; 6.7 only reports a count. | `Run-SqliteTests.ps1` | <1s |
+
+### Console staging test (`Run-ConsoleStagingTests.ps1`)
+
+Headless. Builds `Tests\Tools\StagingConsole`, a tiny C# console app that references only EwECore, and runs it on the sample SQLite model (`Database\Anchovy Bay Spatial.sqlite`). No Access conversion, no tool build, no internet.
+
+| Test | What it checks | Script | Est. time |
+|---|---|---|---|
+| C.1 - A console host can use EnableLocalStaging with a SQLite model | With staging on: one working copy appears, the real file is untouched until Save, the edit is published by Save, the copy is gone after close. With staging off: no copy. | `Run-ConsoleStagingTests.ps1` | not yet timed |
 
 ## 3. Command-line arguments
 
@@ -76,7 +84,7 @@ Not every script accepts every argument; the table covers the scripts as a group
 | `-SourceModelPath` | path | Sample model for the headless runners. Default: Database\Anchovy Bay Spatial.ewemdb. |
 | `-Configuration` | Debug \| Release (default Debug) | Build configuration for the headless runners. |
 | `-RepoRoot` | path | Repository root; defaults to the folder above Tests. |
-| `-ForceBuild` | switch | Rebuild even if this PowerShell session already built the app (Run-SqliteTests rebuilds only with this switch). |
+| `-ForceBuild` | switch | Rebuild even if this PowerShell session already built the app or EwECore (Run-SqliteTests rebuilds only with this switch). |
 
 **Also:** the scripts relaunch themselves elevated (a UAC prompt appears) because UI automation cannot drive an elevated app from a normal window. Set `$env:EWE_TEST_NO_ELEVATE=1` to skip this. `Run-StagingTests` also takes internal arguments (`-Proc`, `-ModelPath`, `-InitialModelTimestamp`, `-StagedCopyPath`) that `Run-AllTests` passes on; you normally never set them. The app is built once per PowerShell session; use a new window or `-ForceBuild` after changing source code or switching branches.
 

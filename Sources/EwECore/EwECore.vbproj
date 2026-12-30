@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <TargetFrameworks>net48;net10.0</TargetFrameworks>
@@ -190,7 +190,6 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Eii.Ecopath.Storage" Version="0.0.20" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
-    <PackageReference Include="SkiaSharp" Version="4.153.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <PackageReference Include="Eii.Ecopath.Licence" Version="1.0.3" />
@@ -249,4 +248,25 @@
       <!-- Otherwise use a package reference.  -->
     <PackageReference Include="Eii.Ecopath.EwEUtils" Version="6.7.*" />
   </ItemGroup>
+  <!-- Tools the SQLite conversion needs next to EwECore.dll: migrator\ (built from source) and mdb2sqlite\.
+       Skip the (slow) migrator publish with -p:SkipToolBuild=true. -->
+  <Import Project="BuildMigrator.targets" Condition="'$(TargetFramework)' == 'net48'" />
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <None Include="..\..\Tools\mdb2sqlite\*.exe">
+      <Link>mdb2sqlite\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <!-- net48 does not follow the runtimes\<rid>\native convention: put e_sqlite3.dll in the output root. -->
+  <Target Name="CopyEsqlite3ToOutputRoot" AfterTargets="Build" Condition="'$(TargetFramework)' == 'net48'">
+    <PropertyGroup>
+      <_SQLiteArch Condition="'$(Platform)' == 'x86'">win-x86</_SQLiteArch>
+      <_SQLiteArch Condition="'$(Platform)' != 'x86'">win-x64</_SQLiteArch>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ESqlite3Dll Include="$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ESqlite3Dll)" DestinationFolder="$(OutDir)" Condition="'@(_ESqlite3Dll)' != ''"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>

@@ -7,10 +7,10 @@ Imports ScientificInterfaceShared
 Imports Debug = System.Diagnostics.Debug
 
 ''' <summary>
-''' An implementation of <see cref="IUsageLogging"/>, to be interconnected with Grafana.
+''' An implementation of <see cref="IUsageMetrics"/>, to be interconnected with Grafana.
 ''' </summary>
 Public Class UsageLogging
-    Implements IUsageLogging
+    Implements IUsageMetrics
 
     Private m_logger As ILogger = Nothing
 
@@ -31,32 +31,32 @@ Public Class UsageLogging
         Me.m_logger = logger
     End Sub
 
-    Public Sub Monitor(core As cCore) Implements IUsageLogging.Monitor
+    Public Sub Monitor(core As cCore) Implements IUsageMetrics.Monitor
         If (Me.m_monitor IsNot Nothing) Then Return
         Me.m_monitor = New LoggingActivityMonitor(core, Me)
     End Sub
 
-    Public Sub ApplicationStart() Implements IUsageLogging.ApplicationStart
+    Public Sub ApplicationStart() Implements IUsageMetrics.ApplicationStart
         SendMetricsEvent(EVENT_CATEGORY_APPLICATION, EVENT_SESSION_STARTED, "", eCoreExecutionState.Idle)
     End Sub
 
-    Public Sub ApplicationEnd() Implements IUsageLogging.ApplicationEnd
+    Public Sub ApplicationEnd() Implements IUsageMetrics.ApplicationEnd
         SendMetricsEvent(EVENT_CATEGORY_APPLICATION, EVENT_SESSION_ENDED, "", eCoreExecutionState.Idle)
     End Sub
 
-    Public Sub FormActivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageLogging.FormActivated
+    Public Sub FormActivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageMetrics.FormActivated
         SendMetricsEvent(EVENT_CATEGORY_UI, EVENT_FORM_ACTIVATED, identifier, runstate)
     End Sub
 
-    Public Sub FormDeactivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageLogging.FormDeactivated
+    Public Sub FormDeactivated(identifier As String, runstate As eCoreExecutionState) Implements IUsageMetrics.FormDeactivated
         SendMetricsEvent(EVENT_CATEGORY_UI, EVENT_FORM_DEACTIVATED, identifier, runstate)
     End Sub
 
-    Public Sub RunStarted(identifier As String) Implements IUsageLogging.RunStarted
+    Public Sub RunStarted(identifier As String) Implements IUsageMetrics.RunStarted
         SendMetricsEvent(EVENT_CATEGORY_EXECUTION, EVENT_RUN_STARTED, identifier, eCoreExecutionState.Idle)
     End Sub
 
-    Public Sub RunEnded(identifier As String) Implements IUsageLogging.RunEnded
+    Public Sub RunEnded(identifier As String) Implements IUsageMetrics.RunEnded
         SendMetricsEvent(EVENT_CATEGORY_EXECUTION, EVENT_RUN_ENDED, identifier, eCoreExecutionState.Idle)
     End Sub
 

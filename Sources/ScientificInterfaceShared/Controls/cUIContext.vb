@@ -42,7 +42,7 @@ Namespace Controls
                        Optional formpos As cFormSettings = Nothing,
                        Optional help As cHelp = Nothing,
                        Optional syncObj As SynchronizationContext = Nothing,
-                       Optional metrics As IUsageLogging = Nothing)
+                       Optional metrics As IUsageMetrics = Nothing)
 
             Debug.Assert(core IsNot Nothing)
             Debug.Assert(sg IsNot Nothing)
@@ -55,7 +55,7 @@ Namespace Controls
             Me.FormSettings = formpos
             Me.Help = help
             Me.SyncObject = syncObj
-            Me.Logging = metrics
+            Me.Metrics = metrics
         End Sub
 
         ''' -------------------------------------------------------------------
@@ -147,11 +147,11 @@ Namespace Controls
 
         ''' -------------------------------------------------------------------
         ''' <summary>
-        ''' Get the <see cref="IUsageLogging">usage metrics</see> that a UI can 
+        ''' Get the <see cref="IUsageMetrics">usage metrics</see> that a UI can 
         ''' interact with.
         ''' </summary>
         ''' -------------------------------------------------------------------
-        Public ReadOnly Property Logging As IUsageLogging
+        Public ReadOnly Property Metrics As IUsageMetrics
 
     End Class
 

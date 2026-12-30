@@ -1,6 +1,6 @@
 ' SPDX-License-Identifier: EUPL-1.2
 ' This file is part of Ecopath with Ecosim (EwE).
-' Copyright © 1991– Ecopath International Initiative (EII)
+' Copyright Â© 1991â€“ Ecopath International Initiative (EII)
 
 Imports System.ComponentModel
 Imports System.Drawing.Printing
@@ -252,6 +252,7 @@ Namespace Forms
                 If (Me.DesignMode = False) And (Me.UIContext.FormSettings IsNot Nothing) Then
                     Me.UIContext.FormSettings.Apply(Me)
                 End If
+                Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
             End If
 
             ' Set form icon based on core state
@@ -268,7 +269,7 @@ Namespace Forms
                     Me.Icon = My.Resources.Ecopath0
             End Select
 
-            Me.UIContext.Logging?.FormActivated(Me.Text, Me.CoreExecutionState)
+            Me.UIContext.Metrics?.FormActivated(Me.Text, Me.CoreExecutionState)
 
         End Sub
 
@@ -288,7 +289,7 @@ Namespace Forms
                 End If
 
                 RemoveHandler Me.StyleGuide.StyleGuideChanged, AddressOf Me.OnStyleGuideChanged
-                Me.UIContext.Logging?.FormDeactivated(Me.Text, Me.CoreExecutionState)
+                Me.UIContext.Metrics?.FormDeactivated(Me.Text, Me.CoreExecutionState)
                 Me.UIContext = Nothing
             End If
 

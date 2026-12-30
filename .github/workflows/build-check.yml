@@ -2,7 +2,7 @@ name: Build Check
 on:
   pull_request:
     branches:
-      - cEwEEFDatabase   # EXPERIMENTAL branch added
+      - master
 
 jobs:
   build:
