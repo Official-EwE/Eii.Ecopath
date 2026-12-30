@@ -68,6 +68,16 @@ Headless. Builds `Tests\Tools\StagingConsole`, a tiny C# console app that refere
 |---|---|---|---|
 | C.1 - A console host can use EnableLocalStaging with a SQLite model | With staging on: one working copy appears, the real file is untouched until Save, the edit is published by Save, the copy is gone after close. With staging off: no copy. | `Run-ConsoleStagingTests.ps1` | not yet timed |
 
+### SQLite app tests (`Run-SqliteAppTests.ps1`)
+
+Needs the ScientificInterface app (not part of the library-only branch). Builds the app once per PowerShell session. S.3 drives the UI, so it relaunches elevated like the staging runners.
+
+| Test | What it checks | Script | Est. time |
+|---|---|---|---|
+| S.1 - Tools and native DLL in the app build output | `mdb2sqlite\`, `migrator\`, `e_sqlite3.dll` and `EwECore.dll` are present. | `Run-SqliteAppTests.ps1` | <1s |
+| S.2 - The installer registers .ewesqlite | An `.iss` script under Deployment mentions `ewesqlite`. | `Run-SqliteAppTests.ps1` | <1s |
+| S.3 - The app opens a .sqlite model, stages a copy, Save publishes an edit | UI counterpart of C.1: opens the sample `.sqlite`, a staged copy appears, the real file is untouched until Save, Save publishes the edit. | `Run-SqliteAppTests.ps1` | not yet timed |
+
 ## 3. Command-line arguments
 
 Not every script accepts every argument; the table covers the scripts as a group. Run the scripts from the repository root, for example `.\Tests\Run-AllTests.ps1`.

@@ -43,6 +43,7 @@ $runners = @(
     # SQLite runners (headless, EwECore only)
     "Run-SqliteTests.ps1",
     "Run-ConsoleStagingTests.ps1",
+    "Run-SqliteAppTests.ps1",
     # staging runners
     "Run-StagingTests.ps1",
     "Run-CrashRecoveryTests.ps1",
