@@ -786,7 +786,7 @@
 			<Version>11.0.1</Version>
 		</PackageReference>
 		<PackageReference Include="Serilog">
-			<Version>4.3.1</Version>
+			<Version>4.4.0</Version>
 		</PackageReference>
 		<PackageReference Include="Serilog.Enrichers.Thread">
 			<Version>4.0.0</Version>
@@ -814,4 +814,24 @@
 			<CustomToolNamespace>My.Resources</CustomToolNamespace>
 		</EmbeddedResource>
 	</ItemGroup>
+	<!-- The tools (migrator\) are built by EwECore's targets; mdb2sqlite\ is copied below. -->
+	<Import Project="..\EwECore\BuildMigrator.targets" />
+	<ItemGroup>
+		<None Include="..\..\Tools\mdb2sqlite\*.exe">
+			<Link>mdb2sqlite\%(Filename)%(Extension)</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+	<!-- net48 ignores runtimes\<rid>\native: copy e_sqlite3.dll (SQLitePCLRaw) to the output root. -->
+	<Target Name="CopyEsqlite3ToOutputRoot" AfterTargets="Build">
+		<PropertyGroup>
+			<_SQLiteArch Condition="'$(PlatformTarget)' == 'x86'">win-x86</_SQLiteArch>
+			<_SQLiteArch Condition="'$(PlatformTarget)' != 'x86'">win-x64</_SQLiteArch>
+		</PropertyGroup>
+		<ItemGroup>
+			<_ESqlite3Dll Include="$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
+		</ItemGroup>
+		<Copy SourceFiles="@(_ESqlite3Dll)" DestinationFolder="$(OutputPath)" Condition="'@(_ESqlite3Dll)' != ''"
+		      SkipUnchangedFiles="true" />
+	</Target>
 </Project>

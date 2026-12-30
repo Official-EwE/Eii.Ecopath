@@ -8,7 +8,7 @@ the `cEwEEFDatabase` branch, since this mechanism lives in `cEwEDatabase.vb`
 itself and never was format-specific.
 
 **AUTOMATED** marks an item covered by the PowerShell test suite in
-`Scripts\` (`Run-StagingTests.ps1`, `Run-CrashRecoveryTests.ps1`,
+`Tests\` (`Run-StagingTests.ps1`, `Run-CrashRecoveryTests.ps1`,
 `Run-MultiInstanceTests.ps1`, or `Run-AllTests.ps1` to run everything).
 Where only part of an item is covered, it's marked **PARTIALLY AUTOMATED**
 with a note on exactly what is and isn't checked, and the checkbox stays
