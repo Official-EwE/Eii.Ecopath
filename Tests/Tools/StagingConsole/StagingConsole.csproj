@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Minimal non-UI EwECore consumer: proves local staging works for a plain console host. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <Platforms>x86;x64</Platforms>
+    <PlatformTarget>$(Platform)</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>StagingConsole</AssemblyName>
+    <RootNamespace>StagingConsole</RootNamespace>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Sources\EwECore\EwECore.vbproj" />
+    <!-- Signs the unsigned LpSolveDotNet.dll copied to the output, as ScientificInterface does. -->
+    <PackageReference Include="StrongNamer" Version="0.2.5" />
+  </ItemGroup>
+  <!-- net48 ignores runtimes\<rid>\native: the SQLite native DLL must sit in the output root. -->
+  <Target Name="EwECopyEsqlite3" AfterTargets="Build">
+    <PropertyGroup>
+      <_SQLiteArch Condition="'$(Platform)' == 'x86'">win-x86</_SQLiteArch>
+      <_SQLiteArch Condition="'$(Platform)' != 'x86'">win-x64</_SQLiteArch>
+    </PropertyGroup>
+    <PropertyGroup>
+      <_PkgRoot>$(NuGetPackageRoot)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(NUGET_PACKAGES)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(UserProfile)\.nuget\packages</_PkgRoot>
+      <_PkgRoot Condition="!HasTrailingSlash('$(_PkgRoot)')">$(_PkgRoot)\</_PkgRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ESqlite3Dll Include="$(_PkgRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ESqlite3Dll)" DestinationFolder="$(OutDir)" Condition="'@(_ESqlite3Dll)' != ''"
+          SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Opening a SQLite model on net48 runs migrator\Eii.Ecopath.Storage.Migrator.exe: take EwECore's published copy. -->
+  <Target Name="EwECopyMigrator" AfterTargets="Build">
+    <ItemGroup>
+      <_MigratorFile Include="$(MSBuildThisFileDirectory)..\..\..\Sources\EwECore\bin\$(Platform)\$(Configuration)\net48\migrator\**\*.*" />
+    </ItemGroup>
+    <Error Condition="'@(_MigratorFile)' == ''" Text="EwECore's migrator output was not found: build EwECore without SkipToolBuild first." />
+    <Copy SourceFiles="@(_MigratorFile)" DestinationFiles="@(_MigratorFile->'$(OutDir)migrator\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -8,6 +8,10 @@
     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
     <AssemblyName>EwECore</AssemblyName>
     <RootNamespace>EwECore</RootNamespace>
+    <AssemblyTitle>EwECore</AssemblyTitle>
+    <Company>Ecopath International Initiative Research Association</Company>
+    <Product>EwECore</Product>
+    <Copyright>Copyright © 1991</Copyright>
     <RuntimeIdentifiers>win-x86;win-x64;linux-x64</RuntimeIdentifiers>
     <DebugType>portable</DebugType>
     <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
@@ -169,6 +173,7 @@
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\EwE6.mdb"></EmbeddedResource>
+    <EmbeddedResource Include="Resources\EwE6.sqlite"></EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <Content Include="Includes\Microsoft.Office.interop.access.dao.dll" />
@@ -183,6 +188,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Eii.Ecopath.Storage" Version="0.0.20" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
@@ -205,12 +211,34 @@
     <!-- System.Web.Services.Protocols is not available outside of .NET Framework -->
     <Compile Remove="EcoBase\cEcoBaseWDSL.vb" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net48'">
+      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12">
+          <PrivateAssets>none</PrivateAssets>
+      </PackageReference>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+          <PrivateAssets>all</PrivateAssets>
+      </PackageReference>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12">
+          <PrivateAssets>none</PrivateAssets>
+      </PackageReference>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12">
+          <PrivateAssets>none</PrivateAssets>
+      </PackageReference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+      <PackageReference Include="EntityFramework" Version="6.5.2" />
+      <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+      <PackageReference Include="System.Data.SQLite.EF6" Version="2.0.3" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.Data.SqlClient" Version="4.9.1" />
     <PackageReference Include="System.Private.Uri" Version="4.3.2" />
     <PackageReference Include="System.ServiceModel.Primitives">
       <Version>10.0.652802</Version>
     </PackageReference>
+    <PackageReference Include="System.Text.Json" Version="10.0.12" />
+    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
   </ItemGroup>
   <!-- Use a local project reference when UseProjectReferences is true -->
   <ItemGroup Condition="'$(UseProjectReferences)' == 'true'">
@@ -220,4 +248,32 @@
       <!-- Otherwise use a package reference.  -->
     <PackageReference Include="Eii.Ecopath.EwEUtils" Version="6.7.*" />
   </ItemGroup>
+  <!-- Tools the SQLite conversion needs next to EwECore.dll: migrator\ (built from source) and mdb2sqlite\.
+       Skip the (slow) migrator publish with -p:SkipToolBuild=true. -->
+  <Import Project="BuildMigrator.targets" Condition="'$(TargetFramework)' == 'net48'" />
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <None Include="..\..\Tools\mdb2sqlite\*.exe">
+      <Link>mdb2sqlite\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <!-- Own name: Eii.Ecopath.Storage.targets defines CopyEsqlite3ToOutputRoot, which overrides (and skips) ours. -->
+  <Target Name="EwECopyEsqlite3" AfterTargets="Build" Condition="'$(TargetFramework)' == 'net48'">
+    <PropertyGroup>
+      <_SQLiteArch Condition="'$(Platform)' == 'x86'">win-x86</_SQLiteArch>
+      <_SQLiteArch Condition="'$(Platform)' != 'x86'">win-x64</_SQLiteArch>
+    </PropertyGroup>
+    <PropertyGroup>
+      <_PkgRoot>$(NuGetPackageRoot)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(NUGET_PACKAGES)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(UserProfile)\.nuget\packages</_PkgRoot>
+      <_PkgRoot Condition="!HasTrailingSlash('$(_PkgRoot)')">$(_PkgRoot)\</_PkgRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ESqlite3Dll Include="$(_PkgRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
+    </ItemGroup>
+    <Warning Condition="'@(_ESqlite3Dll)' == ''" Text="e_sqlite3.dll ($(_SQLiteArch)) not found under '$(_PkgRoot)': SQLite models cannot be opened on net48." />
+    <Copy SourceFiles="@(_ESqlite3Dll)" DestinationFolder="$(OutDir)" Condition="'@(_ESqlite3Dll)' != ''"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>
