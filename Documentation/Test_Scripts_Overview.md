@@ -58,7 +58,7 @@ Headless: no app and no UI automation. It builds EwECore once per PowerShell ses
 | 1.19 - Garbage .ewesqlite next to an Access file | Characterisation: a 0-byte .ewesqlite is treated as converted and fails to open. | `Run-SqliteTests.ps1` | ~2s |
 | 1.20 - Conversion with the mdb2sqlite folder missing gives a clear error | Hides the converter tool and expects a clear error. | `Run-SqliteTests.ps1` | <1s |
 | 3.4 - Legacy updates under nl-NL give the same data as under en-US | Compares UpdateLog, EcopathModel and EcopathGroup between cultures. | `Run-SqliteTests.ps1` | <1s |
-| 6.6 / 6.7 - Tool folders in the EwECore output, localization TODO report | Static check that mdb2sqlite and migrator sit next to EwECore.dll; 6.7 only reports a count. | `Run-SqliteTests.ps1` | <1s |
+| 6.6 / 6.7 - Tool folders in the EwECore output, localization TODO report | Static check that mdb2sqlite, migrator and e_sqlite3.dll sit next to EwECore.dll; 6.7 only reports a count. Under x86 the whole runner is skipped in a 64-bit PowerShell (an x86 EwECore cannot be loaded there); C.1 covers x86 instead. | `Run-SqliteTests.ps1` | <1s |
 
 ### Console staging test (`Run-ConsoleStagingTests.ps1`)
 

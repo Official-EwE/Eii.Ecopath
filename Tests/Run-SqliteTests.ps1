@@ -53,6 +53,17 @@ if ($From) { $env:EWE_TEST_FROM = $From }
 $runStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 $script:TestNameFilter = $Only
 
+# An x86 EwECore.dll cannot be loaded into a 64-bit PowerShell: a "pass" there would silently test the x64 build that an
+# earlier pass left loaded. The x86 build is covered by Run-ConsoleStagingTests.ps1 (a real x86 process); run this
+# runner from a 32-bit PowerShell (C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe) to cover x86 here too.
+if ($Platform -eq "x86" -and [Environment]::Is64BitProcess) {
+    Write-Host "Skipping the headless SQLite tests for x86: this PowerShell is 64-bit." -ForegroundColor Yellow
+    Add-TestResult -Name "SQLite headless tests (need a 32-bit PowerShell for x86)" -Result SKIP `
+        -Reason "64-bit PowerShell cannot load the x86 EwECore.dll"
+    $script:CoreBin = $null; $script:CoreAsm = $null
+    return
+}
+
 # ---- fixtures -------------------------------------------------------------------------------------------------------
 # Default: just the sample model every other runner uses. -ModelsFolder opts in to a whole folder.
 if (-not $ModelsFolder -and -not $SourceModelPath) { $SourceModelPath = Join-Path $RepoRoot "Database\Anchovy Bay Spatial.ewemdb" }
@@ -90,7 +101,39 @@ function Initialize-EwECore {
     $dll = Join-Path $binFolder "EwECore.dll"
     Assert-True (Test-Path $dll) "EwECore.dll not found at $dll"
     $script:CoreBin = Join-Path $workRoot "bin"
-    Write-Step "Copying the build output to a private folder" { Copy-Item $binFolder $script:CoreBin -Recurse -Force }
+    # Copy-Item nests the folder when the destination already exists, so start from nothing.
+    Write-Step "Copying the build output to a private folder" {
+        if (Test-Path $script:CoreBin) { Remove-Item $script:CoreBin -Recurse -Force }
+        Copy-Item $binFolder $script:CoreBin -Recurse -Force
+    }
+    # EwECore reports failures (e.g. why LoadModel returned False) through Trace.TraceError: show them.
+    # Own listener: the stock one prefixes every line with "powershell.exe Information: 0 :".
+    if (-not ("EwETestTraceListener" -as [type])) {
+        Add-Type -TypeDefinition @"
+using System; using System.Diagnostics;
+public class EwETestTraceListener : TraceListener {
+    static string Tag(TraceEventType t) {
+        switch (t) {
+            case TraceEventType.Critical: case TraceEventType.Error: return "[error] ";
+            case TraceEventType.Warning: return "[warn] ";
+            default: return "[info] ";
+        }
+    }
+    public override void TraceEvent(TraceEventCache c, string source, TraceEventType type, int id, string message) {
+        Console.WriteLine(Tag(type) + message);
+    }
+    public override void TraceEvent(TraceEventCache c, string source, TraceEventType type, int id, string format, params object[] args) {
+        Console.WriteLine(Tag(type) + (args == null || args.Length == 0 ? format : string.Format(format, args)));
+    }
+    public override void Write(string message) { Console.Write(message); }
+    public override void WriteLine(string message) { Console.WriteLine(message); }
+}
+"@
+    }
+    if (-not $script:TraceListenerAdded) {
+        [void][System.Diagnostics.Trace]::Listeners.Add((New-Object EwETestTraceListener))
+        $script:TraceListenerAdded = $true
+    }
     # LoadFile, not LoadFrom: LoadFrom hands back an already-loaded same-identity EwECore (e.g. from an earlier run in
     # this PowerShell session) instead of this private copy. LoadFile always loads the given file and sets Location.
     # Resolver is plain C#, not a PowerShell scriptblock: a scriptblock handler re-enters the PowerShell engine from inside
@@ -455,8 +498,8 @@ Invoke-Test "1.20 - Conversion with the mdb2sqlite folder missing gives a clear 
 # (an existing .ewesqlite is opened instead of converting). See SQLiteTransitionTestPlan.md 1.21.
 
 # ---- 6.x static -----------------------------------------------------------------------------------------------------
-Invoke-Test "6.6 - mdb2sqlite and migrator tools are in the EwECore build output" {
-    foreach ($rel in "mdb2sqlite\mdb2sqlite.exe", "migrator\Eii.Ecopath.Storage.Migrator.exe") {
+Invoke-Test "6.6 - mdb2sqlite, migrator and e_sqlite3.dll are in the EwECore build output" {
+    foreach ($rel in "mdb2sqlite\mdb2sqlite.exe", "migrator\Eii.Ecopath.Storage.Migrator.exe", "e_sqlite3.dll") {
         Assert-True (Test-Path (Join-Path $binFolder $rel)) "Missing from the build output: $rel"
     }
 }

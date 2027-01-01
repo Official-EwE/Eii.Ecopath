@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using EwECore;
 using EwECore.Database;
@@ -18,6 +19,9 @@ internal static class Program
             Console.Error.WriteLine("Usage: StagingConsole <model.sqlite>");
             return 2;
         }
+
+        // EwECore reports failures through Trace.TraceError: show them on the console.
+        Trace.Listeners.Add(new ShortTraceListener());
 
         // The real file lives in a private temp folder, so the sample model is never touched.
         string dir = Path.Combine(Path.GetTempPath(), "EwE-StagingConsole-" + Guid.NewGuid().ToString("N"));
@@ -48,7 +52,7 @@ internal static class Program
                 Check(during.Length == 1, "exactly one working copy is staged (found " + during.Length + ")");
                 Check(Hash(real) == hash0, "opening leaves the real file untouched");
 
-                core.EcopathGroupInputs(1).Name = newName;
+                core.get_EcopathGroupInputs(1).Name = newName;
                 Check(core.SaveChanges(true), "SaveChanges commits the edit");
                 Check(Hash(real) == hash0, "the edit goes to the working copy, not the real file");
                 Check(core.Save(), "Save publishes the working copy");
@@ -64,7 +68,7 @@ internal static class Program
             try
             {
                 Check(core.LoadModel(real), "the published model re-opens");
-                Check(core.EcopathGroupInputs(1).Name == newName, "the published model holds the edit");
+                Check(core.get_EcopathGroupInputs(1).Name == newName, "the published model holds the edit");
                 Check(staged().Except(before).Count() == 0, "staging off: no working copy is created");
             }
             finally { Close(core); }
@@ -105,4 +109,34 @@ internal static class Program
         s_failures++;
         Console.WriteLine("  FAIL  " + what);
     }
+}
+
+// Short "[info]/[warn]/[error]" prefix instead of the stock "<process> Information: 0 :".
+internal sealed class ShortTraceListener : TraceListener
+{
+    private static string Tag(TraceEventType t)
+    {
+        switch (t)
+        {
+            case TraceEventType.Critical:
+            case TraceEventType.Error: return "[error] ";
+            case TraceEventType.Warning: return "[warn] ";
+            default: return "[info] ";
+        }
+    }
+
+    public override void TraceEvent(TraceEventCache c, string source, TraceEventType type, int id, string message)
+    {
+        Console.WriteLine(Tag(type) + message);
+    }
+
+    public override void TraceEvent(TraceEventCache c, string source, TraceEventType type, int id,
+        string format, params object[] args)
+    {
+        Console.WriteLine(Tag(type) + (args == null || args.Length == 0 ? format : string.Format(format, args)));
+    }
+
+    public override void Write(string message) { Console.Write(message); }
+
+    public override void WriteLine(string message) { Console.WriteLine(message); }
 }

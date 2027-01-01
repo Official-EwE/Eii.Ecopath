@@ -34,6 +34,10 @@ Namespace Database
             ' apply any pending migrations BEFORE this process's own EF6 context
             ' ever touches the file.
             cSqliteMigrator.MigrateDatabase(strDatabase)
+            ' The EF Core migrator owns the schema. EF6's default initializer would probe for its own
+            ' __MigrationHistory/EdmMetadata tables, which never exist here, and log SQLite errors.
+            ' Set before the context is created, so nothing can trigger the probe.
+            System.Data.Entity.Database.SetInitializer(Of EwEDbContext)(Nothing)
         #End If
             If m_dbContext Is Nothing Then
                 m_dbContext = New EwEDbContext()

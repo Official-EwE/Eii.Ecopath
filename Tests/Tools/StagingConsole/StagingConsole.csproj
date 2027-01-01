@@ -16,13 +16,19 @@
     <PackageReference Include="StrongNamer" Version="0.2.5" />
   </ItemGroup>
   <!-- net48 ignores runtimes\<rid>\native: the SQLite native DLL must sit in the output root. -->
-  <Target Name="CopyEsqlite3ToOutputRoot" AfterTargets="Build">
+  <Target Name="EwECopyEsqlite3" AfterTargets="Build">
     <PropertyGroup>
       <_SQLiteArch Condition="'$(Platform)' == 'x86'">win-x86</_SQLiteArch>
       <_SQLiteArch Condition="'$(Platform)' != 'x86'">win-x64</_SQLiteArch>
     </PropertyGroup>
+    <PropertyGroup>
+      <_PkgRoot>$(NuGetPackageRoot)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(NUGET_PACKAGES)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(UserProfile)\.nuget\packages</_PkgRoot>
+      <_PkgRoot Condition="!HasTrailingSlash('$(_PkgRoot)')">$(_PkgRoot)\</_PkgRoot>
+    </PropertyGroup>
     <ItemGroup>
-      <_ESqlite3Dll Include="$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
+      <_ESqlite3Dll Include="$(_PkgRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(_ESqlite3Dll)" DestinationFolder="$(OutDir)" Condition="'@(_ESqlite3Dll)' != ''"
           SkipUnchangedFiles="true" />

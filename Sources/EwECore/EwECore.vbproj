@@ -257,15 +257,22 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-  <!-- net48 does not follow the runtimes\<rid>\native convention: put e_sqlite3.dll in the output root. -->
-  <Target Name="CopyEsqlite3ToOutputRoot" AfterTargets="Build" Condition="'$(TargetFramework)' == 'net48'">
+  <!-- Own name: Eii.Ecopath.Storage.targets defines CopyEsqlite3ToOutputRoot, which overrides (and skips) ours. -->
+  <Target Name="EwECopyEsqlite3" AfterTargets="Build" Condition="'$(TargetFramework)' == 'net48'">
     <PropertyGroup>
       <_SQLiteArch Condition="'$(Platform)' == 'x86'">win-x86</_SQLiteArch>
       <_SQLiteArch Condition="'$(Platform)' != 'x86'">win-x64</_SQLiteArch>
     </PropertyGroup>
+    <PropertyGroup>
+      <_PkgRoot>$(NuGetPackageRoot)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(NUGET_PACKAGES)</_PkgRoot>
+      <_PkgRoot Condition="'$(_PkgRoot)' == ''">$(UserProfile)\.nuget\packages</_PkgRoot>
+      <_PkgRoot Condition="!HasTrailingSlash('$(_PkgRoot)')">$(_PkgRoot)\</_PkgRoot>
+    </PropertyGroup>
     <ItemGroup>
-      <_ESqlite3Dll Include="$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
+      <_ESqlite3Dll Include="$(_PkgRoot)sqlitepclraw.lib.e_sqlite3\*\runtimes\$(_SQLiteArch)\native\e_sqlite3.dll" />
     </ItemGroup>
+    <Warning Condition="'@(_ESqlite3Dll)' == ''" Text="e_sqlite3.dll ($(_SQLiteArch)) not found under '$(_PkgRoot)': SQLite models cannot be opened on net48." />
     <Copy SourceFiles="@(_ESqlite3Dll)" DestinationFolder="$(OutDir)" Condition="'@(_ESqlite3Dll)' != ''"
           SkipUnchangedFiles="true" />
   </Target>
