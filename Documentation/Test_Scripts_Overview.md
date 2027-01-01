@@ -62,7 +62,7 @@ Headless: no app and no UI automation. It builds EwECore once per PowerShell ses
 
 ### Console staging test (`Run-ConsoleStagingTests.ps1`)
 
-Headless. Builds `Tests\Tools\StagingConsole`, a tiny C# console app that references only EwECore, and runs it on the sample SQLite model (`Database\Anchovy Bay Spatial.sqlite`). No Access conversion, no tool build, no internet.
+Headless. Builds `Tests\Tools\StagingConsole`, a tiny C# console app that references only EwECore, and runs it on a copy of the starter SQLite model (`Sources\EwECore\Resources\EwE6.sqlite`, already baselined for the migrator). No Access conversion, no tool build, no internet.
 
 | Test | What it checks | Script | Est. time |
 |---|---|---|---|

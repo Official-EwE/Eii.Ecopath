@@ -207,6 +207,57 @@ function Wait-OnTestFailure {
     Read-Host "  >>> Press Enter to continue (this will close the test app)" | Out-Null
 }
 
+# Literal test names found in runner scripts (Invoke-Test / Invoke-ManualTest / Test-ShouldRunTest -Name "...").
+# Names built from variables (e.g. per fixture) keep the literal text before the first variable as their Filter.
+function Get-RunnerTestEntries {
+    param([Parameter(Mandatory = $true)][string[]]$ScriptPath)
+    $rx = '(?:Invoke-Test|Invoke-ManualTest|Test-ShouldRunTest\s+-Name)\s+"([^"]*)"'
+    foreach ($path in $ScriptPath) {
+        foreach ($m in [regex]::Matches((Get-Content $path -Raw), $rx)) {
+            $name = $m.Groups[1].Value
+            [pscustomobject]@{
+                Script  = Split-Path $path -Leaf
+                Filter  = ($name -split '\$')[0]
+                Display = ($name -replace '\$\([^)]*\)', '...' -replace '\$\w+', '...')
+            }
+        }
+    }
+}
+
+function Test-EntryMatchesFilter {
+    param($Entry, [string]$Filter)
+    $Entry.Filter -ne "" -and ($Entry.Filter -like "*$Filter*" -or $Filter -like "*$($Entry.Filter)*")
+}
+
+# Resolves an -Only text for one or more runner scripts. A text that matches a test name is used as is. One that
+# matches nothing lists the tests found in those scripts and asks for a number. With no -Only, the EWE_TEST_ONLY
+# environment variable (set by Run-AllTests for the runners it dot-sources) applies. Returns $null for no filter.
+function Resolve-TestFilter {
+    param([string]$Only, [Parameter(Mandatory = $true)][string[]]$ScriptPath)
+    if (-not $Only) { $Only = $env:EWE_TEST_ONLY }
+    if (-not $Only) { return $null }
+    $entries = @(Get-RunnerTestEntries -ScriptPath $ScriptPath)
+    if (@($entries | Where-Object { Test-EntryMatchesFilter $_ $Only }).Count -gt 0) { return $Only }
+    if (-not [Environment]::UserInteractive -or $entries.Count -eq 0) { return $Only }
+    Write-Host "`
+No test matches -Only '$Only'. Available tests:" -ForegroundColor Yellow
+    $lastScript = $null
+    for ($i = 0; $i -lt $entries.Count; $i++) {
+        if ($ScriptPath.Count -gt 1 -and $entries[$i].Script -ne $lastScript) {
+            $lastScript = $entries[$i].Script
+            Write-Host "  $lastScript" -ForegroundColor DarkGray
+        }
+        Write-Host ("  {0,2}) {1}" -f ($i + 1), $entries[$i].Display)
+    }
+    $answer = Read-Host "Number of the test to run (Enter to cancel)"
+    $n = 0
+    if (-not [int]::TryParse($answer, [ref]$n) -or $n -lt 1 -or $n -gt $entries.Count) {
+        Write-Host "Cancelled." -ForegroundColor Yellow
+        exit 1
+    }
+    return $entries[$n - 1].Filter
+}
+
 # Central PRE-check every test goes through (Invoke-Test, Invoke-ManualTest and the
 # hand-rolled blocks in the runners): returns $true when the test should run.
 #  - -Only (runner's $script:TestNameFilter): a non-matching test is skipped silently, so an -Only run shows just what was asked for.

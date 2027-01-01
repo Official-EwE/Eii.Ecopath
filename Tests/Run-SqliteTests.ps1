@@ -51,7 +51,7 @@ if ($PauseOnFailure) { $env:EWE_TEST_PAUSE_ON_FAIL = "1" }
 if ($From) { $env:EWE_TEST_FROM = $From }
 . (Join-Path $PSScriptRoot "TestHelpers.ps1")
 $runStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-$script:TestNameFilter = $Only
+$script:TestNameFilter = Resolve-TestFilter -Only $Only -ScriptPath $PSCommandPath
 
 # An x86 EwECore.dll cannot be loaded into a 64-bit PowerShell: a "pass" there would silently test the x64 build that an
 # earlier pass left loaded. The x86 build is covered by Run-ConsoleStagingTests.ps1 (a real x86 process); run this
@@ -130,10 +130,16 @@ public class EwETestTraceListener : TraceListener {
 }
 "@
     }
-    if (-not $script:TraceListenerAdded) {
-        [void][System.Diagnostics.Trace]::Listeners.Add((New-Object EwETestTraceListener))
-        $script:TraceListenerAdded = $true
+    # Listeners are process-wide and outlive the script: drop ones left by earlier runs in this PowerShell session
+    # (ours and the stock console one), or every line is printed once per run.
+    foreach ($l in @([System.Diagnostics.Trace]::Listeners)) {
+        if ($l -is [System.Diagnostics.ConsoleTraceListener] -or $l.GetType().Name -eq "EwETestTraceListener") {
+            [System.Diagnostics.Trace]::Listeners.Remove($l)
+        }
     }
+    [void][System.Diagnostics.Trace]::Listeners.Add((New-Object EwETestTraceListener))
+    # The native e_sqlite3.dll sits next to the private EwECore.dll, but powershell.exe does not search there.
+    if (($env:PATH -split ";") -notcontains $script:CoreBin) { $env:PATH = "$script:CoreBin;$env:PATH" }
     # LoadFile, not LoadFrom: LoadFrom hands back an already-loaded same-identity EwECore (e.g. from an earlier run in
     # this PowerShell session) instead of this private copy. LoadFile always loads the given file and sets Location.
     # Resolver is plain C#, not a PowerShell scriptblock: a scriptblock handler re-enters the PowerShell engine from inside

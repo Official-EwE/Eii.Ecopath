@@ -22,6 +22,8 @@ internal static class Program
 
         // EwECore reports failures through Trace.TraceError: show them on the console.
         Trace.Listeners.Add(new ShortTraceListener());
+        // Debug.Assert would otherwise pop a modal dialog and hang a headless run: report it on the console instead.
+        Trace.Listeners.Remove("Default");
 
         // The real file lives in a private temp folder, so the sample model is never touched.
         string dir = Path.Combine(Path.GetTempPath(), "EwE-StagingConsole-" + Guid.NewGuid().ToString("N"));
@@ -48,10 +50,12 @@ internal static class Program
             try
             {
                 Check(core.LoadModel(real), "LoadModel opens the SQLite model");
+                Check(core.nGroups > 0, "the model has groups (nGroups = " + core.nGroups + ")");
                 string[] during = staged().Except(before).ToArray();
                 Check(during.Length == 1, "exactly one working copy is staged (found " + during.Length + ")");
                 Check(Hash(real) == hash0, "opening leaves the real file untouched");
 
+                if (core.nGroups < 1) throw new InvalidOperationException("no groups loaded, cannot edit");
                 core.get_EcopathGroupInputs(1).Name = newName;
                 Check(core.SaveChanges(true), "SaveChanges commits the edit");
                 Check(Hash(real) == hash0, "the edit goes to the working copy, not the real file");
@@ -83,13 +87,21 @@ internal static class Program
         }
 
         Console.WriteLine(s_failures == 0 ? "ALL CHECKS PASSED" : s_failures + " CHECK(S) FAILED");
-        return s_failures == 0 ? 0 : 1;
+        int code = s_failures == 0 ? 0 : 1;
+        Environment.Exit(code); // also ends a hung background close
+        return code;
     }
 
+    // A core that never finished loading can hang in CloseModel: time-box it so a run ends with a clear failure.
     private static void Close(cCore core)
     {
-        try { core.CloseModel(); } catch { }
-        try { core.Dispose(); } catch { }
+        var t = new System.Threading.Thread(() =>
+        {
+            try { core.CloseModel(); } catch { }
+            try { core.Dispose(); } catch { }
+        }) { IsBackground = true };
+        t.Start();
+        if (!t.Join(20000)) Fail("CloseModel did not return within 20 s");
     }
 
     private static string Hash(string path)

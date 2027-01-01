@@ -723,7 +723,16 @@ Namespace Database
         Protected Sub CleanUpLocalWorkingCopy()
             Me.m_workingCopyMarker.Release()
             If String.IsNullOrEmpty(Me.m_strLocalWorkingCopyPath) Then Return
-            cEwEDatabase.TryDeleteFileOnce(Me.m_strLocalWorkingCopyPath)
+            ' A provider may still hold the file for a moment after Close (pooled handle, finalizer pending):
+            ' retry briefly; whatever survives is removed later by CleanUpOrphanedWorkingCopies.
+            For iAttempt As Integer = 1 To 10
+                If cEwEDatabase.TryDeleteFileOnce(Me.m_strLocalWorkingCopyPath) Then Exit For
+                If iAttempt = 2 Then
+                    GC.Collect()
+                    GC.WaitForPendingFinalizers()
+                End If
+                System.Threading.Thread.Sleep(100)
+            Next
             Me.m_strLocalWorkingCopyPath = ""
             Me.m_strRealFilePath = ""
         End Sub

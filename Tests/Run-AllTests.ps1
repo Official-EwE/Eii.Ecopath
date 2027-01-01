@@ -10,8 +10,15 @@
 .EXAMPLE
     .\Run-AllTests.ps1
 
+.PARAMETER Only
+    Run just the test whose name contains this text, on each selected platform. Runners without such a test are skipped.
+    When nothing matches, all tests are listed with numbers to pick from.
+
 .EXAMPLE
     .\Run-AllTests.ps1 -Platforms x64
+
+.EXAMPLE
+    .\Run-AllTests.ps1 -Platforms x64 -Only "Kill mid-save"
 #>
 param(
     [ValidateSet("x64", "x86")]
@@ -20,11 +27,15 @@ param(
     [switch]$PauseOnFailure,
     # Skip every test before the first one whose name contains this text (restarts for each platform).
     [string]$From,
+    # Run only the test whose name contains this text (on each platform); a text that matches nothing shows a menu.
+    [string]$Only,
     # Rebuild the app on the first launch, even if this PowerShell session already built it (e.g. after a branch switch).
     [switch]$ForceBuild
 )
 
 if ($PauseOnFailure) { $env:EWE_TEST_PAUSE_ON_FAIL = "1" }
+# A leftover from an aborted run must not filter the runners below.
+Remove-Item Env:\EWE_TEST_ONLY -ErrorAction SilentlyContinue
 if ($From) { $env:EWE_TEST_FROM = $From }
 if ($From) { Write-Host "Skipping every test until one whose name contains '$From'." -ForegroundColor Yellow }
 
@@ -50,6 +61,19 @@ $runners = @(
     "Run-NoStagingCallerTests.ps1"
 )
 
+if ($Only) {
+    $runnerPaths = $runners | ForEach-Object { Join-Path $PSScriptRoot $_ }
+    $Only = Resolve-TestFilter -Only $Only -ScriptPath $runnerPaths
+    $env:EWE_TEST_ONLY = $Only
+    # Skip runners that hold no matching test: no build or app launch for nothing.
+    $entries = @(Get-RunnerTestEntries -ScriptPath $runnerPaths)
+    $runners = @($runners | Where-Object {
+        $r = $_
+        @($entries | Where-Object { $_.Script -eq $r -and (Test-EntryMatchesFilter $_ $Only) }).Count -gt 0
+    })
+    Write-Host "Running only tests matching '$Only' in: $($runners -join ', ')" -ForegroundColor Yellow
+}
+
 foreach ($platform in $Platforms) {
     $script:CurrentPlatformLabel = $platform
     $script:FromStarted = $false
@@ -74,4 +98,4 @@ $overallStopwatch.Stop()
 Write-Host "`nGrand total (all platforms): $(Format-Duration $overallStopwatch.Elapsed)" -ForegroundColor Cyan
 Clear-TestArtifacts
 
-Remove-Item Env:\EWE_TEST_PAUSE_ON_FAIL, Env:\EWE_TEST_FROM -ErrorAction SilentlyContinue
+Remove-Item Env:\EWE_TEST_PAUSE_ON_FAIL, Env:\EWE_TEST_FROM, Env:\EWE_TEST_ONLY -ErrorAction SilentlyContinue

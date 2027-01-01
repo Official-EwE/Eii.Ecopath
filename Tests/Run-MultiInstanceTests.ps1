@@ -32,7 +32,7 @@ Clear-StaleTestHooks
 # from Run-AllTests.ps1 never get the switch themselves, so they reuse the build made there.
 if ($ForceBuild) { $global:EwEBuiltProjects = @{} }
 $runStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-$script:TestNameFilter = $Only
+$script:TestNameFilter = Resolve-TestFilter -Only $Only -ScriptPath $PSCommandPath
 $startInstanceScript = Join-Path $PSScriptRoot "Start-TestInstance.ps1"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 

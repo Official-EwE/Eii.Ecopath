@@ -54,7 +54,7 @@ Clear-StaleTestHooks
 # from Run-AllTests.ps1 never get the switch themselves, so they reuse the build made there.
 if ($ForceBuild) { $global:EwEBuiltProjects = @{} }
 $runStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-$script:TestNameFilter = $Only
+$script:TestNameFilter = Resolve-TestFilter -Only $Only -ScriptPath $PSCommandPath
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
 # $script:CurrentProc tracks whichever instance is ACTUALLY still running at any point, through

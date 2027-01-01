@@ -33,4 +33,13 @@
     <Copy SourceFiles="@(_ESqlite3Dll)" DestinationFolder="$(OutDir)" Condition="'@(_ESqlite3Dll)' != ''"
           SkipUnchangedFiles="true" />
   </Target>
+  <!-- Opening a SQLite model on net48 runs migrator\Eii.Ecopath.Storage.Migrator.exe: take EwECore's published copy. -->
+  <Target Name="EwECopyMigrator" AfterTargets="Build">
+    <ItemGroup>
+      <_MigratorFile Include="$(MSBuildThisFileDirectory)..\..\..\Sources\EwECore\bin\$(Platform)\$(Configuration)\net48\migrator\**\*.*" />
+    </ItemGroup>
+    <Error Condition="'@(_MigratorFile)' == ''" Text="EwECore's migrator output was not found: build EwECore without SkipToolBuild first." />
+    <Copy SourceFiles="@(_MigratorFile)" DestinationFiles="@(_MigratorFile->'$(OutDir)migrator\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>
